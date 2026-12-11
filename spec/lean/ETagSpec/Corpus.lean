@@ -175,3 +175,6 @@ def main : IO UInt32 := do
     return 0
 
 end ETagSpec.Corpus
+
+/-- Entry point for `lake env lean --run ETagSpec/Corpus.lean`, which needs a root `main`. -/
+def main : IO UInt32 := ETagSpec.Corpus.main
