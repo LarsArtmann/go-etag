@@ -66,3 +66,6 @@ go.work.sum
 ## Duplication baselines (gate-enforced evidence; kept outside the buildflow block)
 !reports/dupl/
 !reports/dupl/**
+
+## Lean spec build outputs (spec/lean/.lake is a Lake artifact dir; kept outside the buildflow block)
+/spec/lean/.lake/
