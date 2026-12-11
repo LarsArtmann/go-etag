@@ -81,10 +81,10 @@ def specMatch (field : Precondition) (current : ETag) : Bool := ifMatchHolds fie
 
 /-- The transcribed `matchesAnyTag`: the wildcard, else any listed tag under the comparator. -/
 def goNoneMatch (cs : List Char) (current : ETag) : Bool :=
-  asciiTrim cs == ['*'] || (goList cs).any current.weakEq
+  Go.asciiTrim cs == ['*'] || (goList cs).any current.weakEq
 
 def goMatch (cs : List Char) (current : ETag) : Bool :=
-  asciiTrim cs == ['*'] || (goList cs).any current.strongEq
+  Go.asciiTrim cs == ['*'] || (goList cs).any current.strongEq
 
 def row (kind : Char) (cs : List Char) : String :=
   let field := specField cs
@@ -144,7 +144,7 @@ def obsText : List (List Char) :=
 bounded universe never reaches. -/
 def targeted : List (List Char) :=
   ([ "\"xyzzy\"", "W/\"xyzzy\"", "\"xyzzy\", \"r2d2xxxx\", \"c3piozzzz\"", "*",
-    "W/\"xyzzy\", W/\"r2d2xxxx\", W/\"c3piozzzz\"" : List String]).map String.toList
+    "W/\"xyzzy\", W/\"r2d2xxxx\", W/\"c3piozzzz\"" ] : List String).map String.toList
     ++ [ " \"a\"b\"", " \"a b\"", " \"a\tb\"", " \"x\" , \"y\"", " \"\"", " W/\"\"", " w/\"a\"",
     " W/\"a", " \"a", " \"\",,,", " ", ",", "  \t ", " * , \"a\"", " *\"a\"", " \"a\", *" : List String].map
       (fun s => s.drop 1)
@@ -160,13 +160,13 @@ def header : String :=
   "# kind\tinput\tspec1\tgo1\tspecF\tgoF\tspecSem\tgoSem"
 
 def main : IO UInt32 := do
-  let out ← IO.Process.getEnv "CORPUS_OUT"
+  let out ← IO.getEnv "CORPUS_OUT"
   match out with
   | none =>
     IO.eprintln "usage: CORPUS_OUT=<path> [CORPUS_MAX_LEN=<n>] lake exe corpus"
     return 1
   | some out =>
-    let bound := (← IO.Process.getEnv "CORPUS_MAX_LEN").getD "4" |>.toNat!
+    let bound := (← IO.getEnv "CORPUS_MAX_LEN").getD "4" |>.toNat!
     let exhaustive := Differential.stringsUpTo alphabet bound
     let rows :=
       exhaustive.map (row 'E') ++ structuredInputs.map (row 'L') ++ targeted.map (row 'T')
