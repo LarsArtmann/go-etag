@@ -246,16 +246,20 @@ read with the recipient form `#element => [ element ] *( OWS "," OWS [ element ]
 (RFC 9110 §5.6.1.2): empty list elements are ignored.
 -/
 
-/-- Parses everything after the first element: `*( OWS "," OWS [ entity-tag ] )`. `fuel` bounds the
-number of separators; one separator costs one, so the input length is always enough. -/
+/-- Parses everything after the first element: `*( OWS "," OWS [ entity-tag ] )` (RFC 9110 §5.6.1.2,
+`1#element => element *( OWS "," OWS element )`). An empty element is allowed; any other non-empty
+content that is not an entity-tag fails the whole value. `fuel` bounds the number of separators; one
+separator costs one, so the input length is always enough. -/
 def parseETagListTail : Nat → List Char → Option (List ETag)
   | _, [] => some []
   | 0, _ => none
-  | fuel + 1, ',' :: rest =>
-      match ETag.parsePrefix (rest.dropWhile isOws) with
-      | some (t, rest') => (parseETagListTail fuel rest').map (t :: ·)
-      | none => parseETagListTail fuel rest
-  | _, _ => none
+  | fuel + 1, rest =>
+      match rest.dropWhile isOws with
+      | ',' :: after =>
+          match ETag.parsePrefix (after.dropWhile isOws) with
+          | some (t, rest') => (parseETagListTail fuel rest').map (t :: ·)
+          | none => parseETagListTail fuel after
+      | _ => none
 
 /-- Parses a whole value as a list of entity-tags. `some ts` only when every non-empty element is
 an entity-tag; a value with any other non-empty content is `none`. -/
@@ -303,7 +307,9 @@ theorem parseETagListTail_renderListSeparators : ∀ (fuel : Nat) (ts : List ETa
       have h1 := dropWhile_isOws_render t (ETag.renderListSeparators ts)
       have h0 : (' ' :: (t.render ++ ETag.renderListSeparators ts)).dropWhile isOws
           = t.render ++ ETag.renderListSeparators ts := by simp [List.dropWhile, isOws, h1]
-      simp only [ETag.renderListSeparators, parseETagListTail, h0,
+      have hcomma : (',' :: ' ' :: (t.render ++ ETag.renderListSeparators ts)).dropWhile isOws
+          = ',' :: ' ' :: (t.render ++ ETag.renderListSeparators ts) := by simp [List.dropWhile, isOws]
+      simp only [ETag.renderListSeparators, parseETagListTail, hcomma, h0,
         ETag.parsePrefix_render t (hvalid t (by simp)),
         ih ts (fun u hu => hvalid u (by simp [hu])) hlen', Option.map_some]
 
