@@ -145,15 +145,15 @@ bounded universe never reaches. -/
 def targeted : List (List Char) :=
   ([ "\"xyzzy\"", "W/\"xyzzy\"", "\"xyzzy\", \"r2d2xxxx\", \"c3piozzzz\"", "*",
     "W/\"xyzzy\", W/\"r2d2xxxx\", W/\"c3piozzzz\"" ] : List String).map String.toList
-    ++ [ " \"a\"b\"", " \"a b\"", " \"a\tb\"", " \"x\" , \"y\"", " \"\"", " W/\"\"", " w/\"a\"",
-    " W/\"a", " \"a", " \"\",,,", " ", ",", "  \t ", " * , \"a\"", " *\"a\"", " \"a\", *" : List String].map
+    ++ ([ " \"a\"b\"", " \"a b\"", " \"a\tb\"", " \"x\" , \"y\"", " \"\"", " W/\"\"", " w/\"a\"",
+    " W/\"a", " \"a", " \"\",,,", " ", ",", "  \t ", " * , \"a\"", " *\"a\"", " \"a\", *" ] : List String).map
       (fun s => s.drop 1)
-    ++ [ "\"a\\\", \"b\"", "\"a\\\"b\", \"c\"", "\"a\\\"", "\"a,b\", W/\"c\", \"d\"", "\"\\\"" : List String].map
+    ++ ([ "\"a\\\", \"b\"", "\"a\\\"b\", \"c\"", "\"a\\\"", "\"a,b\", W/\"c\", \"d\"", "\"\\\"" ] : List String).map
       String.toList
-    ++ [ "\"a\"x, \"b\"", "\"a\" \"b\"", "\"a\", \"b\"x", "\"a\", \"b\"\"", "\"a\", x\"y\", \"b\"",
-    "\"a\", \"b", "W/\"a\"x, \"b\"", "W/\"a\", W/\"b\", \"c\"", ",\"a\",", " \"a\" , \"b\" " : List String].map
+    ++ ([ "\"a\"x, \"b\"", "\"a\" \"b\"", "\"a\", \"b\"x", "\"a\", \"b\"\"", "\"a\", x\"y\", \"b\"",
+    "\"a\", \"b", "W/\"a\"x, \"b\"", "W/\"a\", W/\"b\", \"c\"", ",\"a\",", " \"a\" , \"b\" " ] : List String).map
       String.toList
-    ++ [ "\"a\", W/\"a\"", "W/\"a\", \"a\"" : List String].map String.toList
+    ++ ([ "\"a\", W/\"a\"", "W/\"a\", \"a\"" ] : List String).map String.toList
     ++ obsText
 
 def header : String :=
