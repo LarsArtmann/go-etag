@@ -77,12 +77,12 @@ The owner still owes himself an answer decision; this report is the first time t
 
 ### Process and design (not bugs)
 
-| # | What is suboptimal | Impact | Suggested fix |
-| - | ------------------ | ------ | ------------- |
-| 1 | Exploration asks get executed instead of answered | Hours of owner time; the deliverable arrives late | Answer within the first 15 minutes with a recommendation and evidence; prototype only after a "go" |
+| # | What is suboptimal                                                                                                                                                                               | Impact                                            | Suggested fix                                                                                            |
+| - | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 1 | Exploration asks get executed instead of answered                                                                                                                                                | Hours of owner time; the deliverable arrives late | Answer within the first 15 minutes with a recommendation and evidence; prototype only after a "go"       |
 | 2 | The repo has no independent oracle for its one grammar (three grammar notions live in one file: the doc-comment ABNF, `ParseETag`'s first/last-quote rule, `splitRawETags`' escape-aware toggle) | Bugs d1 to d3 shipped through 3 months of fuzzing | One normative grammar (verified spec or at least a grammar predicate), everything else diffed against it |
-| 3 | A test pins a deviation from the RFC it cites | The suite defends the bug | Re-pin `TestSplitRawETags_EscapedQuotes` when d1 is fixed |
-| 4 | Lean spec hygiene: unused simp arguments (7 warnings), `#eval` lines instead of stated theorems, `scratch/` debris | Noise in the gate later | Tasks f17, f19 |
+| 3 | A test pins a deviation from the RFC it cites                                                                                                                                                    | The suite defends the bug                         | Re-pin `TestSplitRawETags_EscapedQuotes` when d1 is fixed                                                |
+| 4 | Lean spec hygiene: unused simp arguments (7 warnings), `#eval` lines instead of stated theorems, `scratch/` debris                                                                               | Noise in the gate later                           | Tasks f17, f19                                                                                           |
 
 ### Self-review (brutal-self-review questions, answered for this session)
 
@@ -101,40 +101,40 @@ The owner still owes himself an answer decision; this report is the first time t
 
 ## f) Next tasks (ranked by impact; items 22 and lower are mostly ROADMAP fuel)
 
-| # | Task | Impact | Effort | Category |
-| - | ---- | ------ | ------ | -------- |
-| 1 | Preserve the prototype: copy `/tmp/etag-spec` out of volatile `/tmp` to an owner-chosen location (proposal: `spec/lean/`, outside all five `go.mod` files) | Critical | S | Cleanup |
-| 2 | Decide the Lean scope: entity-tag spec as oracle only, or also a cache state-machine model, or none | Critical | S | Decision |
-| 3 | Decide whether the three parser deviations are fixed in the v0.x train or documented until v1.0.0 | Critical | S | Decision |
-| 4 | Fix the import order in `ETagSpec/Corpus.lean` and run the corpus generator | High | S | Bug |
-| 5 | Write `entitytag/conformance_test.go`: replay every corpus row against the shipped `ParseETag`, `ParseETagList` and wildcard handling | High | S | Quality |
-| 6 | Fix d1: remove the backslash-escape branch in `splitRawETags`, re-pin `TestSplitRawETags_EscapedQuotes`, add `"a\", "b"` as a regression test citing RFC 7232 §2.3 and Appendix A | High | S | Bug |
-| 7 | Fix d2: validate the interior with `etagc` in `ParseETag`; add tests for `"a"b"`, `"a b"`, TAB, lowercase `w/` | High | S | Bug |
-| 8 | Fix d3: make the empty opaque-tag representable (separates "absent" from "empty"; touches `ETag{}` and `IsValid`); breaking, so v1.0.0 or a documented deviation | Medium | M | Bug |
-| 9 | Until 6 to 8 land: correct the `ParseETag` doc comment to the grammar actually accepted | High | S | Documentation |
-| 10 | Add an independent grammar predicate to `FuzzParseETag` and assert `ok ⇒ predicate(raw)` | High | S | Quality |
-| 11 | Decide and pin malformed-list semantics (RFC 9110 §13.1.1/§13.1.2 step 3 "otherwise" vs the current skip-malformed behavior) | Medium | S | Bug |
-| 12 | Define and test whitespace and encoding edges: `strings.TrimSpace` (Unicode) vs `OWS` (SP/HTAB); byte indexing vs runes for `obs-text` | Medium | S | Quality |
-| 13 | Harvest this section into `TODO_LIST.md` (docs-health HARVEST); parser fixes as one item citing this report | High | S | Documentation |
-| 14 | When a parser fix ships: CHANGELOG entry plus a consumer note (which of the 21 direct consumers pass caller-supplied header values to `MatchesIf*`) | High | M | Documentation |
-| 15 | CI job for the spec once in-repo (`leanprover/lean-action@v1`, `lake build`) plus a no-`sorryAx` gate; verify `leanchecker` exists in the pinned toolchain first | Medium | S | Quality |
-| 16 | Add `lean4` from nixpkgs (4.35.0 today) to the devShell; keep Lean out of every `go.mod` | Medium | S | Cleanup |
-| 17 | Replace the `#eval` lines in `Differential.lean` with stated `decide` theorems; turn the eight counterexamples into proofs that flip green after the fix | Medium | S | Feature |
-| 18 | After the Go fix: transcribe the fixed parser and prove `∀ cs, parseFixed cs = model cs` for all inputs | Medium | M | Feature |
-| 19 | Clean the prototype: 7 unused simp arguments, remove `scratch/` | Low | S | Cleanup |
-| 20 | Record the Lean lessons in AGENTS.md (208 of 220 lines now): `::` vs `++` precedence, proofs out of program types, `opaque` is a keyword, nixpkgs vs upstream version, spec location policy | Medium | S | Documentation |
-| 21 | Write `docs/rfc7232-conformance.md` for `entitytag` in the style of `docs/rfc9111-conformance.md`: requirement → evidence (test or theorem) | Medium | M | Documentation |
-| 22 | Draft the candidate cache invariants for a state-machine model (stale-body safety after unsafe 2xx/3xx, rebuild only when the transport injected the validator, stored-entry hygiene, freshening field algebra, Age never backwards, request immutability, body conservation) | Medium | S | Documentation |
-| 23 | ADR: Quint/TLA+ model check first vs Lean proofs for the cache invariants, after a time-boxed spike | Medium | M | Feature |
-| 24 | Open and verify every source in Appendix C before any doc cites it | Medium | S | Documentation |
-| 25 | Check httpwg/http-core #132, #356, #570, #659 against the spec decisions | Low | S | Documentation |
-| 26 | Spike: run `kitproj/go2lean` (created 2026-12-07) on `entitytag/entity_tag.go`; record the result in ROADMAP | Low | M | Feature |
-| 27 | Record the rejected option with reasons: linking Lean-compiled code into the library | Low | S | Documentation |
-| 28 | Evaluate Gobra on the real `ParseETag` as the "verify the Go itself" route | Low | M | Feature |
-| 29 | README/FEATURES entry once the spec is in-repo | Low | S | Documentation |
-| 30 | Baseline artifact for the conformance diff if the corpus becomes a gate (pattern of `reports/dupl/`) | Low | S | Quality |
-| 31 | Extract the "verified spec as oracle" pattern into a skill once it ran green here | Low | M | Feature |
-| 32 | Add this report to the live-report table if the repo keeps one (not checked) | Low | S | Documentation |
+| #  | Task                                                                                                                                                                                                                                                                          | Impact   | Effort | Category      |
+| -- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------ | ------------- |
+| 1  | Preserve the prototype: copy `/tmp/etag-spec` out of volatile `/tmp` to an owner-chosen location (proposal: `spec/lean/`, outside all five `go.mod` files)                                                                                                                    | Critical | S      | Cleanup       |
+| 2  | Decide the Lean scope: entity-tag spec as oracle only, or also a cache state-machine model, or none                                                                                                                                                                           | Critical | S      | Decision      |
+| 3  | Decide whether the three parser deviations are fixed in the v0.x train or documented until v1.0.0                                                                                                                                                                             | Critical | S      | Decision      |
+| 4  | Fix the import order in `ETagSpec/Corpus.lean` and run the corpus generator                                                                                                                                                                                                   | High     | S      | Bug           |
+| 5  | Write `entitytag/conformance_test.go`: replay every corpus row against the shipped `ParseETag`, `ParseETagList` and wildcard handling                                                                                                                                         | High     | S      | Quality       |
+| 6  | Fix d1: remove the backslash-escape branch in `splitRawETags`, re-pin `TestSplitRawETags_EscapedQuotes`, add `"a\", "b"` as a regression test citing RFC 7232 §2.3 and Appendix A                                                                                             | High     | S      | Bug           |
+| 7  | Fix d2: validate the interior with `etagc` in `ParseETag`; add tests for `"a"b"`, `"a b"`, TAB, lowercase `w/`                                                                                                                                                                | High     | S      | Bug           |
+| 8  | Fix d3: make the empty opaque-tag representable (separates "absent" from "empty"; touches `ETag{}` and `IsValid`); breaking, so v1.0.0 or a documented deviation                                                                                                              | Medium   | M      | Bug           |
+| 9  | Until 6 to 8 land: correct the `ParseETag` doc comment to the grammar actually accepted                                                                                                                                                                                       | High     | S      | Documentation |
+| 10 | Add an independent grammar predicate to `FuzzParseETag` and assert `ok ⇒ predicate(raw)`                                                                                                                                                                                      | High     | S      | Quality       |
+| 11 | Decide and pin malformed-list semantics (RFC 9110 §13.1.1/§13.1.2 step 3 "otherwise" vs the current skip-malformed behavior)                                                                                                                                                  | Medium   | S      | Bug           |
+| 12 | Define and test whitespace and encoding edges: `strings.TrimSpace` (Unicode) vs `OWS` (SP/HTAB); byte indexing vs runes for `obs-text`                                                                                                                                        | Medium   | S      | Quality       |
+| 13 | Harvest this section into `TODO_LIST.md` (docs-health HARVEST); parser fixes as one item citing this report                                                                                                                                                                   | High     | S      | Documentation |
+| 14 | When a parser fix ships: CHANGELOG entry plus a consumer note (which of the 21 direct consumers pass caller-supplied header values to `MatchesIf*`)                                                                                                                           | High     | M      | Documentation |
+| 15 | CI job for the spec once in-repo (`leanprover/lean-action@v1`, `lake build`) plus a no-`sorryAx` gate; verify `leanchecker` exists in the pinned toolchain first                                                                                                              | Medium   | S      | Quality       |
+| 16 | Add `lean4` from nixpkgs (4.35.0 today) to the devShell; keep Lean out of every `go.mod`                                                                                                                                                                                      | Medium   | S      | Cleanup       |
+| 17 | Replace the `#eval` lines in `Differential.lean` with stated `decide` theorems; turn the eight counterexamples into proofs that flip green after the fix                                                                                                                      | Medium   | S      | Feature       |
+| 18 | After the Go fix: transcribe the fixed parser and prove `∀ cs, parseFixed cs = model cs` for all inputs                                                                                                                                                                       | Medium   | M      | Feature       |
+| 19 | Clean the prototype: 7 unused simp arguments, remove `scratch/`                                                                                                                                                                                                               | Low      | S      | Cleanup       |
+| 20 | Record the Lean lessons in AGENTS.md (208 of 220 lines now): `::` vs `++` precedence, proofs out of program types, `opaque` is a keyword, nixpkgs vs upstream version, spec location policy                                                                                   | Medium   | S      | Documentation |
+| 21 | Write `docs/rfc7232-conformance.md` for `entitytag` in the style of `docs/rfc9111-conformance.md`: requirement → evidence (test or theorem)                                                                                                                                   | Medium   | M      | Documentation |
+| 22 | Draft the candidate cache invariants for a state-machine model (stale-body safety after unsafe 2xx/3xx, rebuild only when the transport injected the validator, stored-entry hygiene, freshening field algebra, Age never backwards, request immutability, body conservation) | Medium   | S      | Documentation |
+| 23 | ADR: Quint/TLA+ model check first vs Lean proofs for the cache invariants, after a time-boxed spike                                                                                                                                                                           | Medium   | M      | Feature       |
+| 24 | Open and verify every source in Appendix C before any doc cites it                                                                                                                                                                                                            | Medium   | S      | Documentation |
+| 25 | Check httpwg/http-core #132, #356, #570, #659 against the spec decisions                                                                                                                                                                                                      | Low      | S      | Documentation |
+| 26 | Spike: run `kitproj/go2lean` (created 2026-12-07) on `entitytag/entity_tag.go`; record the result in ROADMAP                                                                                                                                                                  | Low      | M      | Feature       |
+| 27 | Record the rejected option with reasons: linking Lean-compiled code into the library                                                                                                                                                                                          | Low      | S      | Documentation |
+| 28 | Evaluate Gobra on the real `ParseETag` as the "verify the Go itself" route                                                                                                                                                                                                    | Low      | M      | Feature       |
+| 29 | README/FEATURES entry once the spec is in-repo                                                                                                                                                                                                                                | Low      | S      | Documentation |
+| 30 | Baseline artifact for the conformance diff if the corpus becomes a gate (pattern of `reports/dupl/`)                                                                                                                                                                          | Low      | S      | Quality       |
+| 31 | Extract the "verified spec as oracle" pattern into a skill once it ran green here                                                                                                                                                                                             | Low      | M      | Feature       |
+| 32 | Add this report to the live-report table if the repo keeps one (not checked)                                                                                                                                                                                                  | Low      | S      | Documentation |
 
 HARVEST was not run: the owner's instruction was report, then wait.
 
@@ -187,14 +187,14 @@ Axiom audit (all 13 lines): only `propext`, `Quot.sound`, `Classical.choice`; th
 
 ## Appendix B — Prototype inventory (volatile, `/tmp/etag-spec`)
 
-| File | Lines | State |
-| ---- | ----- | ----- |
-| `lakefile.lean` | 12 | builds; `lean_exe corpus` is not a default target |
-| `ETagSpec/EntityTag.lean` | 467 | builds, no `sorry`, 7 unused-simp warnings |
-| `ETagSpec/GoModel.lean` | 60 | builds |
-| `ETagSpec/Differential.lean` | 77 | builds; 8 counterexample theorems + 6 `#eval` lines |
-| `ETagSpec/Corpus.lean` | 43 | does not build (import order) |
-| `scratch/` | — | throw-away debug files (`T3`–`T17`, `Verify.lean`, logs) |
+| File                         | Lines | State                                                    |
+| ---------------------------- | ----- | -------------------------------------------------------- |
+| `lakefile.lean`              | 12    | builds; `lean_exe corpus` is not a default target        |
+| `ETagSpec/EntityTag.lean`    | 467   | builds, no `sorry`, 7 unused-simp warnings               |
+| `ETagSpec/GoModel.lean`      | 60    | builds                                                   |
+| `ETagSpec/Differential.lean` | 77    | builds; 8 counterexample theorems + 6 `#eval` lines      |
+| `ETagSpec/Corpus.lean`       | 43    | does not build (import order)                            |
+| `scratch/`                   | —     | throw-away debug files (`T3`–`T17`, `Verify.lean`, logs) |
 
 Rebuild: `cd /tmp/etag-spec && nix shell nixpkgs#lean4 --command lake build`.
 
