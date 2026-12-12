@@ -22,10 +22,10 @@ what that session did and noticed.
 
 | Id    | Decision                                                                                               |
 | ----- | ------------------------------------------------------------------------------------------------------ |
-| DEC-1 | Lean scope stays "verified oracle for the entity-tag layer". No cache model, nothing linked into Go.   |
-| DEC-2 | The spec lives in-repo at `spec/lean/`, outside every `go.mod`.                                        |
-| DEC-3 | The backslash bug is fixed by replacing the splitter with an element-grammar scanner (Appendix B.1).   |
-| DEC-4 | The other parser deviations stay as they are and get documented and pinned, not changed (see Q1, Q2).  |
+| ~~DEC-1~~ | ~~Lean scope stays "verified oracle for the entity-tag layer". No cache model, nothing linked into Go.~~ done — recorded in ROADMAP Theme 5 at `4fd3057` |
+| ~~DEC-2~~ | ~~The spec lives in-repo at `spec/lean/`, outside every `go.mod`.~~ done at `f87e389` |
+| ~~DEC-3~~ | ~~The backslash bug is fixed by replacing the splitter with an element-grammar scanner (Appendix B.1).~~ done at `593a9f1` |
+| ~~DEC-4~~ | ~~The other parser deviations stay as they are and get documented and pinned, not changed (see Q1, Q2).~~ done at `593a9f1`; the final word is TODO_LIST, the "are the parser leniencies D2 and D3 contract or debt" row |
 
 ## a) FULLY DONE
 
@@ -66,40 +66,41 @@ what that session did and noticed.
 
 ## b) PARTIALLY DONE
 
-- **b1. Corpus:** the generator is done, the corpus file is not. The draft sits at
+- ~~**b1. Corpus:** the generator is done, the corpus file is not. The draft sits at
   `/home/lars/scratch/etag-spec-recover/corpus-draft.tsv` (447,104 bytes), not at its planned repo
-  path `spec/lean/corpus/entitytag.tsv`. Nothing replays it in Go.
-- **b2. `GoModel.lean` is still the old transcription.** It models the backslash escape, that is,
-  the parser as shipped today. It must be rewritten together with the Go fix (DEC-3).
-- **b3. `Differential.lean` is stale by design.** `go_collapses_backslash_list` is true for
-  today's code and becomes false the moment the fix lands.
-- **b4. `lakefile.lean` still declares `lean_exe corpus`**, which cannot link (a8). The lib targets
-  are fine.
-- **b5. The Go parser fix is designed, not written.** Rules, test changes and the Lean
-  transcription are specified in Appendix B.1.
-- **b6. The Go conformance test is designed, not written** (Appendix B.3).
-- **b7. Docs:** the formats and insertion points are known; no doc was edited.
-- **b8. `lakefile.lean` and `lake-manifest.json`** were rewritten by me and by Lake; they build,
-  but their bytes differ from the lost originals.
+  path `spec/lean/corpus/entitytag.tsv`. Nothing replays it in Go.~~ done at `17b6998`: the corpus is `spec/lean/corpus/entitytag.tsv`, replayed by `entitytag/conformance*_test.go` since `593a9f1`
+- ~~**b2. `GoModel.lean` is still the old transcription.** It models the backslash escape, that is,
+  the parser as shipped today. It must be rewritten together with the Go fix (DEC-3).~~ done at `17b6998`
+- ~~**b3. `Differential.lean` is stale by design.** `go_collapses_backslash_list` is true for
+  today's code and becomes false the moment the fix lands.~~ done at `7850b4b`: the counterexample is replaced by the fixed facts
+- ~~**b4. `lakefile.lean` still declares `lean_exe corpus`**, which cannot link (a8). The lib targets
+  are fine.~~ done at `17b6998`: `lakefile.lean` declares only the library
+- ~~**b5. The Go parser fix is designed, not written.** Rules, test changes and the Lean
+  transcription are specified in Appendix B.1.~~ done at `593a9f1`
+- ~~**b6. The Go conformance test is designed, not written** (Appendix B.3).~~ done at `593a9f1`: split at `58486c2` into three files
+- ~~**b7. Docs:** the formats and insertion points are known; no doc was edited.~~ done at `b0204e3`: README, AGENTS.md, FEATURES.md, CHANGELOG.md and TODO_LIST.md; `docs/rfc7232-conformance.md` and `docs/DOMAIN_LANGUAGE.md` at `3c1226b`
+- ~~**b8. `lakefile.lean` and `lake-manifest.json`** were rewritten by me and by Lake; they build,
+  but their bytes differ from the lost originals.~~ decided: kept as is, because the originals were lost with `/tmp` (d1); these files build and the manifest is tracked since `17b6998`
 
 ## c) NOT STARTED
 
-- c1. Go: replace `splitRawETags` (`entitytag/entity_tag.go:191-239`) with the element scanner;
-  rewrite the doc comments of `ParseETagList` (`:137-142`) and `ParseETag` (`:104-110`).
-- c2. Go tests: `entitytag/parse_test.go:97-150` (`TestSplitRawETags_EscapedQuotes`,
-  `TestSplitRawETags_EdgeCases`).
-- c3. `entitytag/conformance_test.go`.
-- c4. The corpus file in the repo.
-- c5. Lean: new `GoModel.lean`, updated `Differential.lean`, theorems that relate the Go model to
-  the RFC model (statements in f11, f12).
-- c6. `spec/lean/lean-toolchain`, the two dprint excludes, the two `.editorconfig` sections.
+- ~~c1. Go: replace `splitRawETags` (`entitytag/entity_tag.go:191-239`) with the element scanner;
+  rewrite the doc comments of `ParseETagList` (`:137-142`) and `ParseETag` (`:104-110`).~~ done at `593a9f1`
+- ~~c2. Go tests: `entitytag/parse_test.go:97-150` (`TestSplitRawETags_EscapedQuotes`,
+  `TestSplitRawETags_EdgeCases`).~~ done at `593a9f1`
+- ~~c3. `entitytag/conformance_test.go`.~~ done at `593a9f1`, `58486c2`
+- ~~c4. The corpus file in the repo.~~ done at `17b6998`
+- ~~c5. Lean: new `GoModel.lean`, updated `Differential.lean`, theorems that relate the Go model to
+  the RFC model (statements in f11, f12).~~ done at `17b6998`, `eaad7ff`
+- ~~c6. `spec/lean/lean-toolchain`, the two dprint excludes, the two `.editorconfig` sections.~~ done at `17b6998`, `97a3388`, `0c96c93`
 - c7. The CI job.
-- c8. `docs/rfc7232-conformance.md`; README (`README.md:348` and the paragraph after `:355`);
+**→ routed to TODO_LIST, the "CI job for the Lean oracle" row**
+- ~~c8. `docs/rfc7232-conformance.md`; README (`README.md:348` and the paragraph after `:355`);
   `AGENTS.md` (208 of 220 lines); `docs/DOMAIN_LANGUAGE.md`; `FEATURES.md`; `CHANGELOG.md`
-  Unreleased; `TODO_LIST.md` harvest.
-- c9. The verification gate (fmt, lint, vet, race tests, erraudit, art-dupl, doc snippets,
-  buildflow). Not run: there is no Go change to gate yet.
-- c10. HARVEST of this report into `TODO_LIST.md` (you said report, then wait).
+  Unreleased; `TODO_LIST.md` harvest.~~ done at `b0204e3`: every file named here, plus `docs/rfc7232-conformance.md` at `1b00639`
+- ~~c9. The verification gate (fmt, lint, vet, race tests, erraudit, art-dupl, doc snippets,
+  buildflow). Not run: there is no Go change to gate yet.~~ done on 2026-12-13: `scripts/pre-release-check.sh` exits 0 (report `2026-12-13_01-00`)
+- ~~c10. HARVEST of this report into `TODO_LIST.md` (you said report, then wait).~~ done at `4fd3057`
 
 ## d) TOTALLY FUCKED UP!
 
@@ -127,8 +128,8 @@ what that session did and noticed.
 - **d7. The daemon committed every broken intermediate.** I copied the sources into the repo
   before they built there and then edited in place. HEAD moved eight times with no readable
   history. Nothing is red only because no CI job looks at `spec/`.
-- **d8. The shipped parser is unchanged.** After 10.5 hours of wall-clock time the backslash bug,
-  the doc-comment lie and the `""` rejection are exactly where the 07-08 report found them.
+- ~~**d8. The shipped parser is unchanged.** After 10.5 hours of wall-clock time the backslash bug,
+  the doc-comment lie and the `""` rejection are exactly where the 07-08 report found them.~~ no longer true: the backslash bug and the doc comment are fixed at `593a9f1`; the empty tag stays rejected, documented as deviation D3
 - **d9. The obvious fix is not good enough.** Deleting the escape branch repairs `"a\", "b"` but
   turns `"a\"b", "c"` from two tags into one bogus lenient tag. I know because I traced it by hand
   before editing; `TestSplitRawETags_EscapedQuotes` pins the two-tag outcome.
@@ -216,15 +217,18 @@ what that session did and noticed.
    out of malformed values and can answer "matches". Fail closed (RFC-exact, stricter, a behavior
    change for unsafe requests), or keep the salvage as a documented deviation? This decides f5,
    f7 and f20.
+   Answered on 2026-12-12, without asking (veto it): fail closed. `MatchesIfMatch` never salvages since `593a9f1`; the salvage stays on the If-None-Match side only, as documented deviation D4.
 2. **Are D2 and D3 contract or debt?** D2: the opaque-tag interior is not checked against `etagc`.
    D3: `""` is rejected because the zero `ETag` means "absent". Should the conformance test pin
    them as permanent documented behavior, or should they be scheduled as v1.0.0 fixes (D3 is
    breaking)?
+   Still open: TODO_LIST, the "are the parser leniencies D2 and D3 contract or debt" row. Both are pinned meanwhile.
 3. **Which Lean installation is acceptable in CI?** The repo has no nix precedent, every action is
    SHA-pinned, and new jobs must pass the fleet cue-policy. Options: (a) download the official
    Lean release tarball in a `run:` step and verify its SHA-256; (b) `leanprover/lean-action`
    pinned by commit; (c) nix through an install action; (d) no CI job, local gate only. I can check
    each against the schema, but not against your supply-chain policy.
+   Still open: ROADMAP open question 14 and TODO_LIST, the "CI job for the Lean oracle" row. Until then the oracle runs locally and in `scripts/pre-release-check.sh` only.
 
 Also unknown, not a question: what deleted `/tmp/etag-spec` (f39).
 
@@ -258,6 +262,7 @@ the commands, reviewed the patches, and replayed them in order. Scripts:
 `/home/lars/scratch/etag-spec-recover/{timeline.js,extract.js,replay.py}`.
 
 ### A.3 Draft corpus statistics (fixed spec, old Go model, 10,474 rows)
+Superseded on 2026-12-12 by the committed corpus: 10,489 rows, counts pinned in `entitytag/conformance_profile_test.go` (`17b6998`, `e8a1112`).
 
 | Counter                                                            | Value |
 | ------------------------------------------------------------------ | ----- |
@@ -273,6 +278,7 @@ The "21" were not checked row by row; by construction `ParseETag` rejects an RFC
 when the interior is empty.
 
 ### A.4 Wiring facts (read-only recon, second-hand but cited)
+Two of these facts have changed: dprint now excludes the manifest and `.lake` (`97a3388`), and `.editorconfig` has a `[*.lean]` and a `[*.tsv]` section (`97a3388`, `0c96c93`).
 
 - `.github/workflows/ci.yml`: jobs `test`, `lint`, `doc-snippets`, `fuzz`, `govulncheck`,
   `policy-vet`; `permissions: contents: read`; `GOTOOLCHAIN: go1.27.4`; `policy-vet` runs
@@ -308,7 +314,9 @@ removed escaping from this ABNF. Therefore:
 Results on the inputs that matter: `"a\", "b"` gives `"a\"`, `"b"` (today: one bogus tag);
 `"a\"b", "c"` gives `"a\"`, `"c"` (today: `"a\"b"`, `"c"`); `"a"x, "b"` gives `"a"`, `"b"` (today:
 `"a"x`); `W/"a"x, "b"` gives `W/"a"`, `"b"` (today: only `"b"`); `"a" "b"` gives `"a"`; `"a, "b"`
-gives nothing. Well-formed lists parse exactly as RFC 7232 says.
+~~gives nothing~~ gives one tag, opaque `a, `: without its closing DQUOTE an element runs to
+the next DQUOTE in the value, here the opening one of the next tag (measured 2026-12-12).
+Well-formed lists parse exactly as RFC 7232 says.
 
 ### B.2 Corpus row and deviation classes
 
@@ -338,3 +346,13 @@ are counted as D4 and otherwise free. Any other disagreement fails.
 1. The theorems talk about the Lean transcription of the Go parser, not about Go.
 2. The corpus shows the real Go parser agrees with that transcription on 10,474 inputs.
 3. Only (1) and (2) together say something about Go, and only for inputs near the corpus.
+
+## Appendix C: Resolution (2026-12-13)
+
+Every §f item carries its inline verdict above; this appendix only says where the work went.
+The plan was carried out on 2026-12-12 and 2026-12-13. The Go parser, its tests, the Lean
+transcription, the theorems, the corpus, the local oracle gate and the living docs are in the
+repository; `docs/rfc7232-conformance.md` is the human account and report `2026-12-13_01-00`
+the record of the second session. What is not done is routed, not forgotten: the CI job and
+the corpus size are TODO_LIST rows 11 and 12, the contract-or-debt question is row 10, and the
+cross-repo lessons are rows 14 and 15.
