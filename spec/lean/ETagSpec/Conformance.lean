@@ -5,7 +5,7 @@ import ETagSpec.GoModel
 # Conformance theorems: what the transcribed Go parser is proven to do
 
 These theorems are about the Lean transcription of the Go parser (`ETagSpec.Go`), not about Go.
-The corpus (`ETagSpec.Corpus`, replayed by `entitytag/conformance_test.go`) shows that the real Go
+The corpus (`ETagSpec.Corpus`, replayed by the tests in `entitytag/conformance*_test.go`) shows that the real Go
 code agrees with the transcription on its inputs. Only both together say something about Go, and
 only for inputs near the corpus.
 
@@ -17,6 +17,9 @@ only for inputs near the corpus.
 * `extractRawETags_of_parseETagList`, `parseETagList_of_parseETagList` and
   `matchesIfNoneMatch_eq`: on a value that is a well-formed list of entity-tags, the lenient read
   is exact, so D4 lives in malformed values only.
+* `extractRawETags_tag_junk` and `extractRawETags_junk`: what D4 comes to. Junk costs only its own
+  element. Behind an entity-tag and its junk the scanner continues exactly as if the value began
+  at the next comma, and it keeps every element found before.
 -/
 
 namespace ETagSpec.Conformance
@@ -429,6 +432,53 @@ theorem extractRawETags_of_parseETagList {cs : List Char} {ts : List ETag}
           rw [htail] at h'
           obtain ⟨rfl⟩ := Option.some.inj h'
           exact (scan_tail rest.length rest ts' (t.render :: []) (Nat.le_refl rest.length) htail).1
+
+/-! ## Salvage (D4): junk costs only its own element -/
+
+/-- What one run of the scanner emits, written without the accumulator. -/
+def emitted (s : Go.Scan) (rest cur : List Char) : List (List Char) := Go.scan s rest cur []
+
+/-- Elements found earlier come first, whatever the rest of the input adds. -/
+theorem scan_acc : ∀ (s : Go.Scan) (rest cur : List Char) (acc : List (List Char)),
+    Go.scan s rest cur acc = acc.reverse ++ emitted s rest cur := by
+  intro s rest
+  induction rest generalizing s with
+  | nil => intro _ acc; simp [Go.scan, emitted]
+  | cons c rest ih =>
+      intro cur acc
+      rw [emitted]
+      cases s <;> simp only [Go.scan] <;> split <;> (try split) <;> (try split) <;> simp only [ih] <;>
+        simp [List.reverse_cons, List.append_assoc]
+
+/-- D4, said precisely: junk costs only its own element. After an entity-tag and the junk that
+follows it, the scanner is exactly where it would be had the input begun at the separating comma,
+and every element found before is kept. -/
+theorem extractRawETags_tag_junk (t : ETag) (ht : t.valid = true) {j : List Char}
+    (hj : j.all (fun c => c != ',') = true) (rest : List Char) :
+    Go.extractRawETags (t.render ++ (j ++ ',' :: rest)) = t.render :: Go.extractRawETags rest := by
+  show Go.scan .expecting (t.render ++ (j ++ ',' :: rest)) [] []
+    = t.render :: Go.scan .expecting rest [] []
+  rw [scan_expecting_tag t ht (j ++ ',' :: rest) [], scan_outside_skip j hj rest [t.render],
+    scan_acc]
+  simp [emitted]
+
+/-- Junk that ends the value costs nothing either: the entity-tag before it is returned alone. -/
+theorem extractRawETags_tag_junk_end (t : ETag) (ht : t.valid = true) (j : List Char)
+    (hj : j.all (fun c => c != ',') = true) : Go.extractRawETags (t.render ++ j) = [t.render] := by
+  show Go.scan .expecting (t.render ++ j) [] [] = [t.render]
+  rw [scan_expecting_tag t ht j [], scan_outside_all j hj]
+  rfl
+
+/-- An element that does not begin like an entity-tag is junk: it is skipped up to the next comma,
+and the scanner continues as if the input began there. -/
+theorem extractRawETags_junk (c : Char) (hws : Go.isWs c = false) (hc : c ≠ ',') (hq : c ≠ '"')
+    (hw : c ≠ 'W') {j : List Char} (hj : j.all (fun c => c != ',') = true) (rest : List Char) :
+    Go.extractRawETags (c :: (j ++ ',' :: rest)) = Go.extractRawETags rest := by
+  show Go.scan .expecting (c :: (j ++ ',' :: rest)) [] [] = Go.scan .expecting rest [] []
+  have step : Go.scan .expecting (c :: (j ++ ',' :: rest)) [] []
+      = Go.scan .outside (j ++ ',' :: rest) [] [] := by
+    simp [Go.scan, hws, hc, hq, hw]
+  rw [step, scan_outside_skip j hj rest []]
 
 /-! ## `ParseETag` -/
 
