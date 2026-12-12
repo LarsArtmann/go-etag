@@ -132,6 +132,9 @@ jobs:
       - name: Fuzz ParseETagList
         run: go test -run=^$ -fuzz=^FuzzParseETagList$ -fuzztime=30s ./entitytag/...
 
+      - name: Fuzz ExtractRawETags
+        run: go test -run=^$ -fuzz=^FuzzExtractRawETags$ -fuzztime=30s ./entitytag/...
+
       - name: Fuzz ETag
         run: go test -run=^$ -fuzz=^FuzzETag$ -fuzztime=30s ./server/...
 
