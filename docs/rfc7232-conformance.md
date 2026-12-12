@@ -18,31 +18,31 @@ Status legend:
 
 ## §2.3 Entity-tag grammar
 
-| RFC     | §                  | Requirement (abridged)                                                           | Status    | Evidence                                                                                                         |
-| ------- | ------------------ | -------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------- |
-| RFC 7232 | §2.3               | `entity-tag = [ weak ] opaque-tag`, `weak = "W/"` (case-sensitive), `opaque-tag = DQUOTE *etagc DQUOTE` | Deviation | `ParseETag` differs by D2, D3 and D5, and by nothing else: `TestConformance_ParseETagDeviatesOnlyAsDocumented`, `TestDeviationD2…D5`, theorem `parseETag_iff` |
-| RFC 9110 | §5.5, §5.6.3       | A field value has no leading or trailing whitespace; `OWS = *( SP / HTAB )`       | Done      | `MatchesIfMatch` strips OWS and nothing else (`trimOWS`); `TestMatchesIfMatch_FailsClosedOnMalformedValue` |
-| RFC 9110 | §5.6.1.2           | A recipient MUST parse and ignore empty list elements                             | Done      | `MatchesIfMatch` accepts `"b",,"a",`; `TestMatchesIfMatch_FailsClosedOnMalformedValue`                           |
-| RFC 9110 | §13.1.1            | `If-Match = "*" / #entity-tag`: `*`, or a list of entity-tags                     | Done      | `matchesIfMatch_eq_ifMatchHolds`: `MatchesIfMatch` is the RFC evaluation, exact for every current tag Go can represent |
-| RFC 7232 | §2.3               | A list of entity-tags is read element by element, in order                         | Done      | On a well-formed list, `ParseETagList` returns the RFC's tags: `parseETagList_of_parseETagList`, `extractRawETags_of_parseETagList` |
+| RFC      | §            | Requirement (abridged)                                                                                  | Status    | Evidence                                                                                                                                                      |
+| -------- | ------------ | ------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RFC 7232 | §2.3         | `entity-tag = [ weak ] opaque-tag`, `weak = "W/"` (case-sensitive), `opaque-tag = DQUOTE *etagc DQUOTE` | Deviation | `ParseETag` differs by D2, D3 and D5, and by nothing else: `TestConformance_ParseETagDeviatesOnlyAsDocumented`, `TestDeviationD2…D5`, theorem `parseETag_iff` |
+| RFC 9110 | §5.5, §5.6.3 | A field value has no leading or trailing whitespace; `OWS = *( SP / HTAB )`                             | Done      | `MatchesIfMatch` strips OWS and nothing else (`trimOWS`); `TestMatchesIfMatch_FailsClosedOnMalformedValue`                                                    |
+| RFC 9110 | §5.6.1.2     | A recipient MUST parse and ignore empty list elements                                                   | Done      | `MatchesIfMatch` accepts `"b",,"a",`; `TestMatchesIfMatch_FailsClosedOnMalformedValue`                                                                        |
+| RFC 9110 | §13.1.1      | `If-Match = "*" / #entity-tag`: `*`, or a list of entity-tags                                           | Done      | `matchesIfMatch_eq_ifMatchHolds`: `MatchesIfMatch` is the RFC evaluation, exact for every current tag Go can represent                                        |
+| RFC 7232 | §2.3         | A list of entity-tags is read element by element, in order                                              | Done      | On a well-formed list, `ParseETagList` returns the RFC's tags: `parseETagList_of_parseETagList`, `extractRawETags_of_parseETagList`                           |
 
 The last row is where the deviations D3 and D4 attach; see below.
 
 ## §2.3.2 Comparison and §13.1 Evaluation
 
-| RFC                 | §                      | Requirement (abridged)                                                          | Status    | Evidence                                                                                                         |
-| ------------------- | ---------------------- | ------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------- |
-| RFC 7232, RFC 9110  | §2.3.2, §13.1.1        | If-Match uses strong comparison; "Otherwise, the condition is false"             | Done      | `TestConformance_MatchesIfMatchAgreesWithTheRFC`: 0 of 10,489 corpus rows differ; `matchesIfMatch_eq_ifMatchHolds` |
-| RFC 7232, RFC 9110  | §2.3.2, §13.1.2        | If-None-Match uses weak comparison; "Otherwise, the condition is true"           | Deviation | Exact on every well-formed value (`matchesIfNoneMatch_eq`); D4 on malformed values                              |
+| RFC                | §               | Requirement (abridged)                                                 | Status    | Evidence                                                                                                           |
+| ------------------ | --------------- | ---------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------ |
+| RFC 7232, RFC 9110 | §2.3.2, §13.1.1 | If-Match uses strong comparison; "Otherwise, the condition is false"   | Done      | `TestConformance_MatchesIfMatchAgreesWithTheRFC`: 0 of 10,489 corpus rows differ; `matchesIfMatch_eq_ifMatchHolds` |
+| RFC 7232, RFC 9110 | §2.3.2, §13.1.2 | If-None-Match uses weak comparison; "Otherwise, the condition is true" | Deviation | Exact on every well-formed value (`matchesIfNoneMatch_eq`); D4 on malformed values                                 |
 
 ## Documented deviations
 
-| Class | What the RFC says                                                       | What the Go code does                                                                          | Why it stays                                                                                                      | Pinned by                                                                                     |
-| ----- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| D2    | Every byte inside the quotes must be an `etagc`: `%x21`, `%x23-7E`, or `obs-text` | `ParseETag` accepts any interior: `"a b"` and `"a"b"` parse                                    | Rejecting interiors would break callers that parse what they stored; scheduled as a v1.0.0 decision (`TODO_LIST.md`) | `TestDeviationD2_OpaqueInteriorIsNotChecked`, corpus class `interiorOutside` (2,287 rows)    |
-| D3    | `ETag: ""` is one of the RFC's own examples                             | `""` and `W/""` are rejected by `ParseETag` and dropped from lists                              | The zero `ETag{}` means "no tag"; an empty opaque value cannot be represented                                     | `TestDeviationD3_EmptyEntityTagIsRejected`, corpus classes `emptyTagRejected` (21) and `emptyTagDropped` (582) |
-| D4    | A value that is neither `*` nor a list of entity-tags is no list at all | `ParseETagList` and `MatchesIfNoneMatch` keep the entity-tag-shaped elements of such a value   | For If-None-Match the worst outcome is one unnecessary `304`. `MatchesIfMatch` does not do it: it fails closed | `TestDeviationD4_MalformedListIsSalvaged`, `TestMatchesIfMatch_FailsClosedOnMalformedValue`, theorems `extractRawETags_junk`, `extractRawETags_tag_junk` |
-| D5    | Only SP and HTAB are whitespace around a field value                    | `strings.TrimSpace` strips `\n`, `\v`, `\f`, `\r` too, and the scanner treats them as separators | By the §5.5 grammar a field value holds no other whitespace than SP and HTAB, so the difference shows only for strings that did not come from an HTTP field | `TestDeviationD5_TrimsMoreThanOWS`, corpus class `trimmedBeyondOWS` (3)                       |
+| Class | What the RFC says                                                                 | What the Go code does                                                                            | Why it stays                                                                                                                                                | Pinned by                                                                                                                                                |
+| ----- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D2    | Every byte inside the quotes must be an `etagc`: `%x21`, `%x23-7E`, or `obs-text` | `ParseETag` accepts any interior: `"a b"` and `"a"b"` parse                                      | Rejecting interiors would break callers that parse what they stored; scheduled as a v1.0.0 decision (`TODO_LIST.md`)                                        | `TestDeviationD2_OpaqueInteriorIsNotChecked`, corpus class `interiorOutside` (2,287 rows)                                                                |
+| D3    | `ETag: ""` is one of the RFC's own examples                                       | `""` and `W/""` are rejected by `ParseETag` and dropped from lists                               | The zero `ETag{}` means "no tag"; an empty opaque value cannot be represented                                                                               | `TestDeviationD3_EmptyEntityTagIsRejected`, corpus classes `emptyTagRejected` (21) and `emptyTagDropped` (582)                                           |
+| D4    | A value that is neither `*` nor a list of entity-tags is no list at all           | `ParseETagList` and `MatchesIfNoneMatch` keep the entity-tag-shaped elements of such a value     | For If-None-Match the worst outcome is one unnecessary `304`. `MatchesIfMatch` does not do it: it fails closed                                              | `TestDeviationD4_MalformedListIsSalvaged`, `TestMatchesIfMatch_FailsClosedOnMalformedValue`, theorems `extractRawETags_junk`, `extractRawETags_tag_junk` |
+| D5    | Only SP and HTAB are whitespace around a field value                              | `strings.TrimSpace` strips `\n`, `\v`, `\f`, `\r` too, and the scanner treats them as separators | By the §5.5 grammar a field value holds no other whitespace than SP and HTAB, so the difference shows only for strings that did not come from an HTTP field | `TestDeviationD5_TrimsMoreThanOWS`, corpus class `trimmedBeyondOWS` (3)                                                                                  |
 
 D2 has one firm edge: a list never yields a tag with a DQUOTE inside. The scanner closes an element
 at its first DQUOTE, and DQUOTE is not an `etagc`, so that is exactly the RFC's rule for where an
@@ -58,12 +58,12 @@ quoted-string: a backslash before a DQUOTE was honoured as an escape, so that DQ
 the element. A backslash is an `etagc`, ordinary data. The list `"a\", "b"` therefore collapsed
 into one bogus tag, and neither of its two real tags matched:
 
-| Header value       | Old `ParseETagList`            | Old If-None-Match for `"b"` | New `ParseETagList` | New If-None-Match for `"b"` |
-| ------------------ | ------------------------------ | --------------------------- | ------------------- | --------------------------- |
-| `"a\", "b"`        | one tag, opaque `a\", "b`      | no match                    | `"a\"`, `"b"`       | match                       |
-| `"a\"b", "c"`      | opaque `a\"b`, opaque `c`      | no match                    | opaque `a\`, opaque `c` | no match (`"b"` is not listed) |
-| `"a"x, "b"`        | `"b"` only: `"a"` was lost     | match                       | `"a"`, `"b"`        | match                       |
-| `"""`              | one tag, opaque `"`            | no match                    | nothing             | no match                    |
+| Header value  | Old `ParseETagList`        | Old If-None-Match for `"b"` | New `ParseETagList`     | New If-None-Match for `"b"`    |
+| ------------- | -------------------------- | --------------------------- | ----------------------- | ------------------------------ |
+| `"a\", "b"`   | one tag, opaque `a\", "b`  | no match                    | `"a\"`, `"b"`           | match                          |
+| `"a\"b", "c"` | opaque `a\"b`, opaque `c`  | no match                    | opaque `a\`, opaque `c` | no match (`"b"` is not listed) |
+| `"a"x, "b"`   | `"b"` only: `"a"` was lost | match                       | `"a"`, `"b"`            | match                          |
+| `"""`         | one tag, opaque `"`        | no match                    | nothing                 | no match                       |
 
 The first row is the damage: a client whose cached tag is `"b"` re-downloaded the body instead of
 getting a `304`. The last row is a contract violation: the old list path could return a tag with a
@@ -98,14 +98,14 @@ pass now.
 
 `spec/lean` is a Lean 4 package that nothing in Go imports. It has five modules:
 
-| File                      | Holds                                                                                                                        |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `ETagSpec/EntityTag.lean` | The RFC model: the §2.3 grammar, the §5.6.1.2 list rule, and the §13.1.1 and §13.1.2 evaluation, all executable               |
-| `ETagSpec/GoModel.lean`   | A line-by-line transcription of `entitytag/entity_tag.go` and `entitytag/precondition.go`                                    |
-| `ETagSpec/Conformance.lean` | Theorems relating the two                                                                                  |
-| `ETagSpec/Differential.lean` | Closed facts, each checked by `decide`: the RFC's own examples and one witness per deviation                             |
-| `ETagSpec/Corpus.lean`    | The conformance corpus generator                                                                                             |
-| `Audit.lean`              | The axiom audit: fails on `sorry` or on any axiom but Lean's own three                                                     |
+| File                         | Holds                                                                                                           |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `ETagSpec/EntityTag.lean`    | The RFC model: the §2.3 grammar, the §5.6.1.2 list rule, and the §13.1.1 and §13.1.2 evaluation, all executable |
+| `ETagSpec/GoModel.lean`      | A line-by-line transcription of `entitytag/entity_tag.go` and `entitytag/precondition.go`                       |
+| `ETagSpec/Conformance.lean`  | Theorems relating the two                                                                                       |
+| `ETagSpec/Differential.lean` | Closed facts, each checked by `decide`: the RFC's own examples and one witness per deviation                    |
+| `ETagSpec/Corpus.lean`       | The conformance corpus generator                                                                                |
+| `Audit.lean`                 | The axiom audit: fails on `sorry` or on any axiom but Lean's own three                                          |
 
 The theorems that carry the weight:
 
