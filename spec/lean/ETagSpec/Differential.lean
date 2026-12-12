@@ -185,7 +185,8 @@ theorem backslash_list_agrees :
 
 /-- A backslash anywhere else in the opaque-tag is ordinary data too. -/
 theorem backslash_inside_tag_agrees :
-    Go.parseETagList ['"', 'a', '\\', '"', 'b', '"', ',', ' ', '"', 'c', '"'] = [(.strong, ['a', '\\']), (.strong, ['c'])] ∧
+    Go.parseETagList ['"', 'a', '\\', '"', 'b', '"', ',', ' ', '"', 'c', '"'] =
+        [(.strong, ['a', '\\']), (.strong, ['c'])] ∧
     Go.parseETagList ['W', '/', '"', 'a', '\\', 'b', '"'] = [(.weak, ['a', '\\', 'b'])] := by decide
 
 /-- `MatchesIfNoneMatch` therefore reports both tags of such a list now. -/

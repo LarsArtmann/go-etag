@@ -29,7 +29,8 @@ def builtModules : IO (Array Name) := do
   let directory := (← IO.currentDir) / ".lake" / "build" / "lib" / "lean" / specNamespace.toString
   if !(← directory.pathExists) then
     throw <| IO.userError
-      s!"{directory} does not exist. Run this from the package directory (`cd spec/lean && lake env lean --run Audit.lean`) after `lake build`."
+      s!"{directory} does not exist. Run this from the package directory " ++
+        "(`cd spec/lean && lake env lean --run Audit.lean`) after `lake build`."
   let entries ← System.FilePath.readDir directory
   let modules := entries.filterMap fun entry =>
     match entry.fileName.splitOn "." with
