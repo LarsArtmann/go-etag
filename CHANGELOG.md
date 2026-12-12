@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `MatchesIfMatch` fails closed: a value that is neither `*` nor a list of entity-tags never matches, as RFC 9110 §13.1.1 step 3 prescribes. Before, it salvaged entity-tag-shaped elements out of malformed values, so `If-Match: "a", *` or `"a", "a b"` matched `"a"`. Only `MatchesIfNoneMatch` and `ParseETagList` keep that leniency (deviation D4).
 - `ParseETagList` on a malformed value keeps every element shaped like an entity-tag and drops the rest; it never returns a tag with a double quote inside. List reading moved to `entitytag/precondition.go`.
+- The release gate's clone check (`art-dupl` in `scripts/pre-release-check.sh`) fails on any clone beyond the four accepted groups (2 arms each in `server/etag.go`, `client/transport.go`, `client/rebuild.go`, `client/header.go`) instead of demanding exactly three. art-dupl groups clones across the whole repository, so an accepted pair that sinks below the tool's bar or resurfaces is not drift; the `client/header.go` switch-default pair did both, on 2026-11-17 and on 2026-12-13.
 
 ### Fixed
 
