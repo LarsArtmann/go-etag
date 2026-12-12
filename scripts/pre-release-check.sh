@@ -219,20 +219,38 @@ workflow_packages="$(awk '/^  PACKAGES:/ { sub(/^  PACKAGES:[[:space:]]*/, ""); 
 step "Lean oracle (spec/lean builds, rests on no sorry, corpus is current, the Go parser replays it)"
 scripts/check-lean-oracle.sh || fail "scripts/check-lean-oracle.sh"
 
-step "art-dupl baseline (OQ8: exactly the 3 accepted groups, pinned by file, fail on drift)"
+step "art-dupl baseline (OQ8: no clone beyond the accepted groups, 2 arms each, pinned by file, fail on drift)"
 dupl_out="$(mktemp)"
 art-dupl -t 1 --type-aware . >"$dupl_out" 2>&1 || {
 	cat "$dupl_out"
 	fail "art-dupl run failed"
 }
-shown="$(grep -oE '[0-9]+ shown' "$dupl_out" | awk '{ print $1 }')"
 locations="$(sed -n 's/^  \([^:]*\):[0-9][0-9]*-[0-9][0-9]*  *.*/\1/p' "$dupl_out" | sort | uniq -c | awk '{ print $2, $1 }')"
 rm -f "$dupl_out"
-expected_locations="$(printf '%s\n' 'client/rebuild.go 2' 'client/transport.go 2' 'server/etag.go 2')"
-if [ "$shown" != "3" ] || [ "$locations" != "$expected_locations" ]; then
-	fail "art-dupl drift: $shown groups shown, arms per file:
+# At most, not exactly: art-dupl groups clones globally, so an accepted pair can sink below
+# the tool's actionability bar or resurface when unrelated code changes, and neither is drift
+# (the client/header.go pair did both, 2026-11-17 and 2026-12-13). New duplication still fails:
+# any arm in another file, or a third arm in an accepted one.
+expected_locations="$(printf '%s\n' 'client/header.go 2' 'client/rebuild.go 2' 'client/transport.go 2' 'server/etag.go 2')"
+dupl_drift="$(
+	# shellcheck disable=SC2086
+	printf '%s\n' $locations | while read -r file arms; do
+		if [ -z "$file" ]; then
+			continue
+		fi
+
+		allowed="$(printf '%s\n' "$expected_locations" | awk -v f="$file" '$1 == f { print $2 }')"
+		if [ -z "$allowed" ] || [ "$arms" -gt "$allowed" ]; then
+			echo "$file $arms (accepted: ${allowed:-0})"
+		fi
+	done
+)"
+if [ -n "$dupl_drift" ]; then
+	fail "art-dupl drift, arms per file beyond the accepted baseline:
+$dupl_drift
+All locations shown:
 $locations
-Baseline (3 accepted groups, 2 arms each; see reports/dupl/2026-11-17_art-dupl-baseline.txt and AGENTS.md Non-Obvious Behaviors):
+Baseline (4 accepted groups, 2 arms each; see reports/dupl/2026-12-13_art-dupl-baseline.txt and AGENTS.md Non-Obvious Behaviors):
 $expected_locations
 Either extract the new duplication or update the accepted baseline deliberately."
 fi
