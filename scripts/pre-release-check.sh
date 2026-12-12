@@ -233,8 +233,7 @@ rm -f "$dupl_out"
 # any arm in another file, or a third arm in an accepted one.
 expected_locations="$(printf '%s\n' 'client/header.go 2' 'client/rebuild.go 2' 'client/transport.go 2' 'server/etag.go 2')"
 dupl_drift="$(
-	# shellcheck disable=SC2086
-	printf '%s\n' $locations | while read -r file arms; do
+	while read -r file arms; do
 		if [ -z "$file" ]; then
 			continue
 		fi
@@ -243,7 +242,7 @@ dupl_drift="$(
 		if [ -z "$allowed" ] || [ "$arms" -gt "$allowed" ]; then
 			echo "$file $arms (accepted: ${allowed:-0})"
 		fi
-	done
+	done <<< "$locations"
 )"
 if [ -n "$dupl_drift" ]; then
 	fail "art-dupl drift, arms per file beyond the accepted baseline:
