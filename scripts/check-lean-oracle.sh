@@ -76,6 +76,9 @@ lake env lean --run Audit.lean ||
 	fail "a declaration of the spec rests on sorryAx or on a hand-written axiom (listed above)"
 
 printf '==> corpus is current\n'
+[ -s "$corpus" ] ||
+	fail "spec/lean/corpus/entitytag.tsv is missing: create it with
+  $regenerate"
 regenerated="$(mktemp)"
 CORPUS_OUT="$regenerated" lake env lean --run ETagSpec/Corpus.lean || fail "the corpus generator failed"
 if ! diff -u "$corpus" "$regenerated" >"$regenerated.diff"; then
