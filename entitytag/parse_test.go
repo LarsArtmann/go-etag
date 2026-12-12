@@ -1,6 +1,7 @@
 package entitytag
 
 import (
+	"slices"
 	"testing"
 )
 
@@ -94,56 +95,90 @@ func TestParseETagList_Empty(t *testing.T) {
 	}
 }
 
-func TestSplitRawETags_EscapedQuotes(t *testing.T) {
+func TestExtractRawETags_BackslashIsData(t *testing.T) {
 	t.Parallel()
 
-	tags := splitRawETags(`"a\"b", "c"`)
-
-	if len(tags) != 2 {
-		t.Fatalf("len(tags) = %d, want 2", len(tags))
-	}
-
-	want0 := `"a\"b"`
-	if tags[0] != want0 {
-		t.Errorf("tags[0] = %q, want %q", tags[0], want0)
-	}
-
-	want1 := `"c"`
-	if tags[1] != want1 {
-		t.Errorf("tags[1] = %q, want %q", tags[1], want1)
-	}
-}
-
-func TestSplitRawETags_EdgeCases(t *testing.T) {
-	t.Parallel()
-
+	// RFC 7232 Appendix A removed quoted-string escaping from the entity-tag
+	// ABNF, so a backslash is an ordinary etagc and the DQUOTE after it closes
+	// the tag. Until 2026-12-12 the splitter honoured `\"` as an escape and
+	// read the first two lists as a single tag.
 	tests := []struct {
 		name  string
 		input string
-		count int
-		want0 string
+		want  []string
 	}{
-		{name: "trailing comma", input: `"a", "b",`, count: 2, want0: `"a"`},
-		{name: "leading comma", input: `, "a", "b"`, count: 2, want0: `"a"`},
-		{name: "empty entries", input: `"a",, "b"`, count: 2, want0: `"a"`},
-		{name: "whitespace between commas", input: `"a",   , "b"`, count: 2, want0: `"a"`},
-		{name: "single tag no comma", input: `"only"`, count: 1, want0: `"only"`},
-		{name: "only commas", input: `,,,`, count: 0},
-		{name: "only whitespace", input: `   `, count: 0},
-		{name: "comma in opaque tag", input: `"a,b,c"`, count: 1, want0: `"a,b,c"`},
+		{name: "backslash before the closing quote", input: `"a\", "b"`, want: []string{`"a\"`, `"b"`}},
+		{name: "backslash inside the tag", input: `"a\"b", "c"`, want: []string{`"a\"`, `"c"`}},
+		{name: "weak tag ending in a backslash", input: `W/"a\"b", "c"`, want: []string{`W/"a\"`, `"c"`}},
+		{name: "backslash in both tags", input: `"\a", "b\"`, want: []string{`"\a"`, `"b\"`}},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			tags := splitRawETags(tt.input)
-			if len(tags) != tt.count {
-				t.Fatalf("len(tags) = %d, want %d (input=%q)", len(tags), tt.count, tt.input)
+			if got := extractRawETags(tt.input); !slices.Equal(got, tt.want) {
+				t.Errorf("extractRawETags(%q) = %q, want %q", tt.input, got, tt.want)
 			}
+		})
+	}
+}
 
-			if tt.count > 0 && tags[0] != tt.want0 {
-				t.Errorf("tags[0] = %q, want %q (input=%q)", tags[0], tt.want0, tt.input)
+func TestParseETagList_BackslashIsData(t *testing.T) {
+	t.Parallel()
+
+	// Before 2026-12-12 this list parsed as one tag with the opaque value
+	// `a\, "b`, so neither `a\` nor `b` matched and the middleware sent a 200
+	// instead of a 304.
+	want := []ETag{NewETag(`a\`, Strong), NewETag("b", Strong)}
+
+	tags := ParseETagList(`"a\", "b"`)
+	if !slices.Equal(tags, want) {
+		t.Errorf("ParseETagList = %v, want %v", tags, want)
+	}
+}
+
+func TestExtractRawETags(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name  string
+		input string
+		want  []string
+	}{
+		{name: "trailing comma", input: `"a", "b",`, want: []string{`"a"`, `"b"`}},
+		{name: "leading comma", input: `, "a", "b"`, want: []string{`"a"`, `"b"`}},
+		{name: "empty entries", input: `"a",, "b"`, want: []string{`"a"`, `"b"`}},
+		{name: "whitespace between commas", input: `"a",   , "b"`, want: []string{`"a"`, `"b"`}},
+		{name: "single tag no comma", input: `"only"`, want: []string{`"only"`}},
+		{name: "only commas", input: `,,,`},
+		{name: "only whitespace", input: "   \t\n"},
+		{name: "comma in opaque tag", input: `"a,b,c"`, want: []string{`"a,b,c"`}},
+		{name: "junk element", input: `not-a-tag, "b"`, want: []string{`"b"`}},
+		{name: "junk with quotes", input: `"a"x"y", "b"`, want: []string{`"a"`, `"b"`}},
+		{name: "quote inside junk", input: `x"a", "b"`, want: []string{`"b"`}},
+		{name: "missing comma", input: `"a" "b"`, want: []string{`"a"`}},
+		{name: "quote after element", input: `"a"b", "c"`, want: []string{`"a"`, `"c"`}},
+		{name: "weak tag with junk", input: `W/"a"x, "b"`, want: []string{`W/"a"`, `"b"`}},
+		{name: "unterminated second element", input: `"a", "b`, want: []string{`"a"`}},
+		{name: "first closing quote wins", input: `"a, "b"`, want: []string{`"a, "`}},
+		{name: "unterminated weak element", input: `W/"a`},
+		{name: "lowercase weakness indicator", input: `w/"a", "b"`, want: []string{`"b"`}},
+		{name: "space inside weakness indicator", input: `W /"a", "b"`, want: []string{`"b"`}},
+		{name: "missing slash", input: `W"a", "b"`, want: []string{`"b"`}},
+		{name: "double slash", input: `W//"a", "b"`, want: []string{`"b"`}},
+		{name: "lone weakness indicator", input: `W`},
+		{name: "weakness prefix only", input: `W/`},
+		{name: "empty tag element", input: `""`, want: []string{`""`}},
+		{name: "line feed and tab as whitespace", input: "\n\t\"a\"\n,\t\"b\"", want: []string{`"a"`, `"b"`}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := extractRawETags(tt.input); !slices.Equal(got, tt.want) {
+				t.Errorf("extractRawETags(%q) = %q, want %q", tt.input, got, tt.want)
 			}
 		})
 	}

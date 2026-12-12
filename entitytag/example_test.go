@@ -60,3 +60,21 @@ func ExampleParseETagList() {
 	// "c"
 	// wildcard tags: 0
 }
+
+// ExampleMatchesIfMatch shows how strictly the If-Match value is read. Empty
+// list elements are ignored, as RFC 9110 §5.6.1.2 requires of a recipient, so
+// the trailing comma changes nothing. A value that is not a list of
+// entity-tags never matches, even where it names the current entity-tag: a
+// precondition that guards an unsafe method fails closed.
+func ExampleMatchesIfMatch() {
+	current := NewETag("v1", Strong)
+
+	fmt.Println("trailing comma:", MatchesIfMatch(current, `"v1", "v2",`))
+	fmt.Println("junk after a tag:", MatchesIfMatch(current, `"v1"x, "v2"`))
+	fmt.Println("missing comma:", MatchesIfMatch(current, `"v1" "v2"`))
+
+	// Output:
+	// trailing comma: true
+	// junk after a tag: false
+	// missing comma: false
+}

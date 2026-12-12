@@ -1,7 +1,6 @@
 package entitytag
 
 import (
-	"slices"
 	"strings"
 )
 
@@ -101,13 +100,21 @@ func (e ETag) WeakEqual(o ETag) bool {
 	return e.opaque == o.opaque
 }
 
-// ParseETag parses a single entity-tag from its wire-format representation.
-// Returns the ETag and true on success, or ETag{} and false if the input does
-// not match the RFC 7232 §2.3 entity-tag ABNF:
+// ParseETag parses a single entity-tag from its wire-format representation
+// and reports whether it succeeded.
 //
-//	entity-tag = [ weak ] opaque-tag
-//	weak       = %x57.2F ; "W/"
-//	opaque-tag = DQUOTE *etagc DQUOTE
+// The parse is lenient in three documented ways; docs/rfc7232-conformance.md
+// lists them next to the machine-checked reference:
+//
+//   - Surrounding whitespace is removed with strings.TrimSpace, which strips
+//     more than the RFC's optional whitespace (SP and HTAB).
+//   - The characters between the quotes are not checked against the etagc
+//     set of RFC 7232 §2.3: any content is accepted as the opaque value.
+//   - The empty opaque-tag `""`, which the RFC allows, is rejected, because
+//     the zero ETag means "no tag".
+//
+// On success the returned ETag is valid. On failure it returns ETag{} and
+// false.
 func ParseETag(s string) (ETag, bool) {
 	s = strings.TrimSpace(s)
 
@@ -132,110 +139,6 @@ func ParseETag(s string) (ETag, bool) {
 		opaque:   opaque,
 		strength: strength,
 	}, true
-}
-
-// ParseETagList parses a comma-separated list of entity-tags from an HTTP
-// conditional request header value (If-Match or If-None-Match).
-//
-// Commas inside quoted opaque-tags are respected. Malformed tags are silently
-// skipped, matching the lenient parsing posture recommended by RFC 7232.
-// Returns an empty slice (not nil) if the header contains no valid tags.
-func ParseETagList(header string) []ETag {
-	tags := make([]ETag, 0)
-
-	for _, raw := range splitRawETags(header) {
-		tag, ok := ParseETag(raw)
-		if !ok {
-			continue
-		}
-
-		tags = append(tags, tag)
-	}
-
-	return tags
-}
-
-// matchesAnyTag reports whether tag matches any entity-tag in headerValue using
-// the supplied comparator. The wildcard "*" matches every tag.
-func matchesAnyTag(tag ETag, headerValue string, comparator func(ETag, ETag) bool) bool {
-	if strings.TrimSpace(headerValue) == wildcard {
-		return true
-	}
-
-	return slices.ContainsFunc(ParseETagList(headerValue), func(e ETag) bool {
-		return comparator(tag, e)
-	})
-}
-
-// MatchesIfNoneMatch reports whether tag matches the If-None-Match header
-// value using the RFC 7232 §2.3.2 weak comparison function. The header value
-// may be "*" (wildcard, matches any existing representation) or a
-// comma-separated list of entity-tags.
-//
-// This is the comparison function used by the middleware for cache validation.
-func MatchesIfNoneMatch(tag ETag, headerValue string) bool {
-	return matchesAnyTag(tag, headerValue, ETag.WeakEqual)
-}
-
-// MatchesIfMatch reports whether tag matches the If-Match header value using
-// the RFC 7232 §2.3.2 strong comparison function. The header value may be "*"
-// (wildcard, matches any existing representation) or a comma-separated list of
-// entity-tags.
-//
-// Applications should call this in their handlers to evaluate If-Match
-// preconditions for unsafe methods (PUT, POST, DELETE) to prevent lost updates.
-func MatchesIfMatch(tag ETag, headerValue string) bool {
-	return matchesAnyTag(tag, headerValue, ETag.StrongEqual)
-}
-
-// splitRawETags splits a comma-separated list of entity-tags, respecting
-// commas inside quoted opaque-tags per RFC 7232 §2.3 (etagc permits any VCHAR
-// except DQUOTE, which includes comma). Backslash escapes inside quoted
-// strings are honored so that an escaped DQUOTE does not toggle the quote
-// state.
-func splitRawETags(list string) []string {
-	var tags []string
-
-	start := 0
-
-	inQuotes := false
-
-	escaped := false
-
-	for i := range list {
-		if escaped {
-			escaped = false
-
-			continue
-		}
-
-		if list[i] == '\\' && inQuotes {
-			escaped = true
-
-			continue
-		}
-
-		if list[i] == '"' {
-			inQuotes = !inQuotes
-		}
-
-		if list[i] == ',' && !inQuotes {
-			tag := strings.TrimSpace(list[start:i])
-			if tag != "" {
-				tags = append(tags, tag)
-			}
-
-			start = i + 1
-		}
-	}
-
-	tag := strings.TrimSpace(list[start:])
-
-	if tag != "" {
-		tags = append(tags, tag)
-	}
-
-	return tags
 }
 
 const (

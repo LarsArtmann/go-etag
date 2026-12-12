@@ -179,10 +179,18 @@ func TestMatchesIfMatch(t *testing.T) {
 		want      bool
 	}{
 		{name: "wildcard", headerVal: "*", want: true},
+		{name: "wildcard with optional whitespace", headerVal: " \t*\t ", want: true},
 		{name: "strong match", headerVal: `"abc"`, want: true},
 		{name: "list contains strong match", headerVal: `"other", "abc"`, want: true},
+		{name: "trailing comma is an empty element", headerVal: `"abc",`, want: true},
+		{name: "empty elements are ignored", headerVal: `,"x",, "abc",`, want: true},
 		{name: "weak tag does not strongly match", headerVal: `W/"abc"`, want: false},
+		{name: "weak tag in a list does not strongly match", headerVal: `"x", W/"abc"`, want: false},
 		{name: "no match", headerVal: `"different"`, want: false},
+		{name: "junk after a tag never matches", headerVal: `"abc"x, "d"`, want: false},
+		{name: "missing comma never matches", headerVal: `"abc" "d"`, want: false},
+		{name: "wildcard inside a list never matches", headerVal: `"abc", *`, want: false},
+		{name: "only commas", headerVal: ",,", want: false},
 		{name: "empty header", headerVal: "", want: false},
 	}
 
