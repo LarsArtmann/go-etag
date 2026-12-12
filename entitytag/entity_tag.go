@@ -116,20 +116,13 @@ func (e ETag) WeakEqual(o ETag) bool {
 // On success the returned ETag is valid. On failure it returns ETag{} and
 // false.
 func ParseETag(s string) (ETag, bool) {
-	s = strings.TrimSpace(s)
+	body, strength := stripWeakIndicator(strings.TrimSpace(s))
 
-	strength := Strong
-
-	if strings.HasPrefix(s, "W/") {
-		strength = Weak
-		s = s[weakPrefixLen:]
-	}
-
-	if len(s) < minETagWireLen || s[0] != '"' || s[len(s)-1] != '"' {
+	if len(body) < minETagWireLen || body[0] != '"' || body[len(body)-1] != '"' {
 		return ETag{}, false //nolint:exhaustruct_v5 // zero value signals parse failure
 	}
 
-	opaque := s[1 : len(s)-1]
+	opaque := body[1 : len(body)-1]
 
 	if opaque == "" {
 		return ETag{}, false //nolint:exhaustruct_v5 // zero value signals parse failure
@@ -139,6 +132,16 @@ func ParseETag(s string) (ETag, bool) {
 		opaque:   opaque,
 		strength: strength,
 	}, true
+}
+
+// stripWeakIndicator removes a leading `W/`, the case-sensitive weakness
+// indicator of RFC 7232 §2.3, and reports the strength it indicates.
+func stripWeakIndicator(s string) (string, Strength) {
+	if strings.HasPrefix(s, "W/") {
+		return s[weakPrefixLen:], Weak
+	}
+
+	return s, Strong
 }
 
 const (

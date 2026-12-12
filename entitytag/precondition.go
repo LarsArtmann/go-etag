@@ -111,18 +111,17 @@ func expectingStep(c byte) scannerState {
 
 // weakPrefixStep returns the state after reading c behind a `W` (afterSlash
 // false) or behind `W/` (afterSlash true). The element is junk unless the
-// weakness indicator is followed by an opening DQUOTE.
+// weakness indicator is followed by an opening DQUOTE; like any junk it ends
+// at the next comma.
 func weakPrefixStep(afterSlash bool, c byte) scannerState {
 	switch {
 	case afterSlash && c == '"':
 		return scannerInsideTag
 	case !afterSlash && c == '/':
 		return scannerAfterWeakPrefix
-	case c == ',':
-		return scannerExpectingElement
-	default:
-		return scannerOutsideTag
 	}
+
+	return outsideStep(c)
 }
 
 // outsideStep returns the state after reading c inside junk.
@@ -137,12 +136,7 @@ func outsideStep(c byte) scannerState {
 // isASCIISpace reports whether c is one of the six ASCII whitespace
 // characters that strings.TrimSpace strips.
 func isASCIISpace(c byte) bool {
-	switch c {
-	case ' ', '\t', '\n', '\v', '\f', '\r':
-		return true
-	default:
-		return false
-	}
+	return c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r'
 }
 
 // MatchesIfNoneMatch reports whether tag matches the If-None-Match header
@@ -222,22 +216,24 @@ func parsePrecondition(fieldValue string) (precondition, bool) {
 
 	var tags []ETag
 
-	value := strings.TrimLeft(fieldValue, owsCutset)
-	if tag, rest, ok := parseETagPrefix(value); ok {
-		tags, value = appendNonEmpty(tags, tag), rest
-	}
+	value := fieldValue
+	afterFirst := false
 
-	for value != "" {
+	for {
 		value = strings.TrimLeft(value, owsCutset)
-		if value == "" {
-			break
+		if afterFirst {
+			if value == "" {
+				break
+			}
+
+			if value[0] != ',' {
+				return precondition{wildcard: false, tags: nil}, false
+			}
+
+			value = strings.TrimLeft(value[1:], owsCutset)
 		}
 
-		if value[0] != ',' {
-			return precondition{wildcard: false, tags: nil}, false
-		}
-
-		value = strings.TrimLeft(value[1:], owsCutset)
+		afterFirst = true
 
 		if tag, rest, ok := parseETagPrefix(value); ok {
 			tags, value = appendNonEmpty(tags, tag), rest
@@ -250,18 +246,13 @@ func parsePrecondition(fieldValue string) (precondition, bool) {
 // parseETagPrefix parses one entity-tag per the RFC 7232 §2.3 ABNF from the
 // start of s and returns the rest of s. The empty opaque-tag `""` parses.
 func parseETagPrefix(s string) (ETag, string, bool) {
-	strength := Strong
+	body, strength := stripWeakIndicator(s)
 
-	if strings.HasPrefix(s, "W/") {
-		strength = Weak
-		s = s[weakPrefixLen:]
-	}
-
-	if s == "" || s[0] != '"' {
+	if body == "" || body[0] != '"' {
 		return ETag{}, "", false //nolint:exhaustruct_v5 // zero value signals parse failure
 	}
 
-	opaque, rest, ok := splitOpaqueTag(s[1:])
+	opaque, rest, ok := splitOpaqueTag(body[1:])
 	if !ok {
 		return ETag{}, "", false //nolint:exhaustruct_v5 // zero value signals parse failure
 	}
