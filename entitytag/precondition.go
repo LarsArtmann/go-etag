@@ -64,8 +64,10 @@ const (
 // the next comma and cannot affect the elements after it.
 //
 // The scanner advances one byte per step. spec/lean/ETagSpec/GoModel.lean
-// transcribes it, and conformance_test.go checks Go against that
-// transcription on the corpus in spec/lean/corpus.
+// transcribes it; the conformance*_test.go files check Go against that
+// transcription on the corpus in spec/lean/corpus, and
+// spec/lean/ETagSpec/Conformance.lean proves the junk property for the
+// transcription (extractRawETags_junk, extractRawETags_tag_junk).
 func extractRawETags(list string) []string {
 	var tags []string
 
