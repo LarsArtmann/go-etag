@@ -45,11 +45,13 @@ for m in . client entitytag metrics server; do (cd $m && GOTOOLCHAIN=auto GOEXPE
 for m in . client entitytag metrics server; do (cd $m && GOTOOLCHAIN=auto GOEXPERIMENT=jsonv2 erraudit nolint-audit . --type-aware --enforce-samber-oops --enforce-generic-return); done
 # Doc snippet symbol check (ported from httputil 2026-10-15; wired into ci.yml):
 GOTOOLCHAIN=auto go run ./scripts/doc-snippet-refs README.md docs/*.md
+# Lean oracle (spec/lean): lake build, axiom audit, corpus regen + diff, Go replay; pre-release-check.sh runs it too:
+scripts/check-lean-oracle.sh
 ```
 
 **Known tool noise (do not "fix"):** golangci-lint warns `unknown linters in //nolint directives: erraudit` — benign, because the directives serve the standalone erraudit CLI (module-scoped, run separately above), not golangci-lint; do not delete `//nolint:erraudit` directives over this warning (they are re-validated by the nolint audit). The standalone CLI's `--explain` flag is deliberately not used in these examples — the gate runs without it (recorded 2026-09-23, M19/F73).
 
-**Verification gate (first pass, not last):** `golangci-lint fmt` (root + per module) → `golangci-lint run` root + per nested module (0 issues) → `go vet` over `$PACKAGES` → `go test -race -count=1` over `$PACKAGES` — even for comment-only edits. `scripts/pre-release-check.sh` encodes the whole loop. Supplement when touching clones or error paths: `art-dupl -t 1 --type-aware` (expect exactly the 3 accepted groups, pinned by file, see Non-Obvious Behaviors).
+**Verification gate (first pass, not last):** `golangci-lint fmt` (root + per module) → `golangci-lint run` root + per nested module (0 issues) → `go vet` over `$PACKAGES` → `go test -race -count=1` over `$PACKAGES` — even for comment-only edits. `scripts/pre-release-check.sh` encodes the whole loop. Supplement when touching clones or error paths: `art-dupl -t 1 --type-aware` (expect exactly the 3 accepted groups, pinned by file, see Non-Obvious Behaviors). After touching the entity-tag parser or `spec/lean`: `scripts/check-lean-oracle.sh`.
 
 ## BuildFlow Gate
 
@@ -65,9 +67,12 @@ Five Go modules in one repo, released on a shared version train (the nested modu
 
 **Workspace mechanics (the non-obvious part):** the committed `go.work` uses all five modules AND carries version-qualified `replace` directives for each (`…/entitytag v0.6.0 => ./entitytag`, …). The replaces are REQUIRED, not optional: with sibling requires pointing at an unreleased train version (v0.6.0 does not exist on the proxy until the staircase tags it), `use` alone cannot divert the merged module graph once any external dependency (go-error-family) forces graph resolution — builds fail with `unknown revision entitytag/v0.6.0`. Unqualified replaces conflict with `use` ("replaced at all versions"), hence version-qualified. The replaces live only in go.work, which consumers and the proxy never see, so every go.mod stays replace-free. When the train moves: bump the sibling requires in go.mod files AND the replace versions in go.work together — the pre-release-check sync gate fails on any drift. `go mod tidy` is a release-time step only: mid-cycle it would try to resolve the unreleased train version and fail; workspace builds/tests/lint never need it.
 
+**Lean oracle (`spec/lean`, not a Go module, no dependencies, Lean 4.35.0 pinned in `lean-toolchain`):** an executable RFC model (`ETagSpec/EntityTag.lean`), a line-by-line transcription of the Go parser (`ETagSpec/GoModel.lean`), theorems about the two (`Conformance.lean`, `Differential.lean`), a corpus generator (`Corpus.lean`) and the axiom audit (`Audit.lean`). Nothing in Go imports it; `docs/rfc7232-conformance.md` is the human account, and Non-Obvious Behaviors holds the evidence rule.
+
 | File                      | Exports                                                                                                                                                                             | Purpose                                                                                                                                                              |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entitytag/entity_tag.go` | `ETag`, `Strength`, `Strong`, `Weak`, `NewETag`, `ParseETag`, `ParseETagList`, `MatchesIfNoneMatch`, `MatchesIfMatch`, `Strength.IsValid`                                           | RFC 7232 §2.3 entity-tag domain type: opaque value + strength, strong/weak comparison, ABNF parser (moved here from `server/` 2026-09-18)                            |
+| `entitytag/entity_tag.go` | `ETag`, `Strength`, `Strong`, `Weak`, `NewETag`, `ParseETag`, `Strength.IsValid` | RFC 7232 §2.3 entity-tag domain type: opaque value + strength, strong/weak comparison, lenient single-tag parser (moved here from `server/` 2026-09-18) |
+| `entitytag/precondition.go` | `ParseETagList`, `MatchesIfNoneMatch`, `MatchesIfMatch` | Lenient element scanner for list values (deviation D4) and the strict If-Match field parse (RFC 9110 §13.1.1) |
 | `server/entity_tag.go`    | same surface as `entitytag` (type aliases + wrapper functions)                                                                                                                      | Re-export shim keeping the historical `etag.ETag` surface compiling unchanged; add new domain logic to `entitytag/`, never here                                      |
 | `server/config.go`        | `ETagConfig`, `DefaultETagConfig()`, `Validate()`, `New()`                                                                                                                          | Config surface, defaults, FNV-64a default hash, middleware constructor (split out of `etag.go` 2026-11-17)                                                           |
 | `server/etag.go`          | (unexported `etagWriter`)                                                                                                                                                           | Middleware writer runtime: If-None-Match 304, buffer overflow, Hijack/Flush streaming                                                                                |
@@ -98,9 +103,9 @@ The `ETag` struct holds an opaque string and a `Strength` (Strong/Weak). It prov
 - `StrongEqual(o ETag) bool` — §2.3.2 strong comparison (both must be strong)
 - `WeakEqual(o ETag) bool` — §2.3.2 weak comparison (ignores strength)
 - `ParseETag(s string) (ETag, bool)` — parse one entity-tag from wire format
-- `ParseETagList(header string) []ETag` — parse comma-separated list
-- `MatchesIfNoneMatch(tag, header) bool` — weak comparison helper (used internally)
-- `MatchesIfMatch(tag, header) bool` — strong comparison helper (for application code)
+- `ParseETagList(header string) []ETag` — lenient element scanner: keeps every element shaped like an entity-tag, skips the rest
+- `MatchesIfNoneMatch(tag, header) bool` — weak comparison helper on that lenient read (used by the middleware)
+- `MatchesIfMatch(tag, header) bool` — strict: a value that is neither `*` nor a list of entity-tags never matches
 
 ### Config
 
@@ -163,6 +168,9 @@ Internal construction goes through the typed `Code` constants in `server/errors.
 - **`SkipIfPresent` defaults to false** — set to true to respect handler-set ETags.
 - **`Skip` predicate** — exclude specific routes from ETag processing.
 - **`MatchesIfMatch` is an exported helper** — applications call it in their handlers for unsafe-method lost-update prevention.
+- **A backslash is data, not an escape** — RFC 7232 Appendix A dropped quoted-string from the ETag ABNF; the element scanner closes an element at its first DQUOTE, so `"a\", "b"` is two tags. Do not reintroduce escape handling: it collapsed that list into one bogus tag until 2026-12-12.
+- **`MatchesIfMatch` fails closed; only the If-None-Match side salvages** — a value that is neither `*` nor a list of entity-tags never satisfies If-Match (RFC 9110 §13.1.1 step 3). `ParseETagList` and `MatchesIfNoneMatch` keep the entity-tag-shaped elements of a malformed value (deviation D4). The four deviations D2 to D5 are documented and pinned in `docs/rfc7232-conformance.md` and `entitytag/deviations_test.go`.
+- **The corpus is evidence; the theorems are about a transcription** — change the Go parser and `spec/lean/ETagSpec/GoModel.lean` together. `scripts/check-lean-oracle.sh` stays red until the corpus is regenerated (`cd spec/lean && CORPUS_OUT=corpus/entitytag.tsv lake env lean --run ETagSpec/Corpus.lean`) and the pinned counts in `entitytag/conformance_profile_test.go` are updated. `lake build` only warns on `sorry`; `Audit.lean`, run by the script, is the gate. With no `lake` on PATH the script runs itself through `nix shell nixpkgs#lean4`.
 - **`ETag` `If-None-Match` uses RFC 7232 §2.3.2 weak comparison** — `W/"abc"` and `"abc"` are treated as equivalent.
 - **Buffer overflow disables ETag** — responses exceeding `MaxBufferSize` are streamed without ETag.
 - **`OnETagGenerated` only fires for computed tags** — handler-provided tags adopted via `SkipIfPresent` do NOT fire it (name honesty: "generated" ≠ "adopted").
@@ -188,6 +196,7 @@ Internal construction goes through the typed `Code` constants in `server/errors.
 - **`t.Errorf`** for non-fatal, **`t.Fatalf`** for fatal assertions
 - **`httptest.NewRecorder()`** + `httptest.NewRequest()` for server doubles; `roundTripperFunc` stubs for client doubles
 - **Shared test helpers** in `server/testutil_test.go` and `client/testutil_test.go`
+- **Conformance corpus replay** in `entitytag/conformance*_test.go` (loader, row assertions, deviation profile) — 10,489 inputs from `spec/lean/corpus/entitytag.tsv`, generated by the Lean models. The tests skip outside a repository checkout (a module download has no `spec/`); inside it a missing corpus is fatal.
 - **Benchmark discipline** — capture `-benchmem -count=6` baselines under `reports/bench/<date>_<name>.txt` before and after perf-relevant changes (e.g. `2026-09-11_before-lazy-key.txt` / `_after-lazy-key.txt`, `_baseline-post-435.txt`); smoke-run `-count=1` only for quick sanity checks
 
 ## Repo Workflow Notes
