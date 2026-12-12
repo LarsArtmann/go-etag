@@ -182,8 +182,8 @@ def main : IO UInt32 := do
       exhaustive.map (row 'E') ++ structuredInputs.map (row 'L') ++ targeted.map (row 'T')
     IO.FS.withFile out .write (fun h => h.putStr (header ++ "\n" ++ String.intercalate "\n" rows ++ "\n"))
     IO.println
-      s!"rows={rows.length} exhaustive={exhaustive.length} structured={structuredInputs.length}" ++
-        s!" targeted={targeted.length} bound={bound}"
+      (s!"rows={rows.length} exhaustive={exhaustive.length} structured={structuredInputs.length}" ++
+        s!" targeted={targeted.length} bound={bound}")
     return 0
 
 end ETagSpec.Corpus
