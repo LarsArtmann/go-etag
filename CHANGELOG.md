@@ -9,11 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Nothing yet.
+- A machine-checked reference for the entity-tag grammar under `spec/lean` (a Lean 4 package that no Go code imports): an executable RFC model, a line-by-line transcription of the `entitytag` parser, and theorems relating the two. `MatchesIfMatch` is the RFC 9110 §13.1.1 evaluation; `ParseETag` equals the RFC model except for three documented leniencies; the lenient list read is exact on well-formed lists, and junk costs only its own element. A 10,489-input conformance corpus (`spec/lean/corpus/entitytag.tsv`) is replayed against the real Go code by the `entitytag/conformance*_test.go` tests. `scripts/check-lean-oracle.sh` builds the spec, audits its axioms, regenerates the corpus and demands it be identical, then replays it; `scripts/pre-release-check.sh` calls it.
+- `docs/rfc7232-conformance.md`: the requirement table for the entity-tag parser, its four documented deviations (D2 to D5), and what the reference does and does not prove.
+
+### Changed
+
+- `MatchesIfMatch` fails closed: a value that is neither `*` nor a list of entity-tags never matches, as RFC 9110 §13.1.1 step 3 prescribes. Before, it salvaged entity-tag-shaped elements out of malformed values, so `If-Match: "a", *` or `"a", "a b"` matched `"a"`. Only `MatchesIfNoneMatch` and `ParseETagList` keep that leniency (deviation D4).
+- `ParseETagList` on a malformed value keeps every element shaped like an entity-tag and drops the rest; it never returns a tag with a double quote inside. List reading moved to `entitytag/precondition.go`.
 
 ### Fixed
 
-- Nothing yet.
+- `ParseETagList` and `MatchesIfNoneMatch` read a backslash as an escape, the way a quoted-string would be parsed. RFC 7232 Appendix A removed quoted-string from the ETag ABNF: a backslash is ordinary data. `If-None-Match: "a\", "b"` collapsed into one bogus tag, so neither of its two real tags matched and the client got a `200` with the full body instead of a `304`; the list path could also return a tag with a double quote inside, violating the contract `NewETag` states. An element scanner now closes each element at its first double quote.
 
 ## [0.7.1] - 2026-11-18
 
