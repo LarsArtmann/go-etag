@@ -1,5 +1,11 @@
 package entitytag
 
+import (
+	"slices"
+	"strings"
+	"testing"
+)
+
 // Row-by-row replay of the conformance corpus against the real Go code.
 // conformance_test.go loads the corpus and says what it is.
 //

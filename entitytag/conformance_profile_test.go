@@ -1,5 +1,11 @@
 package entitytag
 
+import (
+	"slices"
+	"strings"
+	"testing"
+)
+
 // The deviation profile: how often the Go parser deviates from the RFC model
 // on the conformance corpus, counted by class. conformance_test.go loads the
 // corpus; conformance_replay_test.go holds the row-by-row assertions.
