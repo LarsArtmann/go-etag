@@ -342,15 +342,15 @@ Only `GET` and `HEAD` requests with cacheable status codes (200-299) are eligibl
 
 ## RFC Compliance
 
-| RFC      | Section | Requirement                                    | Status    |
-| -------- | ------- | ---------------------------------------------- | --------- |
-| RFC 7232 | §2.1    | Strong and weak validator types                | Compliant |
-| RFC 7232 | §2.3    | Entity-tag ABNF parsing                        | 3 documented leniencies |
-| RFC 7232 | §2.3.2  | Strong and weak comparison functions           | Compliant |
-| RFC 7232 | §3.1    | `If-Match` strong comparison helper            | Compliant |
+| RFC      | Section | Requirement                                    | Status                                 |
+| -------- | ------- | ---------------------------------------------- | -------------------------------------- |
+| RFC 7232 | §2.1    | Strong and weak validator types                | Compliant                              |
+| RFC 7232 | §2.3    | Entity-tag ABNF parsing                        | 3 documented leniencies                |
+| RFC 7232 | §2.3.2  | Strong and weak comparison functions           | Compliant                              |
+| RFC 7232 | §3.1    | `If-Match` strong comparison helper            | Compliant                              |
 | RFC 7232 | §3.2    | `If-None-Match` weak comparison (304 handling) | Compliant, lenient on malformed values |
-| RFC 7232 | §4.1    | 304 strips Content-Length, includes ETag       | Compliant |
-| RFC 7230 | §3.3    | HEAD sets Content-Length without a body        | Compliant |
+| RFC 7232 | §4.1    | 304 strips Content-Length, includes ETag       | Compliant                              |
+| RFC 7230 | §3.3    | HEAD sets Content-Length without a body        | Compliant                              |
 
 The client transport's requirement-by-requirement RFC 9111 conformance table — including the documented `Vary` deviation and what is deliberately not applicable — lives in [`docs/rfc9111-conformance.md`](docs/rfc9111-conformance.md).
 

@@ -48,6 +48,24 @@ validator prevents is closed; no further work planned here.
 - Comparison table vs other Go ETag/caching libraries; awesome-go listing.
 - OTEL/Prometheus example wiring recipe on top of the existing hooks.
 
+### 5. Formal backing beyond the entity-tag grammar
+
+The Lean oracle (`spec/lean`, landed 2026-12-12) covers the one
+self-contained grammar in this repo: entity-tags and the parser entry points
+behind them (`docs/rfc7232-conformance.md`). Everything past it is cache
+policy, where the state space is the risk rather than the grammar:
+
+- Model the client cache lifecycle (RFC 9111 §3, §4.3, §4.4) in Quint or TLA+
+  first. For "can a stale body ever be served?" a model that can be simulated
+  and model-checked is worth more than a proof. Lean stays the tool for
+  grammars.
+- Re-evaluate linking Lean to Go later (code extraction or FFI). Today nothing
+  is linked: the theorems are about a transcription, and the corpus is what
+  ties it to Go. Extraction would close that gap.
+- Proofs are toolchain-specific: when nixpkgs moves past Lean 4.35.0, the
+  oracle gate fails until the pin in `spec/lean/lean-toolchain` is moved on
+  purpose.
+
 ## Parked (demand-gated)
 
 - **`go-etag/otel` sub-module** — automatic OpenTelemetry wiring. The core
@@ -169,3 +187,10 @@ validator prevents is closed; no further work planned here.
 13. **cqrs-htmx's red lint** (from report 22:07 g1, open): their master is
     red on pre-existing dashboardui lint debt (golines/mnd/prealloc) across
     six-plus commits. Owner's lane or ours to drive green in their repo?
+14. **Lean installation in CI (open, from report 18-26 Q3):** `TODO_LIST.md`
+    #11 holds a validated draft for a `lean-oracle` CI job built on
+    `leanprover/lean-action`, which installs elan and downloads the pinned
+    toolchain. Is a third-party action that downloads a toolchain acceptable
+    under the supply-chain policy, or must CI use a checksum-pinned release
+    tarball, or nix? Until decided, the oracle runs locally and in
+    `scripts/pre-release-check.sh` only.
