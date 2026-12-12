@@ -139,5 +139,11 @@ calls it.
 
 The corpus is bounded: exhaustive only up to length 4 over nine symbols, ASCII plus a few obs-text
 bytes, and one pair of current tags (`"a"` and `W/"a"`). The theorems are not bounded, but they
-exempt D2, D3, D4 and D5 by name, so a value that is long, or exotic, or malformed in a way the
-corpus never shows has no evidence beyond the code itself.
+exempt D2, D3, D4 and D5 by name.
+
+Two fuzz targets in `entitytag/entity_tag_fuzz_test.go` reach past the corpus with random inputs:
+`FuzzParseETag` checks `ParseETag` against the grammar on every input where D2 and D5 do not apply,
+and `FuzzExtractRawETags` checks the element scanner against a reference reader that was written
+independently of it. The CI fuzz job runs each for 30 seconds. That is evidence, not a proof: a
+value that is malformed in a way neither the corpus nor the fuzzer shows still has no evidence
+beyond the code itself.
