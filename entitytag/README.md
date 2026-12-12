@@ -39,8 +39,8 @@ and may report a match; at worst that costs one unnecessary `304`.
 
 The grammar has a machine-checked reference: `spec/lean` holds an executable
 RFC model, a transcription of this package's parser and theorems relating the
-two, plus a conformance corpus that `conformance_test.go` replays against the
-real Go code. `scripts/check-lean-oracle.sh` runs the whole check.
+two, plus a conformance corpus that the `conformance*_test.go` files replay
+against the real Go code. `scripts/check-lean-oracle.sh` runs the whole check.
 
 The `server` package re-exports this entire surface (`etag.ETag`,
 `etag.ParseETag`, …), so existing `go-etag/server` consumers need no import
