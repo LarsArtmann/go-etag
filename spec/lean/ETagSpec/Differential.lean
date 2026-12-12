@@ -32,6 +32,7 @@ def stringsUpTo (alphabet : List Char) : Nat → List (List Char)
       let shorter := stringsUpTo alphabet n
       shorter ++ (shorter.filter (fun s => s.length == n)).flatMap (fun s => alphabet.map (s ++ [·]))
 
+/-- The RFC model's list of tags, in the Go parser's plain shape. -/
 def modelPairs (ts : List ETag) : List (Strength × List Char) := ts.map (fun t => (t.strength, t.value))
 
 /-- The RFC model's verdict on a single tag, in the Go parser's plain shape. -/
@@ -47,9 +48,12 @@ def listDisagrees (cs : List Char) : Bool :=
   | .tags ts => Go.parseETagList cs != modelPairs ts
   | _ => false
 
+/-- Every input over `alphabet` up to length `n` where `ParseETag` disagrees with the RFC model. -/
 def singleCounterexamples (n : Nat) : List (List Char) :=
   (stringsUpTo alphabet n).filter singleDisagrees
 
+/-- Every well-formed list over `alphabet` up to length `n` where `ParseETagList` returns other tags
+than the RFC model. -/
 def listCounterexamples (n : Nat) : List (List Char) :=
   (stringsUpTo alphabet n).filter listDisagrees
 
@@ -190,15 +194,17 @@ theorem backslash_list_matches :
     Go.matchesIfNoneMatch ['"', 'a', '\\', '"', ',', ' ', '"', 'b', '"'] (ETag.mk .strong ['b']) = true := by
   decide
 
-/-! ## Counters (informational) -/
+/-! ## Bounded search
 
--- Single tags up to length 4 and 5 where the Go model disagrees with the RFC model: D2 and D3.
-#eval ((singleCounterexamples 4).length, (singleCounterexamples 5).length)
+`singleCounterexamples` and `listCounterexamples` are how the deviations above were found before
+they were proved. They are a search tool, not a proof, and they are not evaluated on a build: a
+`#eval` of them prints pages of strings every time this module compiles. To look for a new
+disagreement after a change to the Go model, evaluate on demand and delete the command again:
 
--- Well-formed lists up to length 4 where the Go model disagrees: only D3 remains.
-#eval (listCounterexamples 4).map String.ofList
+    #eval (singleCounterexamples 4).map String.ofList
+    #eval (listCounterexamples 5).map String.ofList
 
--- Well-formed lists up to length 5 where the Go model disagrees: only D3 remains.
-#eval (listCounterexamples 5).map String.ofList
+A single tag disagrees only through D2, D3 and D5 (`ETagSpec.Conformance.parseETag_iff`), and a
+well-formed list only through D3 (`ETagSpec.Conformance.parseETagList_of_parseETagList`). -/
 
 end ETagSpec.Differential
