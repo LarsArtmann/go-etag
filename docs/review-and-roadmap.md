@@ -11,6 +11,13 @@ _Point-in-time audit of go-etag against RFC 7232, conducted 2026-08-07. All P0â€
 > Open Questions 1 and 3 are frozen as of their audit date (3 was answered by
 > the split; 1 evolved â€” the `client/` module took the repo into RFC 9111
 > stored-response caching).
+>
+> **Drift note (2026-12-13):** the audit's account of the parser is outdated on
+> two points. `ParseETag` does not validate the `opaque-tag` interior
+> (deviation D2), and the escape handling it credits to `ParseETagList` was a
+> bug: RFC 7232 Appendix A removed quoted-string from this ABNF, so
+> `"a\", "b"` is two entity-tags. Fixed 2026-12-12. The current requirement
+> table is `docs/rfc7232-conformance.md`.
 
 ---
 

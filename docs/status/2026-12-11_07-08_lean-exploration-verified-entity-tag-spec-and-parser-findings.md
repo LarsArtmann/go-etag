@@ -9,7 +9,7 @@
 - Go parser probes: module `/tmp/etagprobe` (`replace github.com/larsartmann/go-etag/entitytag => /home/lars/projects/go-etag/entitytag`), `GOTOOLCHAIN=auto go run .` exit 0, run twice against the clean working tree. Outputs in Appendix A.
 - RFC text read directly: RFC 7232 in full (`fetch` of `rfc-editor.org/rfc/rfc7232.txt`); RFC 9110 §5.6.1.2, §8.8.3, §13.1.1, §13.1.2 excerpts (`download` + `sed -n` of lines 1668-1712, 3578-3608, 5812-5836, 5909-5936).
 - Lean prototype at `/tmp/etag-spec` (Lean 4.35.0 from nixpkgs, Lake 5.0.0-src): `nix shell nixpkgs#lean4 --command lake build` exit 0, "Build completed successfully (5 jobs)". `lake env lean scratch/Verify.lean` printed 13 `#print axioms` lines, none containing `sorryAx`; `rg -n sorry ETagSpec/*.lean` no match. Sizes: `EntityTag.lean` 467 lines (33 `theorem`/`example` declarations), `GoModel.lean` 60, `Differential.lean` 77 (8 counterexample theorems, each `by decide`), `Corpus.lean` 43, `lakefile.lean` 12.
-- `lake build corpus` FAILS: `ETagSpec/Corpus.lean:9:0: invalid 'import' command` (module doc comment placed before the `import`s). The default `lake build` does not include the executable, which is why the exit-0 above says nothing about it.
+- `lake build corpus` FAILS: `ETagSpec/Corpus.lean:9:0: invalid 'import' command` (module doc comment placed before the `import` line). The default `lake build` does not include the executable, which is why the exit-0 above says nothing about it.
 - `git log -S'escaped'` → the escape-aware list splitter exists since the initial commit `b3313ec` (2026-08-07).
 
 **NOT verified and why:**

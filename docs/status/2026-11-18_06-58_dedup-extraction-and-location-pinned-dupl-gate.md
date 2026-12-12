@@ -49,7 +49,7 @@ added; nothing committed by hand (daemon swept mid-session as usual).
 7. **Full gates green** — `pre-release-check.sh` exit 0 on the post-change
    tree (build/vet/race per module, lint, fmt-diff, erraudit + nolint-audit,
    parity, pinned dupl gate). `docs-gates run .` all 5 PASS — after repairing
-   a fresh daemon dprint mangle (`git mv` span → `` `git`mv `` at line 63 of
+   a fresh daemon dprint mangle (`git mv` span → `` `git`mv `` at line 63 of <!-- format:allow -->
    the 22-16 report; rewritten to the daemon-proof "a mangled `git mv` code
    span"). Daemon auto-commits captured the change set (bc623a1: main.go;
    0763b3a: AGENTS/CHANGELOG/gate script); the span repair is the only
