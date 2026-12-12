@@ -6,8 +6,8 @@ import (
 	"testing"
 )
 
-// asciiWhitespace is what strings.TrimSpace strips: the six ASCII whitespace
-// characters. Unicode whitespace is not part of the model.
+// asciiWhitespace is the whitespace the element scanner steps over at the
+// start of an element: the six ASCII whitespace characters.
 const asciiWhitespace = " \t\n\v\f\r"
 
 // FuzzParseETag checks ParseETag against the grammar of RFC 7232 §2.3, written
@@ -31,6 +31,7 @@ func FuzzParseETag(f *testing.F) {
 	f.Add(`"W/abc"`)
 	f.Add(`W/W/"abc"`)
 	f.Add(`w/"abc"`)
+	f.Add("\u0085\"0\"")
 
 	f.Fuzz(func(t *testing.T, raw string) {
 		tag, ok := ParseETag(raw)
@@ -64,7 +65,10 @@ func FuzzParseETag(f *testing.F) {
 func assertParseETagMatchesTheGrammar(t *testing.T, raw string, tag ETag, ok bool) {
 	t.Helper()
 
-	if strings.Trim(raw, asciiWhitespace) != trimOWS(raw) {
+	// D5: ParseETag trims with strings.TrimSpace, which strips every Unicode
+	// whitespace character, not only SP and HTAB. Where that changes the
+	// input, the RFC grammar and ParseETag read two different strings.
+	if strings.TrimSpace(raw) != trimOWS(raw) {
 		return
 	}
 
@@ -233,7 +237,9 @@ func readElement(s string) (string, int, bool) {
 		return "", 0, false
 	}
 
-	return body[:closing+minETagWireLen], len(s) - len(body) + closing + minETagWireLen, true
+	end := len(s) - len(body) + closing + minETagWireLen
+
+	return s[:end], end, true
 }
 
 // isSpaceByte mirrors the scanner's whitespace, written out again.
