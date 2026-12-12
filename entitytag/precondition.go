@@ -68,27 +68,27 @@ const (
 // transcription on the corpus in spec/lean/corpus, and
 // spec/lean/ETagSpec/Conformance.lean proves the junk property for the
 // transcription (extractRawETags_junk, extractRawETags_tag_junk).
-func extractRawETags(list string) []string {
+func extractRawETags(header string) []string {
 	var tags []string
 
 	state := scannerExpectingElement
 	start := 0
 
-	for index := range len(list) {
+	for index := range len(header) {
 		switch state {
 		case scannerExpectingElement:
-			if next := expectingStep(list[index]); next != state {
+			if next := expectingStep(header[index]); next != state {
 				start, state = index, next
 			}
 		case scannerAfterWeakIndicator, scannerAfterWeakPrefix:
-			state = weakPrefixStep(state == scannerAfterWeakPrefix, list[index])
+			state = weakPrefixStep(header[index], state == scannerAfterWeakPrefix)
 		case scannerInsideTag:
-			if list[index] == '"' {
-				tags = append(tags, list[start:index+1])
+			if header[index] == '"' {
+				tags = append(tags, header[start:index+1])
 				state = scannerOutsideTag
 			}
 		case scannerOutsideTag:
-			state = outsideStep(list[index])
+			state = outsideStep(header[index])
 		}
 	}
 
@@ -113,7 +113,7 @@ func expectingStep(c byte) scannerState {
 // false) or behind `W/` (afterSlash true). The element is junk unless the
 // weakness indicator is followed by an opening DQUOTE; like any junk it ends
 // at the next comma.
-func weakPrefixStep(afterSlash bool, c byte) scannerState {
+func weakPrefixStep(c byte, afterSlash bool) scannerState {
 	switch {
 	case afterSlash && c == '"':
 		return scannerInsideTag
