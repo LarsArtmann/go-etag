@@ -20,11 +20,11 @@ what that session did and noticed.
 
 **Decisions I made without asking (veto any of them):**
 
-| Id    | Decision                                                                                               |
-| ----- | ------------------------------------------------------------------------------------------------------ |
-| ~~DEC-1~~ | ~~Lean scope stays "verified oracle for the entity-tag layer". No cache model, nothing linked into Go.~~ done — recorded in ROADMAP Theme 5 at `4fd3057` |
-| ~~DEC-2~~ | ~~The spec lives in-repo at `spec/lean/`, outside every `go.mod`.~~ done at `f87e389` |
-| ~~DEC-3~~ | ~~The backslash bug is fixed by replacing the splitter with an element-grammar scanner (Appendix B.1).~~ done at `593a9f1` |
+| Id        | Decision                                                                                                                                                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ~~DEC-1~~ | ~~Lean scope stays "verified oracle for the entity-tag layer". No cache model, nothing linked into Go.~~ done — recorded in ROADMAP Theme 5 at `4fd3057`                                                                 |
+| ~~DEC-2~~ | ~~The spec lives in-repo at `spec/lean/`, outside every `go.mod`.~~ done at `f87e389`                                                                                                                                    |
+| ~~DEC-3~~ | ~~The backslash bug is fixed by replacing the splitter with an element-grammar scanner (Appendix B.1).~~ done at `593a9f1`                                                                                               |
 | ~~DEC-4~~ | ~~The other parser deviations stay as they are and get documented and pinned, not changed (see Q1, Q2).~~ done at `593a9f1`; the final word is TODO_LIST, the "are the parser leniencies D2 and D3 contract or debt" row |
 
 ## a) FULLY DONE
@@ -94,7 +94,7 @@ what that session did and noticed.
   the RFC model (statements in f11, f12).~~ done at `17b6998`, `eaad7ff`
 - ~~c6. `spec/lean/lean-toolchain`, the two dprint excludes, the two `.editorconfig` sections.~~ done at `17b6998`, `97a3388`, `0c96c93`
 - c7. The CI job.
-**→ routed to TODO_LIST, the "CI job for the Lean oracle" row**
+  **→ routed to TODO_LIST, the "CI job for the Lean oracle" row**
 - ~~c8. `docs/rfc7232-conformance.md`; README (`README.md:348` and the paragraph after `:355`);
   `AGENTS.md` (208 of 220 lines); `docs/DOMAIN_LANGUAGE.md`; `FEATURES.md`; `CHANGELOG.md`
   Unreleased; `TODO_LIST.md` harvest.~~ done at `b0204e3`: every file named here, plus `docs/rfc7232-conformance.md` at `1b00639`
@@ -157,58 +157,58 @@ what that session did and noticed.
 
 ## f) Up to 50 things we should get done next (ordered)
 
-| #   | Task                                                                                                          |
-| --- | ------------------------------------------------------------------------------------------------------------- |
-| ~~f1~~  | ~~Rewrite the Go scanner as `extractRawETags` (Appendix B.1) in `entitytag/entity_tag.go:191-239`; rewrite the `ParseETagList` doc comment; drop the claim that RFC 7232 recommends lenient parsing (I found no such sentence; verify against RFC 9110 §13.1.2)~~ done — at `593a9f1`: the scanner is `extractRawETags` in `entitytag/precondition.go`, and the doc comment no longer leans on the RFC for leniency |
-| ~~f2~~  | ~~Update `entitytag/parse_test.go:97-150`: replace `TestSplitRawETags_EscapedQuotes` with a backslash-is-data test (`"a\"b", "c"` gives `"a\"` and `"c"`); rename the edge-case test; add junk, stray-quote, unterminated, missing-comma and lowercase-`w` cases~~ done at `593a9f1` |
-| ~~f3~~  | ~~Rewrite `spec/lean/ETagSpec/GoModel.lean` to the new scanner (structural recursion on the input, five states)~~ done at `17b6998` |
-| ~~f4~~  | ~~Update `Differential.lean`: replace `go_collapses_backslash_list` with the fixed fact; add `decide` theorems for the salvage shapes~~ done at `17b6998`, `7850b4b`, `19be9ae` |
-| ~~f5~~  | ~~(needs Q1) If If-Match must fail closed on malformed input: add the strict field check of RFC 9110 §13.1.1 step 3 to `MatchesIfMatch`, as a documented behavior change~~ done at `593a9f1` |
-| ~~f6~~  | ~~Generate `spec/lean/corpus/entitytag.tsv` with the new Go model (about 450 KB)~~ done — at `17b6998`: 10,489 rows, 440,645 bytes |
-| ~~f7~~  | ~~Write `entitytag/conformance_test.go` (Appendix B.3), 350 lines or fewer~~ done — at `593a9f1`: written with 510 lines, then split at `58486c2` and `e8a1112` into `conformance_test.go`, `conformance_replay_test.go` and `conformance_profile_test.go` |
-| ~~f8~~  | ~~Run the test RED against today's parser first and record the failing rows; then GREEN after f1~~ done — RED against the old parser on 2026-12-12, 2,199 of 10,489 rows (report `2026-12-13_01-00`); GREEN at `593a9f1` |
-| ~~f9~~  | ~~Add named pin tests for D2 (`"a b"` accepted), D3 (`""`, `W/""` rejected) and D4 (malformed list salvage), each citing the RFC~~ done at `593a9f1` |
-| ~~f10~~ | ~~Rewrite the `ParseETag` doc comment (`entitytag/entity_tag.go:104-110`) to state the leniency instead of claiming ABNF conformance~~ done at `593a9f1` |
-| ~~f11~~ | ~~Lean transfer theorems: single completeness on valid non-empty tags; exact leniency (the Go model is the RFC parser with the `etagc` check removed); list completeness on well-formed lists; agreement modulo empty tags; semantic agreement~~ done at `17b6998`, `eaad7ff` |
-| f12 | Lean salvage characterization: the scanner returns every entity-tag-shaped element in order, and junk never desynchronizes it **→ routed to TODO_LIST, the "Lean: a decomposition theorem for whole list values" row; one element plus its junk is proven at `eaad7ff`** |
-| ~~f13~~ | ~~Remove the un-linkable `lean_exe corpus` from `lakefile.lean` or document the interpreter command next to it~~ done at `17b6998` |
-| ~~f14~~ | ~~Add `spec/lean/lean-toolchain` (`leanprover/lean4:v4.35.0`)~~ done at `17b6998` |
-| ~~f15~~ | ~~dprint excludes for `spec/lean/lake-manifest.json` and `spec/lean/.lake/**`~~ done at `97a3388` |
-| ~~f16~~ | ~~`.editorconfig`: `[*.lean]` (two spaces), `[*.tsv]` (`trim_trailing_whitespace = false`)~~ done at `97a3388`, `0c96c93` |
-| f17 | (needs Q3) CI job `lean-spec` in `.github/workflows/ci.yml`: build the libraries, regenerate the corpus to a temp file, compare with the committed one, run the Go conformance test **→ routed to TODO_LIST, the "CI job for the Lean oracle" row; the local gate is `scripts/check-lean-oracle.sh` at `2ee90ab`, a step of `scripts/pre-release-check.sh` since `f376e54`** |
-| ~~f18~~ | ~~Read the cue-policy schema at `LarsArtmann/cue-policy` commit `f0ed5f51` before writing that job~~ done — read at `f0ed5f51` and at the head of 2026-12-12; the validated job draft is `docs/planning/2026-12-12_lean-oracle-ci-job-draft.md` at `3dc723f` |
-| ~~f19~~ | ~~Check whether a newer nixpkgs `lean4` fixes the link order; switch only if the spec still builds~~ **NOT-DO — obsolete: the spec links no executable since `17b6998`; `Corpus.lean` and `Audit.lean` run through `lake env lean --run`.** |
-| ~~f20~~ | ~~Write `docs/rfc7232-conformance.md` in the style of `docs/rfc9111-conformance.md`, with a "Documented deviations" section (D2 to D5, Appendix B.2) and the assurance chain~~ done at `1b00639` |
-| ~~f21~~ | ~~README: qualify the RFC table row at `README.md:348` and add the pointer paragraph after line 355~~ done at `8e35441` |
-| ~~f22~~ | ~~`AGENTS.md`, 12 lines or fewer: Lean commands, the oracle rule, the link failure, the `/tmp` lesson~~ done — at `3c3f2ef`: nine lines, 208 to 217; the `/tmp` lesson went to TODO_LIST row 14 instead of AGENTS.md |
-| ~~f23~~ | ~~`docs/DOMAIN_LANGUAGE.md`: oracle, Go model, lenient parse, salvage, deviation classes~~ done at `3c1226b`, `3dc723f` |
-| ~~f24~~ | ~~`FEATURES.md`: one row for the verified conformance oracle~~ done at `b0204e3`, `16507f9` |
-| ~~f25~~ | ~~`CHANGELOG.md` Unreleased: Fixed (backslash), Added (spec and conformance test), Changed (salvage of malformed lists)~~ done at `b0204e3`, `e4f81fb`, `27d5022` |
-| ~~f26~~ | ~~`TODO_LIST.md`: harvest this list (next free id is 10)~~ done at `4fd3057`, `350ab6c` |
-| ~~f27~~ | ~~Put the governing RFC quotes into the spec's module doc~~ done at `17b6998` |
-| ~~f28~~ | ~~Assert the RFC's own examples inside Lean with `decide` theorems~~ done at `17b6998` |
-| ~~f29~~ | ~~Add a grammar predicate to `FuzzParseETag` and `FuzzParseETagList` (`entitytag/entity_tag_fuzz_test.go`)~~ done — at `83973a9` and `4d76664`: `FuzzParseETag` checks the grammar where D2 and D5 do not apply, and the new `FuzzExtractRawETags` compares the scanner with a reference reader written independently of it |
-| f30 | Extended CI corpus at `CORPUS_MAX_LEN=6` once the runtime is measured **→ routed to TODO_LIST, the "Corpus size: measure" row** |
-| ~~f31~~ | ~~Server regression test: an `If-None-Match` list whose first tag ends in a backslash now yields 304 (`server/etag.go:194` path)~~ done at `14199e7`, `71c03e3` |
-| ~~f32~~ | ~~Benchmarks for `ParseETagList` before and after, under `reports/bench/`~~ done — on 2026-12-13: `benchstat` over two interleaved rounds of `-count=6` puts `MatchesIfNoneMatch` 14 to 18 percent faster at unchanged allocations (report `2026-12-13_01-00`; the files under `reports/bench/` are git-ignored) |
-| ~~f33~~ | ~~Optional: corpus sync check in `scripts/pre-release-check.sh` (after line 104)~~ done at `f376e54` |
-| ~~f34~~ | ~~Full verification gate~~ done — on 2026-12-13: `scripts/pre-release-check.sh` prints ALL LOCAL GATES GREEN and exits 0 (report `2026-12-13_01-00`) |
-| ~~f35~~ | ~~New status report after the work~~ done — report `docs/status/2026-12-13_01-00_lean-oracle-landed-fuzz-gate-and-annotations.md` |
-| ~~f36~~ | ~~ROADMAP entry: cache model in Quint or TLA+ first; re-evaluate Lean-to-Go linking later~~ done at `4fd3057`, `d93bef9`, `fe5ba67` |
-| f37 | Cross-project lesson in crush-config: the recovery recipe and the no-`/tmp` rule **→ routed to TODO_LIST, the "Cross-project lesson" row** |
-| f38 | Update the provider fallback note in the global `AGENTS.md` (`hyper` has no credits) **→ routed to TODO_LIST, the "Cross-project lesson" row** |
-| f39 | Find out what cleans `/tmp` on this host and set a retention rule **→ routed to TODO_LIST, the "Find out what cleans" row** |
-| ~~f40~~ | ~~`spec/lean/README.md` for humans (layout, commands)~~ done at `170175c`, `83119ea` |
-| f41 | Measure whether the structured rows can be trimmed without losing shape coverage **→ routed to TODO_LIST, the "Corpus size: measure" row** |
-| ~~f42~~ | ~~Confirm no formatter claims `.tsv` and `.lean` (recon says none; re-check in the gate run)~~ done — on 2026-12-13: dprint loads only the json, yaml, markdown and dockerfile plugins, no buildflow step names a `.lean` or `.tsv` file, and the file-size check passes with `Conformance.lean` at 811 lines |
-| ~~f43~~ | ~~docs-gates does not validate `.lean` citations; add the extension or keep citing Go files only~~ **NOT-DO — decided: docs cite Go files only, and the docs-gates citations gate passes without a `.lean` extension.** |
-| ~~f44~~ | ~~Re-run the differential `#eval` lines with the fixed spec and the new Go model; update all numbers~~ done at `7850b4b`, `19be9ae` |
-| ~~f45~~ | ~~Clean `/home/lars/scratch/etag-spec*` with `trash` once everything is in the repo (the recovery dir holds an 84 MB copy of the session database)~~ done — on 2026-12-13: `/home/lars/scratch/etag-spec` and `/home/lars/scratch/etag-spec-recover` (82 MB) are trashed; the three recovery scripts are kept at `~/scratch/recover-recipes/etag-spec-2026-12-11/` |
-| ~~f46~~ | ~~Annotate, never rewrite, the stale numbers in the 07-08 report~~ done — on 2026-12-13: both Lean reports carry an inline verdict on every §f item, and the void numbers in the 07-08 report are marked |
-| ~~f47~~ | ~~Confirm that no gate applies the 350-line Go cap to `EntityTag.lean` (473 lines)~~ done — `ETagSpec/Conformance.lean` has 811 lines and `EntityTag.lean` 561; the buildflow file-size check passes, the 350-line cap covers Go files only (2026-12-13) |
-| ~~f48~~ | ~~Confirm the deprecated root shim needs only doc changes~~ done at `0bf50b8` |
-| ~~f49~~ | ~~Confirm the `entitytag` module zip stays free of the corpus (it lives outside every module directory)~~ done — the corpus lives in `spec/lean/corpus/`, outside every module directory; a copy of the `entitytag` directory alone skips the replay with a message (verified 2026-12-13) |
-| ~~f50~~ | ~~After landing: clean-room `go test ./entitytag/` from a copy of the module directory, to see the conformance test fail with a clear message when the corpus path is absent~~ done — outside a repository checkout the conformance tests skip with a message that names the path and `ETAGSPEC_CORPUS`; inside it a missing corpus is fatal (verified 2026-12-13) |
+| #       | Task                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~f1~~  | ~~Rewrite the Go scanner as `extractRawETags` (Appendix B.1) in `entitytag/entity_tag.go:191-239`; rewrite the `ParseETagList` doc comment; drop the claim that RFC 7232 recommends lenient parsing (I found no such sentence; verify against RFC 9110 §13.1.2)~~ done at `593a9f1`: the scanner is `extractRawETags` in `entitytag/precondition.go`, and the doc comment no longer leans on the RFC for leniency |
+| ~~f2~~  | ~~Update `entitytag/parse_test.go:97-150`: replace `TestSplitRawETags_EscapedQuotes` with a backslash-is-data test (`"a\"b", "c"` gives `"a\"` and `"c"`); rename the edge-case test; add junk, stray-quote, unterminated, missing-comma and lowercase-`w` cases~~ done at `593a9f1`                                                                                                                              |
+| ~~f3~~  | ~~Rewrite `spec/lean/ETagSpec/GoModel.lean` to the new scanner (structural recursion on the input, five states)~~ done at `17b6998`                                                                                                                                                                                                                                                                               |
+| ~~f4~~  | ~~Update `Differential.lean`: replace `go_collapses_backslash_list` with the fixed fact; add `decide` theorems for the salvage shapes~~ done at `17b6998`, `7850b4b`, `19be9ae`                                                                                                                                                                                                                                   |
+| ~~f5~~  | ~~(needs Q1) If If-Match must fail closed on malformed input: add the strict field check of RFC 9110 §13.1.1 step 3 to `MatchesIfMatch`, as a documented behavior change~~ done at `593a9f1`                                                                                                                                                                                                                      |
+| ~~f6~~  | ~~Generate `spec/lean/corpus/entitytag.tsv` with the new Go model (about 450 KB)~~ done at `17b6998`: 10,489 rows, 440,645 bytes                                                                                                                                                                                                                                                                                  |
+| ~~f7~~  | ~~Write `entitytag/conformance_test.go` (Appendix B.3), 350 lines or fewer~~ done at `593a9f1`: written with 510 lines, then split at `58486c2` and `e8a1112` into `conformance_test.go`, `conformance_replay_test.go` and `conformance_profile_test.go`                                                                                                                                                          |
+| ~~f8~~  | ~~Run the test RED against today's parser first and record the failing rows; then GREEN after f1~~ done — RED against the old parser on 2026-12-12, 2,199 of 10,489 rows (report `2026-12-13_01-00`); GREEN at `593a9f1`                                                                                                                                                                                          |
+| ~~f9~~  | ~~Add named pin tests for D2 (`"a b"` accepted), D3 (`""`, `W/""` rejected) and D4 (malformed list salvage), each citing the RFC~~ done at `593a9f1`                                                                                                                                                                                                                                                              |
+| ~~f10~~ | ~~Rewrite the `ParseETag` doc comment (`entitytag/entity_tag.go:104-110`) to state the leniency instead of claiming ABNF conformance~~ done at `593a9f1`                                                                                                                                                                                                                                                          |
+| ~~f11~~ | ~~Lean transfer theorems: single completeness on valid non-empty tags; exact leniency (the Go model is the RFC parser with the `etagc` check removed); list completeness on well-formed lists; agreement modulo empty tags; semantic agreement~~ done at `17b6998`, `eaad7ff`                                                                                                                                     |
+| f12     | Lean salvage characterization: the scanner returns every entity-tag-shaped element in order, and junk never desynchronizes it **→ routed to TODO_LIST, the "Lean: a decomposition theorem for whole list values" row; one element plus its junk is proven at `eaad7ff`**                                                                                                                                          |
+| ~~f13~~ | ~~Remove the un-linkable `lean_exe corpus` from `lakefile.lean` or document the interpreter command next to it~~ done at `17b6998`                                                                                                                                                                                                                                                                                |
+| ~~f14~~ | ~~Add `spec/lean/lean-toolchain` (`leanprover/lean4:v4.35.0`)~~ done at `17b6998`                                                                                                                                                                                                                                                                                                                                 |
+| ~~f15~~ | ~~dprint excludes for `spec/lean/lake-manifest.json` and `spec/lean/.lake/**`~~ done at `97a3388`                                                                                                                                                                                                                                                                                                                 |
+| ~~f16~~ | ~~`.editorconfig`: `[*.lean]` (two spaces), `[*.tsv]` (`trim_trailing_whitespace = false`)~~ done at `97a3388`, `0c96c93`                                                                                                                                                                                                                                                                                         |
+| f17     | (needs Q3) CI job `lean-spec` in `.github/workflows/ci.yml`: build the libraries, regenerate the corpus to a temp file, compare with the committed one, run the Go conformance test **→ routed to TODO_LIST, the "CI job for the Lean oracle" row; the local gate is `scripts/check-lean-oracle.sh` at `2ee90ab`, a step of `scripts/pre-release-check.sh` since `f376e54`**                                      |
+| ~~f18~~ | ~~Read the cue-policy schema at `LarsArtmann/cue-policy` commit `f0ed5f51` before writing that job~~ done — read at `f0ed5f51` and at the head of 2026-12-12; the validated job draft is `docs/planning/2026-12-12_lean-oracle-ci-job-draft.md` at `3dc723f`                                                                                                                                                      |
+| ~~f19~~ | ~~Check whether a newer nixpkgs `lean4` fixes the link order; switch only if the spec still builds~~ **NOT-DO — obsolete: the spec links no executable since `17b6998`; `Corpus.lean` and `Audit.lean` run through `lake env lean --run`.**                                                                                                                                                                       |
+| ~~f20~~ | ~~Write `docs/rfc7232-conformance.md` in the style of `docs/rfc9111-conformance.md`, with a "Documented deviations" section (D2 to D5, Appendix B.2) and the assurance chain~~ done at `1b00639`                                                                                                                                                                                                                  |
+| ~~f21~~ | ~~README: qualify the RFC table row at `README.md:348` and add the pointer paragraph after line 355~~ done at `8e35441`                                                                                                                                                                                                                                                                                           |
+| ~~f22~~ | ~~`AGENTS.md`, 12 lines or fewer: Lean commands, the oracle rule, the link failure, the `/tmp` lesson~~ done at `3c3f2ef`: nine lines, 208 to 217; the `/tmp` lesson went to TODO_LIST row 14 instead of AGENTS.md                                                                                                                                                                                                |
+| ~~f23~~ | ~~`docs/DOMAIN_LANGUAGE.md`: oracle, Go model, lenient parse, salvage, deviation classes~~ done at `3c1226b`, `3dc723f`                                                                                                                                                                                                                                                                                           |
+| ~~f24~~ | ~~`FEATURES.md`: one row for the verified conformance oracle~~ done at `b0204e3`, `16507f9`                                                                                                                                                                                                                                                                                                                       |
+| ~~f25~~ | ~~`CHANGELOG.md` Unreleased: Fixed (backslash), Added (spec and conformance test), Changed (salvage of malformed lists)~~ done at `b0204e3`, `e4f81fb`, `27d5022`                                                                                                                                                                                                                                                 |
+| ~~f26~~ | ~~`TODO_LIST.md`: harvest this list (next free id is 10)~~ done at `4fd3057`, `350ab6c`                                                                                                                                                                                                                                                                                                                           |
+| ~~f27~~ | ~~Put the governing RFC quotes into the spec's module doc~~ done at `17b6998`                                                                                                                                                                                                                                                                                                                                     |
+| ~~f28~~ | ~~Assert the RFC's own examples inside Lean with `decide` theorems~~ done at `17b6998`                                                                                                                                                                                                                                                                                                                            |
+| ~~f29~~ | ~~Add a grammar predicate to `FuzzParseETag` and `FuzzParseETagList` (`entitytag/entity_tag_fuzz_test.go`)~~ done at `83973a9` and `4d76664`: `FuzzParseETag` checks the grammar where D2 and D5 do not apply, and the new `FuzzExtractRawETags` compares the scanner with a reference reader written independently of it                                                                                         |
+| f30     | Extended CI corpus at `CORPUS_MAX_LEN=6` once the runtime is measured **→ routed to TODO_LIST, the "Corpus size: measure" row**                                                                                                                                                                                                                                                                                   |
+| ~~f31~~ | ~~Server regression test: an `If-None-Match` list whose first tag ends in a backslash now yields 304 (`server/etag.go:194` path)~~ done at `14199e7`, `71c03e3`                                                                                                                                                                                                                                                   |
+| ~~f32~~ | ~~Benchmarks for `ParseETagList` before and after, under `reports/bench/`~~ done — on 2026-12-13: `benchstat` over two interleaved rounds of `-count=6` puts `MatchesIfNoneMatch` 14 to 18 percent faster at unchanged allocations (report `2026-12-13_01-00`; the files under `reports/bench/` are git-ignored)                                                                                                  |
+| ~~f33~~ | ~~Optional: corpus sync check in `scripts/pre-release-check.sh` (after line 104)~~ done at `f376e54`                                                                                                                                                                                                                                                                                                              |
+| ~~f34~~ | ~~Full verification gate~~ done — on 2026-12-13: `scripts/pre-release-check.sh` prints ALL LOCAL GATES GREEN and exits 0 (report `2026-12-13_01-00`)                                                                                                                                                                                                                                                              |
+| ~~f35~~ | ~~New status report after the work~~ done — report `docs/status/2026-12-13_01-00_lean-oracle-landed-fuzz-gate-and-annotations.md`                                                                                                                                                                                                                                                                                 |
+| ~~f36~~ | ~~ROADMAP entry: cache model in Quint or TLA+ first; re-evaluate Lean-to-Go linking later~~ done at `4fd3057`, `d93bef9`, `fe5ba67`                                                                                                                                                                                                                                                                               |
+| f37     | Cross-project lesson in crush-config: the recovery recipe and the no-`/tmp` rule **→ routed to TODO_LIST, the "Cross-project lesson" row**                                                                                                                                                                                                                                                                        |
+| f38     | Update the provider fallback note in the global `AGENTS.md` (`hyper` has no credits) **→ routed to TODO_LIST, the "Cross-project lesson" row**                                                                                                                                                                                                                                                                    |
+| f39     | Find out what cleans `/tmp` on this host and set a retention rule **→ routed to TODO_LIST, the "Find out what cleans" row**                                                                                                                                                                                                                                                                                       |
+| ~~f40~~ | ~~`spec/lean/README.md` for humans (layout, commands)~~ done at `170175c`, `83119ea`                                                                                                                                                                                                                                                                                                                              |
+| f41     | Measure whether the structured rows can be trimmed without losing shape coverage **→ routed to TODO_LIST, the "Corpus size: measure" row**                                                                                                                                                                                                                                                                        |
+| ~~f42~~ | ~~Confirm no formatter claims `.tsv` and `.lean` (recon says none; re-check in the gate run)~~ done — on 2026-12-13: dprint loads only the json, yaml, markdown and dockerfile plugins, no buildflow step names a `.lean` or `.tsv` file, and the file-size check passes with `Conformance.lean` at 811 lines                                                                                                     |
+| ~~f43~~ | ~~docs-gates does not validate `.lean` citations; add the extension or keep citing Go files only~~ **NOT-DO — decided: docs cite Go files only, and the docs-gates citations gate passes without a `.lean` extension.**                                                                                                                                                                                           |
+| ~~f44~~ | ~~Re-run the differential `#eval` lines with the fixed spec and the new Go model; update all numbers~~ done at `7850b4b`, `19be9ae`                                                                                                                                                                                                                                                                               |
+| ~~f45~~ | ~~Clean `/home/lars/scratch/etag-spec*` with `trash` once everything is in the repo (the recovery dir holds an 84 MB copy of the session database)~~ done — on 2026-12-13: `/home/lars/scratch/etag-spec` and `/home/lars/scratch/etag-spec-recover` (82 MB) are trashed; the three recovery scripts are kept at `~/scratch/recover-recipes/etag-spec-2026-12-11/`                                                |
+| ~~f46~~ | ~~Annotate, never rewrite, the stale numbers in the 07-08 report~~ done — on 2026-12-13: both Lean reports carry an inline verdict on every §f item, and the void numbers in the 07-08 report are marked                                                                                                                                                                                                          |
+| ~~f47~~ | ~~Confirm that no gate applies the 350-line Go cap to `EntityTag.lean` (473 lines)~~ done — `ETagSpec/Conformance.lean` has 811 lines and `EntityTag.lean` 561; the buildflow file-size check passes, the 350-line cap covers Go files only (2026-12-13)                                                                                                                                                          |
+| ~~f48~~ | ~~Confirm the deprecated root shim needs only doc changes~~ done at `0bf50b8`                                                                                                                                                                                                                                                                                                                                     |
+| ~~f49~~ | ~~Confirm the `entitytag` module zip stays free of the corpus (it lives outside every module directory)~~ done — the corpus lives in `spec/lean/corpus/`, outside every module directory; a copy of the `entitytag` directory alone skips the replay with a message (verified 2026-12-13)                                                                                                                         |
+| ~~f50~~ | ~~After landing: clean-room `go test ./entitytag/` from a copy of the module directory, to see the conformance test fail with a clear message when the corpus path is absent~~ done — outside a repository checkout the conformance tests skip with a message that names the path and `ETAGSPEC_CORPUS`; inside it a missing corpus is fatal (verified 2026-12-13)                                                |
 
 ## g) Questions I can not figure out myself
 
@@ -236,19 +236,19 @@ Also unknown, not a question: what deleted `/tmp/etag-spec` (f39).
 
 ### A.1 Session timeline (CET)
 
-| Time  | Event                                                                                                                   |
-| ----- | ------------------------------------------------------------------------------------------ |
+| Time  | Event                                                                                                     |
+| ----- | --------------------------------------------------------------------------------------------------------- |
 | 08:00 | State check; `/tmp/etag-spec` present (my `ls`); skills loaded; two recon subagents started (both failed) |
-| 15:30 | Resumed; `/tmp/etag-spec`, `/tmp/etagprobe`, `/tmp/etagprobe_test.go` gone                 |
-| 16:22 | Tool-call history extracted from the session database                                       |
-| 16:37 | Replay rebuilt the four Lean sources in `/home/lars/scratch/etag-spec/`                     |
-| 16:41 | Sources copied to `spec/lean/`; `.lake/` ignore verified                                    |
-| 16:44 | `lake build` in the repo: success (30 s)                                                     |
-| 17:4x | `lake build corpus` compiles the module but the link fails (239 undefined references)       |
-| 17:53 | Generator runs through the interpreter: 10,474 rows in 6.5 s                                 |
-| 18:0x | Spec bug (OWS before the comma) found by decoding rows; fixed; proof repaired               |
-| 18:17 | Corpus regenerated with the fixed spec (447,104 bytes)                                       |
-| 18:26 | Report time; HEAD `0b04aa9`, tree clean                                                      |
+| 15:30 | Resumed; `/tmp/etag-spec`, `/tmp/etagprobe`, `/tmp/etagprobe_test.go` gone                                |
+| 16:22 | Tool-call history extracted from the session database                                                     |
+| 16:37 | Replay rebuilt the four Lean sources in `/home/lars/scratch/etag-spec/`                                   |
+| 16:41 | Sources copied to `spec/lean/`; `.lake/` ignore verified                                                  |
+| 16:44 | `lake build` in the repo: success (30 s)                                                                  |
+| 17:4x | `lake build corpus` compiles the module but the link fails (239 undefined references)                     |
+| 17:53 | Generator runs through the interpreter: 10,474 rows in 6.5 s                                              |
+| 18:0x | Spec bug (OWS before the comma) found by decoding rows; fixed; proof repaired                             |
+| 18:17 | Corpus regenerated with the fixed spec (447,104 bytes)                                                    |
+| 18:26 | Report time; HEAD `0b04aa9`, tree clean                                                                   |
 
 ### A.2 How the recovery worked
 
@@ -262,22 +262,24 @@ the commands, reviewed the patches, and replayed them in order. Scripts:
 `/home/lars/scratch/etag-spec-recover/{timeline.js,extract.js,replay.py}`.
 
 ### A.3 Draft corpus statistics (fixed spec, old Go model, 10,474 rows)
+
 Superseded on 2026-12-12 by the committed corpus: 10,489 rows, counts pinned in `entitytag/conformance_profile_test.go` (`17b6998`, `e8a1112`).
 
-| Counter                                                            | Value |
-| ------------------------------------------------------------------ | ----- |
-| Rows by class: exhaustive / structured / targeted                  | 7,381 / 3,053 / 40 |
-| Field verdict: well-formed list / malformed / wildcard             | 1,318 / 9,106 / 50 |
-| Single tag: RFC accepts, Go rejects (the empty tag)                | 21 |
-| Single tag: RFC rejects, Go accepts (interior leniency)            | 2,285 |
-| Well-formed lists where the Go model's list differs                | 374 (all contain a backslash; 147 also an empty tag; no other cause) |
-| Match verdicts that differ on well-formed lists                    | 195 |
-| Match verdicts that differ on RFC-malformed fields                 | 750 |
+| Counter                                                 | Value                                                                |
+| ------------------------------------------------------- | -------------------------------------------------------------------- |
+| Rows by class: exhaustive / structured / targeted       | 7,381 / 3,053 / 40                                                   |
+| Field verdict: well-formed list / malformed / wildcard  | 1,318 / 9,106 / 50                                                   |
+| Single tag: RFC accepts, Go rejects (the empty tag)     | 21                                                                   |
+| Single tag: RFC rejects, Go accepts (interior leniency) | 2,285                                                                |
+| Well-formed lists where the Go model's list differs     | 374 (all contain a backslash; 147 also an empty tag; no other cause) |
+| Match verdicts that differ on well-formed lists         | 195                                                                  |
+| Match verdicts that differ on RFC-malformed fields      | 750                                                                  |
 
 The "21" were not checked row by row; by construction `ParseETag` rejects an RFC-accepted tag only
 when the interior is empty.
 
 ### A.4 Wiring facts (read-only recon, second-hand but cited)
+
 Two of these facts have changed: dprint now excludes the manifest and `.lake` (`97a3388`), and `.editorconfig` has a `[*.lean]` and a `[*.tsv]` section (`97a3388`, `0c96c93`).
 
 - `.github/workflows/ci.yml`: jobs `test`, `lint`, `doc-snippets`, `fuzz`, `govulncheck`,
@@ -314,7 +316,7 @@ removed escaping from this ABNF. Therefore:
 Results on the inputs that matter: `"a\", "b"` gives `"a\"`, `"b"` (today: one bogus tag);
 `"a\"b", "c"` gives `"a\"`, `"c"` (today: `"a\"b"`, `"c"`); `"a"x, "b"` gives `"a"`, `"b"` (today:
 `"a"x`); `W/"a"x, "b"` gives `W/"a"`, `"b"` (today: only `"b"`); `"a" "b"` gives `"a"`; `"a, "b"`
-~~gives nothing~~ gives one tag, opaque `a, `: without its closing DQUOTE an element runs to
+~~gives nothing~~ gives one tag, opaque `a,`: without its closing DQUOTE an element runs to
 the next DQUOTE in the value, here the opening one of the next tag (measured 2026-12-12).
 Well-formed lists parse exactly as RFC 7232 says.
 
@@ -325,12 +327,12 @@ RFC and Go-model verdicts on a single tag; `specF`/`goF` on a precondition field
 `*Sem` columns hold four match verdicts (If-None-Match with a strong and a weak current, then
 If-Match with both). The oracle strips OWS before applying the RFC model (RFC 9110 §5.5).
 
-| Class | Deviation                                                                                 |
-| ----- | ----------------------------------------------------------------------------------------- |
-| D2    | The interior of a single tag is not checked against `etagc` (`"a b"` is accepted)          |
-| D3    | The RFC-valid empty tag `""` is rejected, because `ETag{}` means absent                     |
-| D4    | A malformed list is salvaged element by element instead of being rejected as a whole        |
-| D5    | `strings.TrimSpace` strips more than OWS (other ASCII and Unicode whitespace)               |
+| Class | Deviation                                                                            |
+| ----- | ------------------------------------------------------------------------------------ |
+| D2    | The interior of a single tag is not checked against `etagc` (`"a b"` is accepted)    |
+| D3    | The RFC-valid empty tag `""` is rejected, because `ETag{}` means absent              |
+| D4    | A malformed list is salvaged element by element instead of being rejected as a whole |
+| D5    | `strings.TrimSpace` strips more than OWS (other ASCII and Unicode whitespace)        |
 
 ### B.3 Conformance test
 
