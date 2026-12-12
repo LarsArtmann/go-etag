@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A machine-checked reference for the entity-tag grammar under `spec/lean` (a Lean 4 package that no Go code imports): an executable RFC model, a line-by-line transcription of the `entitytag` parser, and theorems relating the two. `MatchesIfMatch` is the RFC 9110 §13.1.1 evaluation; `ParseETag` equals the RFC model except for three documented leniencies; the lenient list read is exact on well-formed lists, and junk costs only its own element. A 10,489-input conformance corpus (`spec/lean/corpus/entitytag.tsv`) is replayed against the real Go code by the `entitytag/conformance*_test.go` tests. `scripts/check-lean-oracle.sh` builds the spec, audits its axioms, regenerates the corpus and demands it be identical, then replays it; `scripts/pre-release-check.sh` calls it.
 - `docs/rfc7232-conformance.md`: the requirement table for the entity-tag parser, its four documented deviations (D2 to D5), and what the reference does and does not prove.
+- Fuzz targets for the entity-tag parser in `entitytag/entity_tag_fuzz_test.go`, both in the CI fuzz job: `FuzzParseETag` holds `ParseETag` to the RFC 7232 §2.3 grammar on every input where no documented deviation applies, and `FuzzExtractRawETags` checks the element scanner against a reference reader that was written independently of it.
 
 ### Changed
 
@@ -19,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `ParseETagList` and `MatchesIfNoneMatch` read a backslash as an escape, the way a quoted-string would be parsed. RFC 7232 Appendix A removed quoted-string from the ETag ABNF: a backslash is ordinary data. `If-None-Match: "a\", "b"` collapsed into one bogus tag, so neither of its two real tags matched and the client got a `200` with the full body instead of a `304`; the list path could also return a tag with a double quote inside, violating the contract `NewETag` states. An element scanner now closes each element at its first double quote.
+- `ParseETagList` and `MatchesIfNoneMatch` read a backslash as an escape, the way a quoted-string would be parsed. RFC 7232 Appendix A removed quoted-string from the ETag ABNF: a backslash is ordinary data. `If-None-Match: "a\", "b"` collapsed into one bogus tag, so neither of its two real tags matched and the client got a `200` with the full body instead of a `304`; the list path could also return a tag with a double quote inside, violating the contract `NewETag` states. An element scanner now closes each element at its first double quote. The middleware's outcome is pinned end to end by the malformed-list rows of `TestNew_IfNoneMatch` in `server/conditional_test.go`, and `MatchesIfNoneMatch` takes about 15 percent less time per call at unchanged allocations.
 
 ## [0.7.1] - 2026-11-18
 
