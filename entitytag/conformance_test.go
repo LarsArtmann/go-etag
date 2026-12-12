@@ -31,6 +31,9 @@ const (
 	conformanceCorpusEnv = "ETAGSPEC_CORPUS"
 	// conformanceCorpusPath is relative to this package's directory.
 	conformanceCorpusPath = "../spec/lean/corpus/entitytag.tsv"
+	// repositoryMarker marks the go-etag repository checkout: go.work sits one level above
+	// this package there, and nowhere in a module download of entitytag.
+	repositoryMarker = "../go.work"
 	// conformanceColumns is the number of tab-separated columns in a corpus row.
 	conformanceColumns = 8
 	// conformanceReportedFailures bounds how many failing rows each test reports by line.
@@ -104,8 +107,12 @@ func loadConformanceCorpus(t *testing.T) []conformanceRow {
 
 	data, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		t.Skipf("conformance corpus %s not found; it ships only with the repository (set %s to override)",
-			path, conformanceCorpusEnv)
+		if !inRepositoryCheckout() {
+			t.Skipf("conformance corpus %s not found; it ships only with a repository checkout (set %s to override)",
+				path, conformanceCorpusEnv)
+		}
+
+		t.Fatalf("conformance corpus %s is missing from this repository; run scripts/check-lean-oracle.sh", path)
 	}
 
 	if err != nil {
@@ -122,7 +129,20 @@ func loadConformanceCorpus(t *testing.T) []conformanceRow {
 		rows = append(rows, parseConformanceRow(t, index+1, text))
 	}
 
+	if len(rows) == 0 {
+		t.Fatalf("conformance corpus %s holds no rows: every test below would pass vacuously", path)
+	}
+
 	return rows
+}
+
+// inRepositoryCheckout reports whether this package sits inside the go-etag
+// repository, where the corpus must exist. A module download of entitytag has
+// neither go.work nor spec/.
+func inRepositoryCheckout() bool {
+	_, err := os.Stat(repositoryMarker)
+
+	return err == nil
 }
 
 func parseConformanceRow(t *testing.T, line int, text string) conformanceRow {
