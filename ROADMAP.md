@@ -67,6 +67,17 @@ policy, where the state space is the risk rather than the grammar:
 - Proofs are toolchain-specific: when nixpkgs moves past Lean 4.35.0, the
   oracle gate fails until the pin in `spec/lean/lean-toolchain` is moved on
   purpose.
+- Candidate invariants for that cache model (from report `2026-12-11_07-08`,
+  item 22): no stale body after an unsafe 2xx/3xx, a rebuild only when the
+  transport injected the validator, stored-entry hygiene, the freshening field
+  algebra, Age never running backwards, request immutability and body
+  conservation. None is written down as a formal property yet.
+- Two "verify the Go itself" routes are unevaluated: Gobra on `ParseETag`, and
+  a Go-to-Lean transpiler (a `go2lean` spike) to generate the transcription in
+  `ETagSpec/GoModel.lean` instead of writing it by hand.
+- Once the oracle has guarded one release, extract the "verified spec as
+  oracle" pattern into a skill (the SKILLS repo), so the next grammar in the
+  fleet can take the same route.
 
 ## Parked (demand-gated)
 
