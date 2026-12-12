@@ -5,7 +5,7 @@ import ETagSpec.Differential
 /-!
 # Conformance corpus generator
 
-Writes the conformance corpus that `entitytag/conformance_test.go` replays: one tab-separated row
+Writes the conformance corpus that `entitytag/conformance_replay_test.go` replays: one tab-separated row
 per input, carrying the RFC model's verdicts and the transcribed Go parser's verdicts for that same
 input. The Go test must reproduce the Go-model columns exactly, which shows the transcription is
 faithful to the real Go code on these inputs; where the two models disagree, the RFC columns
