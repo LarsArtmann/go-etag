@@ -216,6 +216,9 @@ workflow_packages="$(awk '/^  PACKAGES:/ { sub(/^  PACKAGES:[[:space:]]*/, ""); 
 [ "$workflow_packages" = "$PACKAGES" ] ||
 	fail "ci.yml PACKAGES ('$workflow_packages') != pre-release-check.sh PACKAGES ('$PACKAGES') - the two pattern sets must stay identical"
 
+step "Lean oracle (spec/lean builds, rests on no sorry, corpus is current, the Go parser replays it)"
+scripts/check-lean-oracle.sh || fail "scripts/check-lean-oracle.sh"
+
 step "art-dupl baseline (OQ8: exactly the 3 accepted groups, pinned by file, fail on drift)"
 dupl_out="$(mktemp)"
 art-dupl -t 1 --type-aware . >"$dupl_out" 2>&1 || {
