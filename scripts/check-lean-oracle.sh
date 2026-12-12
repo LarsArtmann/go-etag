@@ -85,7 +85,7 @@ if ! diff -u "$corpus" "$regenerated" >"$regenerated.diff"; then
 	head -n 40 "$regenerated.diff" >&2
 	fail "spec/lean/corpus/entitytag.tsv is stale. Regenerate it with
   $regenerate
-then update the pinned numbers in entitytag/conformance_test.go (TestConformance_DeviationProfile) and docs/rfc7232-conformance.md."
+then update the pinned numbers in entitytag/conformance_profile_test.go (TestConformance_DeviationProfile) and docs/rfc7232-conformance.md."
 fi
 rm "$regenerated" "$regenerated.diff"
 
