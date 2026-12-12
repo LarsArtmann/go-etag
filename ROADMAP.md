@@ -19,6 +19,8 @@ value:
 - `stale-while-revalidate` / `stale-if-error` extensions on top of §4.2.
 - `Last-Modified` / `If-Modified-Since` as a second validator type alongside
   ETags (servers that send no ETag today get zero benefit from the client).
+  Read httpwg/http-core #659 first: RFC 9111 §4.3.4 is silent on freshening a
+  stored response that carries more than one validator.
 
 ### 2. Typed client cache — COMPLETE (2026-09-18)
 
