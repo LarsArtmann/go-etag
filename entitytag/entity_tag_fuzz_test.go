@@ -95,7 +95,7 @@ func referenceEntityTag(s string) (ETag, bool) {
 
 	if len(value) < minETagWireLen+1 || value[0] != '"' || value[len(value)-1] != '"' ||
 		!allEtagc(value[1:len(value)-1]) {
-		return ETag{}, false //nolint:exhaustruct_v5 // zero value signals parse failure
+		return ETag{}, false
 	}
 
 	return ETag{
