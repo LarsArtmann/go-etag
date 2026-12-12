@@ -50,3 +50,32 @@ CORPUS_OUT=corpus/entitytag.tsv lake env lean --run ETagSpec/Corpus.lean
   that import `Lean` do not link with nixpkgs `lean4` 4.35.0.
 - The toolchain pin is deliberate. A newer Lean fails the check until the pin
   is moved on purpose and everything passes again under the new version.
+
+## Lessons for the next proof
+
+Each of these cost a debugging cycle:
+
+- `import` comes before a module doc `/-! … -/`.
+- `axiom` is a keyword: never use it as a binder name.
+- `++` is left-associative and `::` binds tighter:
+  `'"' :: v ++ ['"']` is `('" :: v) ++ ['"']`, and
+  `a ++ b ++ c :: rest` is `(a ++ b) ++ (c :: rest)`. Parenthesize to match a
+  lemma's left-hand side before `rw`.
+- `rw [h]` rewrites only the occurrences that match the first instantiation.
+- `simp only [ih]` loops when the lemma's right-hand side contains its own
+  left-hand side pattern. State the step through a helper that `simp` does not
+  unfold (`emitted` in `ETagSpec/Conformance.lean`).
+- `simp only` does not reduce `if`. `split` splits one `if`; nested ones need
+  `(try split)`. A `simp` that makes no progress is an error, so write
+  `(try simp only […])`.
+- `cases h : e` generalizes the goal only, not the other hypotheses.
+- `List.singleton_reverse` does not exist.
+- Keep proofs out of program types. A `Subtype` accumulator or a proof-carrying
+  result type made `rw` and `simp` refuse to unfold; plain data plus separate
+  theorems compiled in two cycles.
+- For a meta program, as in `Audit.lean`: `System.FilePath.readDir` returns an
+  `Array IO.FS.DirEntry`; there is no `Environment.getModuleNameFor?`, so use
+  `getModuleIdxFor?` and `env.header.moduleNames`; the runner is
+  `Lean.Core.CoreM.toIO'`; `collectAxioms` has no prime.
+- Audit axioms by asking the environment, as `Audit.lean` does. A hand-kept
+  list of theorem names cannot see a theorem added after it.
