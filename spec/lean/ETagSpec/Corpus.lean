@@ -5,10 +5,15 @@ import ETagSpec.Differential
 /-!
 # Conformance corpus generator
 
-`lake exe corpus` writes the conformance corpus that `entitytag/conformance_test.go` replays: one
-tab-separated row per input, carrying the RFC model's verdicts and the transcribed Go parser's
-verdicts for that same input. The Go test must reproduce the Go-model columns exactly; where the
-two models disagree, the RFC columns classify the deviation.
+Writes the conformance corpus that `entitytag/conformance_test.go` replays: one tab-separated row
+per input, carrying the RFC model's verdicts and the transcribed Go parser's verdicts for that same
+input. The Go test must reproduce the Go-model columns exactly, which shows the transcription is
+faithful to the real Go code on these inputs; where the two models disagree, the RFC columns
+classify the deviation.
+
+Run it through the interpreter (`scripts/check-lean-oracle.sh` does):
+
+    CORPUS_OUT=spec/lean/corpus/entitytag.tsv lake env lean --run ETagSpec/Corpus.lean
 
 | Column  | Meaning                                                                              |
 | ------- | ------------------------------------------------------------------------------------ |
@@ -19,7 +24,7 @@ two models disagree, the RFC columns classify the deviation.
 | specF   | RFC verdict on a precondition field value: `*`, `!` (malformed), `0`, or joined tags |
 | goF     | the transcribed `ParseETagList`                                                      |
 | specSem | four RFC match verdicts (`encodeSem`)                                                |
-| goSem   | four verdicts of the transcribed `MatchesIfNoneMatch` / `MatchesIfMatch`             |
+| goSem   | four verdicts of the transcribed `MatchesIfNoneMatch` (lenient) and `MatchesIfMatch`  |
 
 Environment: `CORPUS_OUT` (required) is the output path; `CORPUS_MAX_LEN` (default 4) bounds the
 exhaustive universe.
@@ -79,12 +84,12 @@ def specNoneMatch (field : Precondition) (current : ETag) : Bool := !ifNoneMatch
 
 def specMatch (field : Precondition) (current : ETag) : Bool := ifMatchHolds field (some current)
 
-/-- The transcribed `matchesAnyTag`: the wildcard, else any listed tag under the comparator. -/
-def goNoneMatch (cs : List Char) (current : ETag) : Bool :=
-  Go.asciiTrim cs == ['*'] || (goList cs).any current.weakEq
+/-- The transcribed `MatchesIfNoneMatch`: lenient, so it may deviate from the RFC on a malformed
+value (D4). -/
+def goNoneMatch (cs : List Char) (current : ETag) : Bool := Go.matchesIfNoneMatch cs current
 
-def goMatch (cs : List Char) (current : ETag) : Bool :=
-  Go.asciiTrim cs == ['*'] || (goList cs).any current.strongEq
+/-- The transcribed `MatchesIfMatch`: strict, so it must agree with the RFC on every row. -/
+def goMatch (cs : List Char) (current : ETag) : Bool := Go.matchesIfMatch cs current
 
 def row (kind : Char) (cs : List Char) : String :=
   let field := specField cs
@@ -152,17 +157,23 @@ def targeted : List (List Char) :=
     ++ ([ "\"a\"x, \"b\"", "\"a\" \"b\"", "\"a\", \"b\"x", "\"a\", \"b\"\"", "\"a\", x\"y\", \"b\"",
     "\"a\", \"b", "W/\"a\"x, \"b\"", "W/\"a\", W/\"b\", \"c\"", ",\"a\",", " \"a\" , \"b\" " ] : List String).map
       String.toList
-    ++ ([ "\"a\", W/\"a\"", "W/\"a\", \"a\"" ] : List String).map String.toList
+    ++ ([ "\"a\"", "W/\"a\"", "W/\"a\", \"a\"", "\"a\", ", "\"a\" , ", "\"a\" , , \"b\"",
+    "W/\"a\\\"", "W/\"a\\\"b\", \"c\"", "W /\"a\", \"b\"", "W\"a\", \"b\"", "x\"a\", \"b\"", "*\"a\", \"b\"",
+    "\"a\"b\", \"c\"", "\"a\\\", \"b" ] : List String).map String.toList
+    ++ [ [Char.ofNat 0x0b, '"', 'a', '"', Char.ofNat 0x0b], [Char.ofNat 0x0c, '"', 'a', '"'],
+      ['\n', '"', 'a', '"'] ]
     ++ obsText
 
+/-- One provenance line, then the column names. Lines starting with `#` are not data. -/
 def header : String :=
-  "# kind\tinput\tspec1\tgo1\tspecF\tgoF\tspecSem\tgoSem"
+  "# Conformance corpus for entitytag: RFC-model and Go-parser-model verdicts per input (spec/lean).\n" ++
+    "# kind\tinput\tspec1\tgo1\tspecF\tgoF\tspecSem\tgoSem"
 
 def main : IO UInt32 := do
   let out ← IO.getEnv "CORPUS_OUT"
   match out with
   | none =>
-    IO.eprintln "usage: CORPUS_OUT=<path> [CORPUS_MAX_LEN=<n>] lake exe corpus"
+    IO.eprintln "usage: CORPUS_OUT=<path> [CORPUS_MAX_LEN=<n>] lake env lean --run ETagSpec/Corpus.lean"
     return 1
   | some out =>
     let bound := (← IO.getEnv "CORPUS_MAX_LEN").getD "4" |>.toNat!
@@ -176,5 +187,7 @@ def main : IO UInt32 := do
 
 end ETagSpec.Corpus
 
-/-- Entry point for `lake env lean --run ETagSpec/Corpus.lean`, which needs a root `main`. -/
+/-- Entry point for `lake env lean --run ETagSpec/Corpus.lean`, which needs a root `main`. The
+interpreter route is used because executables that import `Lean` do not link with nixpkgs lean4
+4.35.0 (`-lLeanExport` lands after the archive groups). -/
 def main : IO UInt32 := ETagSpec.Corpus.main

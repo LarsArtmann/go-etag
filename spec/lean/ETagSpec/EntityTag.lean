@@ -1,7 +1,23 @@
 /-!
 # RFC 7232 §2.3 entity-tags as an executable specification
 
-The grammar is unchanged in RFC 9110 §8.8.3. Nothing here needs Mathlib.
+The grammar (RFC 7232 §2.3, unchanged in RFC 9110 §8.8.3):
+
+    entity-tag = [ weak ] opaque-tag
+    weak       = %x57.2F ; "W/", case-sensitive
+    opaque-tag = DQUOTE *etagc DQUOTE
+    etagc      = %x21 / %x23-7E / obs-text
+                ; VCHAR except double quotes, plus obs-text
+
+"Previously, opaque-tag was defined to be a quoted-string; thus, some recipients might perform
+backslash unescaping. Servers therefore ought to avoid backslash characters in entity tags"
+(RFC 9110 §8.8.3; RFC 7232 Appendix A changed the ABNF "to not use quoted-string, thus avoiding
+escaping issues"). So a backslash is an `etagc` like any other, and DQUOTE only closes a tag.
+
+RFC 9110 writes the weakness indicator as `%s"W/"` but keeps the prose "prefixing its opaque value
+with "W/" (case-sensitive)". This model follows RFC 7232 and the prose: `w/"a"` is no entity-tag.
+
+Nothing here needs Mathlib.
 -/
 
 namespace ETagSpec
@@ -19,6 +35,15 @@ theorem ne_quote_of_isEtagc {c : Char} (h : isEtagc c = true) : c ≠ '"' := by
   intro he
   rw [he] at h
   exact absurd h (by decide)
+
+/-- A valid opaque value contains no DQUOTE at all. -/
+theorem all_ne_quote_of_isEtagc {cs : List Char} (h : cs.all isEtagc = true) :
+    cs.all (fun c => c != '"') = true := by
+  induction cs with
+  | nil => simp
+  | cons c cs ih =>
+      simp only [List.all_cons, Bool.and_eq_true] at h ⊢
+      exact ⟨by simpa using ne_quote_of_isEtagc h.1, ih h.2⟩
 
 /-- `OWS = *( SP / HTAB )` (RFC 9110 §5.6.3). -/
 def isOws (c : Char) : Bool := c == ' ' || c == '\t'
@@ -83,7 +108,7 @@ theorem scanOpaque_sound {cs acc o r : List Char} (hacc : acc.all isEtagc = true
         obtain ⟨h1, o', hs, ho⟩ := ih (by simp [hc, hacc]) h
         have ho' : o = acc.reverse ++ c :: o' := by simp [ho]
         subst ho'
-        exact ⟨by simp [List.all_append, hc, h1, List.all_reverse, hacc], c :: o', by simp [hs], rfl⟩
+        exact ⟨h1, c :: o', by simp [hs], rfl⟩
       · simp at h
 
 /-- Completeness: every all-`etagc` value closes. -/
@@ -165,7 +190,7 @@ theorem ETag.parsePrefix_render (t : ETag) (hv : t.valid = true) (rest : List Ch
   simp only [ETag.valid] at hv
   cases st with
   | strong =>
-      have h : (quote chars ++ rest).take 2 ≠ ['W', '/'] := by simp [quote, List.take]
+      have h : (quote chars ++ rest).take 2 ≠ ['W', '/'] := by simp [quote]
       show ETag.parsePrefix (quote chars ++ rest) = some (ETag.mk .strong chars, rest)
       rw [ETag.parsePrefix, ite_eq_right h, quote_append, ETag.parseWith_render .strong hv rest]
   | weak =>
@@ -241,25 +266,29 @@ theorem ETag.render_parse {cs : List Char} {t : ETag} (h : ETag.parse cs = some 
 
 /-! ## Precondition lists
 
-`If-Match = "*" / 1#entity-tag` and `If-None-Match = "*" / 1#entity-tag` (RFC 7232 §3.1, §3.2),
-read with the recipient form `#element => [ element ] *( OWS "," OWS [ element ] )`
-(RFC 9110 §5.6.1.2): empty list elements are ignored.
+RFC 9110 defines both fields as `If-Match = "*" / #entity-tag` and `If-None-Match = "*" /
+#entity-tag` (§13.1.1, §13.1.2; RFC 7232 §3.1 and §3.2 wrote `1#entity-tag`). The list rule is the
+recipient form of RFC 9110 §5.6.1.2: "A recipient MUST parse and ignore a reasonable number of empty
+list elements", `#element => [ element ] *( OWS "," OWS [ element ] )`. An empty value, a leading or
+trailing comma and empty elements between commas are therefore well-formed lists.
 -/
 
-/-- Parses everything after the first element: `*( OWS "," OWS [ entity-tag ] )` (RFC 9110 §5.6.1.2,
-`1#element => element *( OWS "," OWS element )`). An empty element is allowed; any other non-empty
-content that is not an entity-tag fails the whole value. `fuel` bounds the number of separators; one
-separator costs one, so the input length is always enough. -/
+/-- Parses everything after the first element: `*( OWS "," OWS [ entity-tag ] )` (RFC 9110 §5.6.1.2).
+An empty element is allowed, and so is a remainder of only OWS; any other non-empty content that is
+not an entity-tag fails the whole value. `fuel` bounds the number of separators; one separator costs
+one comma, so the input length is always enough. -/
 def parseETagListTail : Nat → List Char → Option (List ETag)
   | _, [] => some []
   | 0, _ => none
   | fuel + 1, rest =>
       match rest.dropWhile isOws with
-      | ',' :: after =>
-          match ETag.parsePrefix (after.dropWhile isOws) with
-          | some (t, rest') => (parseETagListTail fuel rest').map (t :: ·)
-          | none => parseETagListTail fuel after
-      | _ => none
+      | [] => some []
+      | separator :: after =>
+          if separator = ',' then
+            match ETag.parsePrefix (after.dropWhile isOws) with
+            | some (t, rest') => (parseETagListTail fuel rest').map (t :: ·)
+            | none => parseETagListTail fuel after
+          else none
 
 /-- Parses a whole value as a list of entity-tags. `some ts` only when every non-empty element is
 an entity-tag; a value with any other non-empty content is `none`. -/
@@ -267,6 +296,60 @@ def parseETagList (cs : List Char) : Option (List ETag) :=
   match ETag.parsePrefix (cs.dropWhile isOws) with
   | some (t, rest) => (parseETagListTail rest.length rest).map (t :: ·)
   | none => parseETagListTail cs.length (cs.dropWhile isOws)
+
+/-- `dropWhile` never lengthens a list. -/
+theorem length_dropWhile_le (p : Char → Bool) : ∀ cs : List Char, (cs.dropWhile p).length ≤ cs.length
+  | [] => by simp
+  | c :: cs => by
+      by_cases hp : p c = true
+      · rw [show (c :: cs).dropWhile p = cs.dropWhile p by simp [List.dropWhile, hp]]
+        exact Nat.le_succ_of_le (length_dropWhile_le p cs)
+      · have hp' : p c = false := by simpa using hp
+        rw [show (c :: cs).dropWhile p = c :: cs by simp [List.dropWhile, hp']]
+        exact Nat.le_refl _
+
+/-- Whatever `dropWhile` leaves came out of the list, behind a prefix it dropped. -/
+theorem exists_prefix_of_dropWhile {p : Char → Bool} : ∀ (cs l : List Char), cs.dropWhile p = l →
+    ∃ front, front.all p = true ∧ cs = front ++ l
+  | [], _, h => ⟨[], by simp, h⟩
+  | c :: cs, l, h => by
+      by_cases hp : p c = true
+      · have h' := h
+        rw [show (c :: cs).dropWhile p = cs.dropWhile p by simp [List.dropWhile, hp]] at h'
+        obtain ⟨front, hall, heq⟩ := exists_prefix_of_dropWhile cs l h'
+        exact ⟨c :: front, by simp [hall, hp], by simp [heq]⟩
+      · have hp' : p c = false := by simpa using hp
+        rw [show (c :: cs).dropWhile p = c :: cs by simp [List.dropWhile, hp']] at h
+        exact ⟨[], by simp, h⟩
+
+/-- A list that satisfies `p` everywhere is dropped entirely. -/
+theorem dropWhile_of_all {p : Char → Bool} : ∀ {cs : List Char}, cs.all p = true → cs.dropWhile p = []
+  | [], _ => rfl
+  | c :: cs, h => by
+      simp only [List.all_cons, Bool.and_eq_true] at h
+      simp only [List.dropWhile, h.1]
+      exact dropWhile_of_all h.2
+
+/-- A remainder of only OWS ends the list: the last `OWS "," OWS [ entity-tag ]` had no element. -/
+theorem parseETagListTail_ows : ∀ (fuel : Nat) (rest : List Char), rest.length ≤ fuel →
+    rest.all isOws = true → parseETagListTail fuel rest = some []
+  | _, [], _, _ => by simp [parseETagListTail]
+  | 0, _ :: _, hlen, _ => by simp at hlen
+  | _ + 1, _ :: _, _, hows => by simp only [parseETagListTail, dropWhile_of_all hows]
+
+/-- The step of the tail on any remainder. Lean's own equations for the function split the remainder
+into `[]` and `a :: as`; this form is the one proofs use on a variable remainder. -/
+theorem parseETagListTail_succ (fuel : Nat) (rest : List Char) :
+    parseETagListTail (fuel + 1) rest =
+      match rest.dropWhile isOws with
+      | [] => some []
+      | separator :: after =>
+          if separator = ',' then
+            match ETag.parsePrefix (after.dropWhile isOws) with
+            | some (t, rest') => (parseETagListTail fuel rest').map (t :: ·)
+            | none => parseETagListTail fuel after
+          else none := by
+  cases rest <;> simp [parseETagListTail]
 
 /-- `, entity-tag` for every further element, with one SP of OWS as in RFC 7232's examples. -/
 def ETag.renderListSeparators : List ETag → List Char
@@ -311,7 +394,7 @@ theorem parseETagListTail_renderListSeparators : ∀ (fuel : Nat) (ts : List ETa
           = ',' :: ' ' :: (t.render ++ ETag.renderListSeparators ts) := by simp [List.dropWhile, isOws]
       simp only [ETag.renderListSeparators, parseETagListTail, hcomma, h0,
         ETag.parsePrefix_render t (hvalid t (by simp)),
-        ih ts (fun u hu => hvalid u (by simp [hu])) hlen', Option.map_some]
+        ih ts (fun u hu => hvalid u (by simp [hu])) hlen', Option.map_some, reduceIte]
 
 /-- Every further element renders to at least the separator, so the input length is enough fuel. -/
 theorem ETag.renderListSeparators_length (ts : List ETag) :
@@ -329,8 +412,7 @@ theorem parseETagList_renderList {ts : List ETag} (hvalid : ∀ t ∈ ts, t.vali
     parseETagList (ETag.renderList ts) = some ts := by
   cases ts with
   | nil =>
-    have h : ([] : List Char).take 2 ≠ ['W', '/'] := by simp
-    simp [ETag.renderList, parseETagList, h, ETag.parsePrefix, ETag.parseWith, parseETagListTail]
+    simp [ETag.renderList, parseETagList, ETag.parsePrefix, ETag.parseWith, parseETagListTail]
   | cons t ts =>
     have h1 := dropWhile_isOws_render t (ETag.renderListSeparators ts)
     have h2 := parseETagListTail_renderListSeparators (ETag.renderListSeparators ts).length ts
@@ -346,12 +428,17 @@ def ETag.weakEq (a b : ETag) : Bool := a.value == b.value
 def ETag.strongEq (a b : ETag) : Bool :=
   (a.strength == .strong) && (b.strength == .strong) && a.weakEq b
 
+/-- Strong comparison holds exactly when both entity-tags are strong and share their opaque value. -/
+theorem ETag.strongEq_iff {a b : ETag} :
+    a.strongEq b = true ↔ a.strength = .strong ∧ b.strength = .strong ∧ a.value = b.value := by
+  simp only [ETag.strongEq, ETag.weakEq, Bool.and_assoc, Bool.and_eq_true, beq_iff_eq]
+
 theorem ETag.weakEq_comm (a b : ETag) : a.weakEq b = b.weakEq a := by
   simp only [ETag.weakEq, Bool.beq_comm]
 
 theorem ETag.strongEq_comm (a b : ETag) : a.strongEq b = b.strongEq a := by
   simp only [ETag.strongEq, ETag.weakEq]
-  simp only [Bool.beq_comm, Bool.and_comm, Bool.and_left_comm, Bool.and_assoc]
+  simp only [Bool.beq_comm, Bool.and_comm, Bool.and_left_comm]
 
 theorem ETag.weakEq_of_strongEq {a b : ETag} (h : a.strongEq b = true) : a.weakEq b = true := by
   simp only [ETag.strongEq, Bool.and_assoc, Bool.and_eq_true] at h
@@ -399,6 +486,7 @@ inductive Precondition where
   | tags (ts : List ETag)
   /-- Neither `*` nor a list of entity-tags: the "otherwise" step of §13.1.1 / §13.1.2. -/
   | malformed
+  deriving DecidableEq
 
 /-- Strips leading and trailing OWS. -/
 def trimOws (cs : List Char) : List Char :=
@@ -442,7 +530,7 @@ theorem ifMatchHolds_not_of_weak_current (t : ETag) (ts : List ETag) (hw : t.str
     ifMatchHolds (.tags ts) (some t) = false := by
   simp only [ifMatchHolds, Option.any_some, List.any_eq_false]
   intro u _
-  simp [ETag.strongEq_comm, ETag.not_strongEq_of_weak hw]
+  simp [ETag.not_strongEq_of_weak hw]
 
 /-- The If-None-Match condition fails exactly when a listed tag is weakly equal to the current one. -/
 theorem ifNoneMatchHolds_iff (t : ETag) (ts : List ETag) :
