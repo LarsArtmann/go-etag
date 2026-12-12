@@ -30,7 +30,7 @@ func TestNew_IfNoneMatch(t *testing.T) {
 		{name: "JunkElementCostsOnlyItself", header: `x, "779a65e7023cd2e7"`, want304: true},
 		{name: "EscapedQuoteDoesNotMatch", header: `"a\"b", "c"`},
 		{name: "NoElementMatches", header: `"a\", "b"`},
-		{name: "MissingClosingQuoteYieldsNothing", header: `"a, "779a65e7023cd2e7"`},
+		{name: "UnclosedQuoteSwallowsTheNextTag", header: `"a, "779a65e7023cd2e7"`},
 	}
 
 	for _, tt := range tests {
