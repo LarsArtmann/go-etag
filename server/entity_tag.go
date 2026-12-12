@@ -33,14 +33,16 @@ func NewETag(opaque string, strength Strength) ETag {
 }
 
 // ParseETag parses a single entity-tag from its wire-format representation.
-// Returns the ETag and true on success, or ETag{} and false if the input does
-// not match the RFC 7232 §2.3 entity-tag ABNF.
+// Returns the ETag and true on success, or ETag{} and false otherwise. The
+// parse is lenient in three documented ways; see [entitytag.ParseETag].
 func ParseETag(s string) (ETag, bool) {
 	return entitytag.ParseETag(s)
 }
 
 // ParseETagList parses a comma-separated list of entity-tags from an HTTP
-// conditional request header value (If-Match or If-None-Match).
+// conditional request header value (If-Match or If-None-Match). It reads
+// leniently: an element that is not shaped like an entity-tag is skipped.
+// See [entitytag.ParseETagList].
 func ParseETagList(header string) []ETag {
 	return entitytag.ParseETagList(header)
 }
@@ -48,15 +50,18 @@ func ParseETagList(header string) []ETag {
 // MatchesIfNoneMatch reports whether tag matches the If-None-Match header
 // value using the RFC 7232 §2.3.2 weak comparison function. The header value
 // may be "*" (wildcard, matches any existing representation) or a
-// comma-separated list of entity-tags.
+// comma-separated list of entity-tags. A malformed value is read leniently,
+// the way [entitytag.ParseETagList] reads it.
 func MatchesIfNoneMatch(tag ETag, headerValue string) bool {
 	return entitytag.MatchesIfNoneMatch(tag, headerValue)
 }
 
 // MatchesIfMatch reports whether tag matches the If-Match header value using
-// the RFC 7232 §2.3.2 strong comparison function. Applications should call
-// this in their handlers to evaluate If-Match preconditions for unsafe
-// methods (PUT, POST, DELETE) to prevent lost updates.
+// the RFC 7232 §2.3.2 strong comparison function. The value is evaluated
+// exactly as RFC 9110 §13.1.1 prescribes: a value that is neither "*" nor a
+// list of entity-tags never matches. Applications should call this in their
+// handlers to evaluate If-Match preconditions for unsafe methods (PUT, POST,
+// DELETE) to prevent lost updates.
 func MatchesIfMatch(tag ETag, headerValue string) bool {
 	return entitytag.MatchesIfMatch(tag, headerValue)
 }
