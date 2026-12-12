@@ -14,6 +14,8 @@
     "vendor/**",
     ".git/**",
     "node_modules/**",
-    "**/CHANGELOG.md"
+    "**/CHANGELOG.md",
+    "spec/lean/lake-manifest.json",
+    "spec/lean/.lake/**"
   ]
 }
