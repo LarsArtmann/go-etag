@@ -19,6 +19,14 @@ update in place when a release validates or corrects a step.
   cut landed inside a `chore: auto-commit`). Harmless if the tree content is
   exactly the release content — verify the tag's `.info` hash on
   proxy.golang.org matches the intended commit, as done at v0.4.0 (16369cc).
+  Under the auto-commit daemon the cut carries the daemon's own message:
+  the cut is the commit that empties `[Unreleased]`, whatever it is called.
+- **Tag format:** every tag is an annotated tag signed with the SSH signing
+  key, created with `git tag -a <tag> -F <message file> <commit>`. The
+  subject is `Release <tag>` and the body lists what changed since the
+  module's last tag (v0.6.3 and v0.7.2 carry one; the v0.6.2 tags carry none).
+  `git tag -v <tag>` must print `Good "git" signature for git@lars.software
+with ED25519 key SHA256:1hFd8eVRpqKqgzmT6ZDG6RxkE9KdPiNabX5yHZPVTmw`.
 - **v0.x GitHub Releases are published as Latest, non-prerelease** — house
   precedent (v0.1.0 → v0.5.0), a deliberate deviation from the go-release
   skill's `--prerelease` suggestion.
@@ -61,8 +69,9 @@ across the staircase, which is all consumers ever see.
    still requires it; then
    `GOTOOLCHAIN=auto go mod tidy && GOTOOLCHAIN=auto go mod verify &&
    GOWORK=off go build ./... && GOWORK=off go test -race -count=1 ./...`,
-   commit (the auto-commit daemon does), wait for CI green on that commit,
-   then create the ANNOTATED tag: `entitytag/vX.Y.Z`, `server/vX.Y.Z`,
+   commit (the auto-commit daemon does), wait for CI green on that commit
+   (`CI_RUN_REQUIRED=1 scripts/check-ci-run.sh` fails until the newest CI run
+   of HEAD succeeded), then create the ANNOTATED tag: `entitytag/vX.Y.Z`, `server/vX.Y.Z`,
    `client/vX.Y.Z`, `metrics/vX.Y.Z`, and finally the root `vX.Y.Z`. Root
    goes last — it is the "release commit" whose CHANGELOG cut the release;
    its step also drops the old `go.work` lines, which returns the sync gate
@@ -84,16 +93,19 @@ across the staircase, which is all consumers ever see.
    next release — either way the pre-release-check sync gate enforces they
    agree).
 4. **Consumer gates per module tag:** proxy `.info` hash == the tagged commit,
-   sum.golang.org entry, and a clean-room
-   `go get github.com/larsartmann/go-etag/<module>@vX.Y.Z` for each of the
-   four nested modules plus the root. Proxy fetches of a fresh tag can lag a
-   minute or two; `GOPROXY` direct fallback covers it. Force the public path,
-   or the gates prove nothing: `GOPROXY=https://proxy.golang.org
-   GOSUMDB=sum.golang.org GOPRIVATE= GONOSUMDB=` and a fresh `GOMODCACHE`
-   for the clean-room `go get`, then `GOPROXY=direct` once more with no
-   go.sum so that go fetches from git and checks every hash against
-   sum.golang.org. A host whose `GOPRIVATE` covers `github.com/larsartmann/*`
-   skips the proxy and the checksum database entirely.
+   sum.golang.org entry, and a clean-room build. `scripts/consumer-smoke.sh
+   <nested vX.Y.Z> <root vA.B.C>` does the clean-room build: for each of the
+   five modules it fetches the version through proxy.golang.org and
+   sum.golang.org into an empty module cache, builds one small program kept
+   in the script, and checks the program's output. Proxy fetches of a fresh
+   tag can lag a minute or two. Force the public path, or the gates prove
+   nothing: the script sets `GOPROXY=https://proxy.golang.org
+   GOSUMDB=sum.golang.org` with an empty `GOPRIVATE`; for the checksum
+   database, download each version once more with `GOPROXY=direct`, no
+   go.sum and `GONOSUMDB=` empty, so that go fetches from git and checks
+   every hash against sum.golang.org. A host whose `GOPRIVATE` covers
+   `github.com/larsartmann/*` skips the proxy and the checksum database
+   entirely.
 5. **Pre-tag bootstrap (v0.6.0 only):** the nested requires point at v0.6.0
    before any such tag exists. That is expected: workspace mode (go.work)
    keeps every gate green; ONLY the staircase's tidy/GOWORK=off steps need the
@@ -143,8 +155,10 @@ replace directives stay banned (proxy-published repo).
   2026-09-11 to 2026-12-13, the gate that only compared them stayed green,
   and the Vulnerabilities job sat red on three stdlib advisories from
   2026-12-11 until the cut. `ci.yml` carries one workflow-level
-  `GO_TOOLCHAIN` and a pin step after every `setup-go` step now. Read
-  `gh run list` before a release: a cut made on red CI ships the red with it.
+  `GO_TOOLCHAIN` and a pin step after every `setup-go` step now, and every
+  job ends by comparing the Go version that ran with the pin. Before a tag,
+  `CI_RUN_REQUIRED=1 scripts/check-ci-run.sh` reads the newest CI run of the
+  commit: a cut made on red CI ships the red with it.
 
 ## v1.0.0 root-module deletion mini-staircase (seed, executed at the major)
 
