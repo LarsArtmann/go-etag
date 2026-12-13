@@ -18,27 +18,31 @@ permissions:
 # asserts this env value matches scripts/pre-release-check.sh's PACKAGES.
 env:
   PACKAGES: ./... ./client/... ./entitytag/... ./metrics/... ./server/...
-
-# Pin the exact toolchain on the Go build/test/lint jobs: the setup-go manifest
-# can lag go.dev, and GOTOOLCHAIN forces the go command to fetch the precise
-# version. The pins run ahead of the `go 1.27` directives on purpose: a
-# patch-form directive floor re-poisons consumers, while the pins close
-# stdlib advisories for CI only (go1.27.4: GO-2026-6859; go1.27.5:
-# GO-2026-7049, GO-2026-7051, GO-2026-7052). Raise all five GOTOOLCHAIN
-# values together; scripts/pre-release-check.sh checks the four pins agree.
+  # The one Go toolchain every job runs on. actions/setup-go installs whatever
+  # its manifest lists for the `go 1.27` directives (it lagged at go1.27.4) and
+  # then exports GOTOOLCHAIN=local, which overrides any job-level value: the
+  # job-level pins this file carried until 2026-12-13 never took effect. So
+  # each job sets GOTOOLCHAIN again right after setup-go, and the go command
+  # fetches this exact toolchain. It runs ahead of the directives on purpose: a
+  # patch-form directive floor re-poisons consumers, while the pin closes
+  # stdlib advisories for CI only (go1.27.4: GO-2026-6859; go1.27.5:
+  # GO-2026-7049, GO-2026-7051, GO-2026-7052). scripts/pre-release-check.sh
+  # checks the value and that every setup-go step is followed by the pin step.
+  GO_TOOLCHAIN: go1.27.5
 
 jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
-    env:
-      GOTOOLCHAIN: go1.27.5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+
+      - name: Use the pinned toolchain
+        run: echo "GOTOOLCHAIN=${{ env.GO_TOOLCHAIN }}" >> "$GITHUB_ENV"
 
       - name: Download dependencies
         run: go mod download
@@ -74,14 +78,15 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
-    env:
-      GOTOOLCHAIN: go1.27.5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+
+      - name: Use the pinned toolchain
+        run: echo "GOTOOLCHAIN=${{ env.GO_TOOLCHAIN }}" >> "$GITHUB_ENV"
 
       - name: Install golangci-lint
         # v2.15.0 (built with go1.27.4): the fleet lint pin — v2.13.2 predates
@@ -103,14 +108,15 @@ jobs:
   doc-snippets:
     name: Doc snippet symbols
     runs-on: ubuntu-latest
-    env:
-      GOTOOLCHAIN: go1.27.5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+
+      - name: Use the pinned toolchain
+        run: echo "GOTOOLCHAIN=${{ env.GO_TOOLCHAIN }}" >> "$GITHUB_ENV"
 
       - name: Check markdown Go fences reference real exported symbols
         run: go run ./scripts/doc-snippet-refs README.md docs/*.md
@@ -118,14 +124,15 @@ jobs:
   fuzz:
     name: Fuzz
     runs-on: ubuntu-latest
-    env:
-      GOTOOLCHAIN: go1.27.5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+
+      - name: Use the pinned toolchain
+        run: echo "GOTOOLCHAIN=${{ env.GO_TOOLCHAIN }}" >> "$GITHUB_ENV"
 
       - name: Fuzz ParseETag
         run: go test -run=^$ -fuzz=^FuzzParseETag$ -fuzztime=30s ./entitytag/...
@@ -145,23 +152,25 @@ jobs:
   govulncheck:
     name: Vulnerabilities
     runs-on: ubuntu-latest
-    # The scan runs on the pinned toolchain (`+auto`: go1.27.5 is its floor, not
-    # its ceiling). Under a bare `auto` it ran on whatever setup-go lists for
-    # the `go 1.27` directive, which stayed at go1.27.4 and left this job red on
-    # three net/http advisories from 2026-12-11 to 2026-12-13. The suffix keeps
-    # the original intent: govulncheck@latest, or a future release declaring a
-    # newer Go, can still fetch that toolchain instead of failing the install.
-    # The golang/govulncheck-action was replaced by an explicit step because
-    # it passes go-package as ONE quoted argument - the multi-module pattern
-    # set became a single bogus pattern ("no packages matched", 2026-09-23).
-    env:
-      GOTOOLCHAIN: go1.27.5+auto
+    # The scan runs on the pinned toolchain, with `+auto` so that go1.27.5 is
+    # its floor, not its ceiling: govulncheck@latest, or a future release
+    # declaring a newer Go, can still fetch that toolchain instead of failing
+    # the install. Until 2026-12-13 the job set a bare GOTOOLCHAIN=auto at job
+    # level, which setup-go overrides with `local`, so the scan ran on whatever
+    # setup-go lists for the `go 1.27` directive (go1.27.4) and stayed red on
+    # three net/http advisories from 2026-12-11 on. The
+    # golang/govulncheck-action was replaced by an explicit step because it
+    # passes go-package as ONE quoted argument - the multi-module pattern set
+    # became a single bogus pattern ("no packages matched", 2026-09-23).
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+
+      - name: Use the pinned toolchain
+        run: echo "GOTOOLCHAIN=${{ env.GO_TOOLCHAIN }}+auto" >> "$GITHUB_ENV"
 
       - name: Install govulncheck
         run: go install golang.org/x/vuln/cmd/govulncheck@latest
@@ -187,6 +196,9 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+
+      - name: Use the pinned toolchain
+        run: echo "GOTOOLCHAIN=${{ env.GO_TOOLCHAIN }}" >> "$GITHUB_ENV"
 
       - name: Install pinned cue
         run: go install cuelang.org/go/cmd/cue@v0.17.1
