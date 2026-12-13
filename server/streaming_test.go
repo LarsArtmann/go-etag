@@ -46,7 +46,7 @@ func TestNew_Hijack_SetsFlushedMode(t *testing.T) {
 	t.Parallel()
 
 	cfg := DefaultETagConfig()
-	writer := newETagWriter(newHijackRecorder(), cfg)
+	writer := newETagWriter(newHijackRecorder(), cfg, newTestRequest(http.MethodGet))
 
 	_, _, err := writer.Hijack()
 	if err != nil {
