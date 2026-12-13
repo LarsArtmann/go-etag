@@ -19,19 +19,20 @@ permissions:
 env:
   PACKAGES: ./... ./client/... ./entitytag/... ./metrics/... ./server/...
 
-# Pin the exact toolchain go.mod names on the Go build/test/lint jobs: the
-# setup-go manifest can lag go.dev, and GOTOOLCHAIN forces the go command to
-# fetch the precise version. Keep in sync with the `go` directive in go.mod.
-# The govulncheck job is deliberately unpinned: it installs govulncheck@latest,
-# and a future release declaring a newer Go must be able to fetch that
-# toolchain instead of failing the install.
+# Pin the exact toolchain on the Go build/test/lint jobs: the setup-go manifest
+# can lag go.dev, and GOTOOLCHAIN forces the go command to fetch the precise
+# version. The pins run ahead of the `go 1.27` directives on purpose: a
+# patch-form directive floor re-poisons consumers, while the pins close
+# stdlib advisories for CI only (go1.27.4: GO-2026-6859; go1.27.5:
+# GO-2026-7049, GO-2026-7051, GO-2026-7052). Raise all five GOTOOLCHAIN
+# values together; scripts/pre-release-check.sh checks the four pins agree.
 
 jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
     env:
-      GOTOOLCHAIN: go1.27.4
+      GOTOOLCHAIN: go1.27.5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -74,7 +75,7 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     env:
-      GOTOOLCHAIN: go1.27.4
+      GOTOOLCHAIN: go1.27.5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -103,7 +104,7 @@ jobs:
     name: Doc snippet symbols
     runs-on: ubuntu-latest
     env:
-      GOTOOLCHAIN: go1.27.4
+      GOTOOLCHAIN: go1.27.5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -118,7 +119,7 @@ jobs:
     name: Fuzz
     runs-on: ubuntu-latest
     env:
-      GOTOOLCHAIN: go1.27.4
+      GOTOOLCHAIN: go1.27.5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -144,14 +145,17 @@ jobs:
   govulncheck:
     name: Vulnerabilities
     runs-on: ubuntu-latest
-    # Deliberately unpinned toolchain (GOTOOLCHAIN auto, govulncheck@latest):
-    # a future release declaring a newer Go must be able to fetch that
-    # toolchain instead of failing the install. The golang/govulncheck-action
-    # was replaced by an explicit step because it passes go-package as ONE
-    # quoted argument - the multi-module pattern set became a single bogus
-    # pattern ("no packages matched", 2026-09-23).
+    # The scan runs on the pinned toolchain (`+auto`: go1.27.5 is its floor, not
+    # its ceiling). Under a bare `auto` it ran on whatever setup-go lists for
+    # the `go 1.27` directive, which stayed at go1.27.4 and left this job red on
+    # three net/http advisories from 2026-12-11 to 2026-12-13. The suffix keeps
+    # the original intent: govulncheck@latest, or a future release declaring a
+    # newer Go, can still fetch that toolchain instead of failing the install.
+    # The golang/govulncheck-action was replaced by an explicit step because
+    # it passes go-package as ONE quoted argument - the multi-module pattern
+    # set became a single bogus pattern ("no packages matched", 2026-09-23).
     env:
-      GOTOOLCHAIN: auto
+      GOTOOLCHAIN: go1.27.5+auto
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
