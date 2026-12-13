@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Nothing yet.
+
+### Changed
+
+- Nothing yet.
+
+### Fixed
+
+- Nothing yet.
+
+## [0.7.2] - 2026-12-13
+
+Released in one bottom-up staircase with the nested-module train **v0.6.3** (`entitytag/`, `server/`, `client/`, `metrics/` — see [0.6.3] below); the root tag is the release commit and fires `release.yml`.
+
+**Upgrade note.** `MatchesIfMatch` is strict now: a value that is neither `*` nor a list of entity-tags never matches (RFC 9110 §13.1.1 step 3), where a malformed value used to match on its well-formed elements. The other two changes correct values that were read wrongly before, so well-formed requests behave as they always did. Nothing changes for a consumer that only passes request headers to the middleware or to `MatchesIfNoneMatch`, except that it gains the fix below. On 2026-12-13 a search of the sibling repositories found 16 call sites in 8 repositories, all of that kind, and none calling `MatchesIfMatch` or `ParseETagList`.
+
+### Added
+
 - A machine-checked reference for the entity-tag grammar under `spec/lean` (a Lean 4 package that no Go code imports): an executable RFC model, a line-by-line transcription of the `entitytag` parser, and theorems relating the two. `MatchesIfMatch` is the RFC 9110 §13.1.1 evaluation; `ParseETag` equals the RFC model except for three documented leniencies; the lenient list read is exact on well-formed lists, and junk costs only its own element. A 10,489-input conformance corpus (`spec/lean/corpus/entitytag.tsv`) is replayed against the real Go code by the `entitytag/conformance*_test.go` tests. `scripts/check-lean-oracle.sh` builds the spec, audits its axioms, regenerates the corpus and demands it be identical, then replays it; `scripts/pre-release-check.sh` calls it.
 - `scripts/test-check-lean-oracle.sh`: negative tests for that gate. It clones the committed HEAD into a throwaway directory, plants eight faults one at a time (a `sorry`, a stale corpus, a lenient `MatchesIfMatch`, a renamed and a skipping conformance test, an empty corpus, a wrong toolchain pin, a `PATH` without `lake` and `nix`) and demands the gate's own failure for each. The untouched clone has to pass first, and a fault that changes nothing fails the run. Run it after editing `scripts/check-lean-oracle.sh`.
 - `docs/rfc7232-conformance.md`: the requirement table for the entity-tag parser, its four documented deviations (D2 to D5), and what the reference does and does not prove.
@@ -25,6 +43,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `ParseETagList` and `MatchesIfNoneMatch` read a backslash as an escape, the way a quoted-string would be parsed. RFC 7232 Appendix A removed quoted-string from the ETag ABNF: a backslash is ordinary data. `If-None-Match: "a\", "b"` collapsed into one bogus tag, so neither of its two real tags matched and the client got a `200` with the full body instead of a `304`; the list path could also return a tag with a double quote inside, violating the contract `NewETag` states. An element scanner now closes each element at its first double quote. The middleware's outcome is pinned end to end by the malformed-list rows of `TestNew_IfNoneMatch` in `server/conditional_test.go`, and `MatchesIfNoneMatch` takes 14 to 18 percent less time per call at unchanged allocations.
 - `scripts/check-lean-oracle.sh` left its temporary files behind on every failure path: the regenerated corpus, its diff and the test output were removed only when all steps passed, so a failed run left up to two files in the temp directory. An `EXIT` trap removes them now, and `scripts/test-check-lean-oracle.sh` fails when the gate leaves anything behind.
+
+## [0.6.3] - 2026-12-13
+
+The nested-module train, released in the same staircase as root [0.7.2] — full notes above. Module-level deltas: `entitytag` carries both changes (the element scanner that reads a backslash as data, and the fail-closed `MatchesIfMatch`); `server` re-exports them on its alias surface, so its middleware now answers `304` for an `If-None-Match` list with a backslash in a tag; `client` and `metrics` take the new `entitytag` through their requirements. No other public-API change.
 
 ## [0.7.1] - 2026-11-18
 
@@ -230,10 +252,12 @@ The nested-module train, released in the same staircase as root [0.7.1] — full
 - BDD-style spec suite (`etag_bdd_test.go`) mapping RFC 7232 sections to behavioral expectations.
 - Fuzz tests for `ParseETag` and `ParseETagList` verifying no panics and round-trip integrity on arbitrary input.
 
-[Unreleased]: https://github.com/LarsArtmann/go-etag/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/LarsArtmann/go-etag/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/LarsArtmann/go-etag/compare/v0.7.1...v0.7.2
+[0.6.3]: https://github.com/LarsArtmann/go-etag/compare/entitytag/v0.6.2...entitytag/v0.6.3
 [0.7.1]: https://github.com/LarsArtmann/go-etag/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/LarsArtmann/go-etag/compare/v0.6.1...v0.7.0
-[0.6.2]: https://github.com/LarsArtmann/go-etag/compare/v0.6.1...v0.6.2
+[0.6.2]: https://github.com/LarsArtmann/go-etag/compare/entitytag/v0.6.1...entitytag/v0.6.2
 [0.6.0]: https://github.com/larsartmann/go-etag/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/larsartmann/go-etag/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/larsartmann/go-etag/compare/v0.3.1...v0.4.0
