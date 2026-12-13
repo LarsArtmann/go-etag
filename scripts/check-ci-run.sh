@@ -45,7 +45,7 @@ command -v gh >/dev/null 2>&1 ||
 	notice "gh is not on the PATH, so the CI run of ${sha:0:7} was not checked"
 
 remote="$(git remote get-url origin 2>/dev/null || true)"
-repo="$(printf '%s' "$remote" | sed -nE 's#.*github\.com[:/]([^/]+/[^/]+?)(\.git)?/?$#\1#p')"
+repo="$(printf '%s' "${remote%.git}" | sed -nE 's#.*github\.com[:/]([^/]+/[^/]+)/?$#\1#p')"
 [ -n "$repo" ] ||
 	notice "origin (${remote:-none}) is not on GitHub, so the CI run of ${sha:0:7} was not checked"
 
