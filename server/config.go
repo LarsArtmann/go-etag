@@ -163,6 +163,9 @@ func (c ETagConfig) Validate() error {
 	return nil
 }
 
+// resolvedConfig carries an ETagConfig with its defaults applied. New resolves
+// one per middleware, and every request's writer reads it through a pointer,
+// so no request repeats the clamping and the per-request writer stays small.
 type resolvedConfig struct {
 	strength         Strength
 	maxBufferSize    int
@@ -205,10 +208,8 @@ func resolveConfig(cfg ETagConfig) *resolvedConfig {
 	}
 }
 
-// resolvedConfig carries an ETagConfig with its defaults applied. New resolves
-// one per middleware, and every request's writer reads it through a pointer,
-// so no request repeats the clamping and the per-request writer stays small.
-//// content and handles If-None-Match conditional requests with 304 Not Modified.
+// New returns middleware that generates ETag headers based on response body
+// content and handles If-None-Match conditional requests with 304 Not Modified.
 //
 // For GET and HEAD requests, the middleware buffers the response body,
 // computes an ETag, and compares it against the If-None-Match header using
@@ -219,6 +220,8 @@ func resolveConfig(cfg ETagConfig) *resolvedConfig {
 // Flush calls switch to streaming mode immediately. Each of the three reports
 // itself through its hook: OnBufferOverflow, OnHijack and OnFlush.
 func New(cfg ETagConfig) Middleware {
+	resolved := resolveConfig(cfg)
+
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(resp http.ResponseWriter, req *http.Request) {
 			if req.Method != http.MethodGet && req.Method != http.MethodHead {
@@ -233,7 +236,7 @@ func New(cfg ETagConfig) Middleware {
 				return
 			}
 
-			writer := newETagWriter(resp, cfg, req)
+			writer := newETagWriter(resp, resolved, req)
 			next.ServeHTTP(writer, req)
 
 			writer.flush(req)

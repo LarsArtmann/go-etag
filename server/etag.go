@@ -6,8 +6,6 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-
-	errorfamily "github.com/larsartmann/go-error-family"
 )
 
 type etagWriter struct {
