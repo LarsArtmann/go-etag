@@ -7,17 +7,19 @@
 # pins therefore did nothing while the release gate, which compared strings,
 # stayed green, and the Vulnerabilities job sat red on three stdlib
 # advisories. For every workflow file that uses setup-go this check holds the
-# five facts that make the pin real:
+# six facts that make the pin real:
 #
 #   1. one workflow-level GO_TOOLCHAIN: goX.Y.Z,
 #   2. nothing sets GOTOOLCHAIN at job or step level,
 #   3. a "Use the pinned toolchain" step follows every setup-go step,
 #   4. every such step writes GOTOOLCHAIN from the workflow's GO_TOOLCHAIN,
-#   5. the toolchain is never below the go directive.
+#   5. the toolchain is never below the go directive,
+#   6. every job that uses setup-go ends with a step that compares the Go
+#      version that ran with the pin.
 #
 # scripts/pre-release-check.sh calls it; scripts/test-check-ci-toolchain.sh
 # plants faults and proves it fails. Exits 0 and prints one OK line per
-# workflow when all five hold, 1 with the first broken one. Run it from
+# workflow when all six hold, 1 with the first broken one. Run it from
 # anywhere: it checks the working tree of the repository it lives in.
 
 set -uo pipefail
@@ -64,8 +66,33 @@ check_workflow() {
 	lowest="$(printf '%s\n%s\n' "$go_directive" "$version" | sort -V | head -1)"
 	[ "$lowest" = "$go_directive" ] ||
 		fail "$file: CI toolchain ${version} is below the go directive ${go_directive}: a pinned toolchain older than the modules' floor"
+	# Each job that uses setup-go must end with the step that compares the Go
+	# version that ran with the pin: the six lines a setup-go step exports can
+	# come back through any later edit.
+	# shellcheck disable=SC2016 # the GitHub expression is what the step must contain literally
+	assert_run_count="$(grep -cF 'run: test "$(go env GOVERSION)" = "${GO_TOOLCHAIN}"' "$file" || true)"
+	[ "$assert_run_count" -eq "$setup_go_count" ] ||
+		fail "$file: every job needs a 'Check the pinned toolchain ran' step that runs test \"\$(go env GOVERSION)\" = \"\${GO_TOOLCHAIN}\": $assert_run_count such run lines for $setup_go_count setup-go uses"
+	job_ends="$(awk '
+		/^  [A-Za-z0-9_-]+:[[:space:]]*$/ {
+			flush()
+			job = $0
+			uses_setup = 0
+			last = ""
+			next
+		}
+		/^[[:space:]]*- uses: actions\/setup-go@/ { uses_setup = 1 }
+		/^[[:space:]]*- / { last = $0 }
+		function flush() {
+			if (job != "" && uses_setup) print job "\t" last
+		}
+		END { flush() }
+	' "$file")"
+	bad_ends="$(printf '%s\n' "$job_ends" | awk -F '\t' '$2 !~ /name: Check the pinned toolchain ran$/ { print $1 " ends with " $2 }')"
+	[ -z "$bad_ends" ] ||
+		fail "$file: every job that uses setup-go must end with a 'Check the pinned toolchain ran' step: $bad_ends"
 	# The pin MAY run ahead of the directive: a patch-form directive floor re-poisons consumers.
-	printf 'OK: %s runs go%s in %s of %s setup-go jobs, set again after every setup-go step (directive %s)\n' \
+	printf 'OK: %s runs go%s in %s of %s setup-go jobs, set again after every setup-go step and checked at the end of every job (directive %s)\n' \
 		"$file" "$version" "$pin_name_count" "$setup_go_count" "$go_directive"
 }
 
