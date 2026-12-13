@@ -50,7 +50,8 @@ one at a time (a `sorry`, a stale corpus, a lenient `MatchesIfMatch`, a
 renamed and a skipping conformance test, an empty corpus, a wrong toolchain
 pin, a `PATH` without `lake` and `nix`) and demands the gate's own failure
 for each. The untouched clone has to pass first, and a fault that changes
-nothing fails the run.
+nothing fails the run. At the end the clone must equal HEAD again, and the
+gate must have left no temporary file behind.
 
 ## Rules
 
