@@ -54,6 +54,32 @@ func ExampleNew_observabilityHooks() {
 	// cache hits: 1
 }
 
+// ExampleETagConfig_onFlush shows how to find a route that flushes: a flushed
+// response streams without an ETag, and OnFlush names the request.
+func ExampleETagConfig_onFlush() {
+	cfg := DefaultETagConfig()
+	cfg.OnFlush = func(req *http.Request) {
+		fmt.Println("no ETag, the handler flushed:", req.URL.Path)
+	}
+
+	handler := New(cfg)(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte("streamed"))
+
+		if flusher, ok := w.(http.Flusher); ok {
+			flusher.Flush()
+		}
+	}))
+
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/events", nil))
+
+	fmt.Println("ETag set:", rec.Header().Get("ETag") != "")
+
+	// Output:
+	// no ETag, the handler flushed: /events
+	// ETag set: false
+}
+
 func ExampleETag() {
 	tag := NewETag("abc123", Strong)
 
