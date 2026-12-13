@@ -141,8 +141,15 @@ go_directive="${go_directives//$'\n'/}"
 # effect (2026-09-11 to 2026-12-13). The shape that makes a pin real lives in
 # its own script, so that its negative tests run the same file this gate runs:
 # one workflow-level GO_TOOLCHAIN, set again in a step right after every
-# setup-go step, and never below the directive.
+# setup-go step, never below the directive, and checked at the end of every
+# job.
 scripts/check-ci-toolchain.sh || fail "scripts/check-ci-toolchain.sh"
+
+# The local gate can pass on a commit whose CI is red (2026-12-13: green on
+# the release candidate, four red CI runs before it). Read the newest CI run
+# of HEAD. Without CI_RUN_REQUIRED a commit that has no run yet is a notice,
+# so a gate run on an unpushed commit still passes; the staircase sets it.
+scripts/check-ci-run.sh || fail "scripts/check-ci-run.sh"
 
 step "internal version train in sync (go.mod requires == go.work replaces)"
 train_versions="$(grep -hE '^[[:space:]]*github\.com/larsartmann/go-etag' "${GOMODS[@]}" |
