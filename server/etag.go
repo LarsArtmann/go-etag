@@ -13,50 +13,21 @@ import (
 type etagWriter struct {
 	responseWrapper
 
-	body             []byte
-	strength         Strength
-	flushed          bool
-	maxBufferSize    int
-	hashFunc         func([]byte) string
-	skipIfPresent    bool
-	request          *http.Request
-	onError          func(*errorfamily.Error)
-	onETagGenerated  func(ETag)
-	on304            func(ETag)
-	onBufferOverflow func(int)
-	onFlush          func(*http.Request)
-	onHijack         func(*http.Request)
+	// config is shared by every request of one middleware and never written.
+	config *resolvedConfig
+	request *http.Request
+
+	body    []byte
+	flushed bool
 }
 
-func newETagWriter(resp http.ResponseWriter, cfg ETagConfig, req *http.Request) *etagWriter {
-	hashFunc := cfg.HashFunc
-	if hashFunc == nil {
-		hashFunc = defaultHashFunc
-	}
-
-	// A non-positive MaxBufferSize would disable the overflow guard in Write,
-	// causing unbounded buffering. Clamp to the default so a zero-value
-	// ETagConfig is safe even when the caller skips Validate.
-	maxBufferSize := cfg.MaxBufferSize
-	if maxBufferSize <= 0 {
-		maxBufferSize = defaultMaxBufferSize
-	}
-
+func newETagWriter(resp http.ResponseWriter, cfg *resolvedConfig, req *http.Request) *etagWriter {
 	return &etagWriter{
-		responseWrapper:  newResponseWrapper(resp),
-		body:             nil,
-		strength:         cfg.Strength,
-		flushed:          false,
-		maxBufferSize:    maxBufferSize,
-		hashFunc:         hashFunc,
-		skipIfPresent:    cfg.SkipIfPresent,
-		request:          req,
-		onError:          cfg.OnError,
-		onETagGenerated:  cfg.OnETagGenerated,
-		on304:            cfg.On304,
-		onBufferOverflow: cfg.OnBufferOverflow,
-		onFlush:          cfg.OnFlush,
-		onHijack:         cfg.OnHijack,
+		responseWrapper: newResponseWrapper(resp),
+		config:          cfg,
+		request:         req,
+		body:            nil,
+		flushed:         false,
 	}
 }
 
@@ -68,8 +39,8 @@ func newETagWriter(resp http.ResponseWriter, cfg ETagConfig, req *http.Request) 
 func (w *etagWriter) reportWriteErr(err error, message string) {
 	classified := codeETagWriteFailed.WrapTransient(err, message)
 
-	if w.onError != nil {
-		w.onError(classified)
+	if w.config.onError != nil {
+		w.config.onError(classified)
 	}
 }
 
@@ -88,9 +59,10 @@ func (w *etagWriter) Write(b []byte) (int, error) {
 		return n, nil
 	}
 
-	if w.maxBufferSize > 0 && len(w.body)+len(b) > w.maxBufferSize {
-		if w.onBufferOverflow != nil {
-			w.onBufferOverflow(w.maxBufferSize)
+	maxBufferSize := w.config.maxBufferSize
+	if maxBufferSize > 0 && len(w.body)+len(b) > maxBufferSize {
+		if w.config.onBufferOverflow != nil {
+			w.config.onBufferOverflow(maxBufferSize)
 		}
 
 		w.streamBuffered()
@@ -126,8 +98,8 @@ func (w *etagWriter) flush(req *http.Request) {
 			w.ResponseWriter.WriteHeader(http.StatusNotModified)
 			w.headerCommitted = true
 
-			if w.on304 != nil {
-				w.on304(tag)
+			if w.config.on304 != nil {
+				w.config.on304(tag)
 			}
 
 			return
@@ -165,7 +137,7 @@ func (w *etagWriter) flush(req *http.Request) {
 // header, that value is respected. Otherwise, a new ETag is computed from
 // the buffered body and set on the response header.
 func (w *etagWriter) resolveETag() ETag {
-	if w.skipIfPresent {
+	if w.config.skipIfPresent {
 		existing := w.Header().Get(headerETag)
 		if existing != "" {
 			if tag, ok := ParseETag(existing); ok {
@@ -179,8 +151,8 @@ func (w *etagWriter) resolveETag() ETag {
 	if tag.IsValid() {
 		w.Header().Set(headerETag, tag.String())
 
-		if w.onETagGenerated != nil {
-			w.onETagGenerated(tag)
+		if w.config.onETagGenerated != nil {
+			w.config.onETagGenerated(tag)
 		}
 	}
 
@@ -205,9 +177,9 @@ func (w *etagWriter) computeETag() ETag {
 		return ETag{}
 	}
 
-	opaque := w.hashFunc(w.body)
+	opaque := w.config.hashFunc(w.body)
 
-	return NewETag(opaque, w.strength)
+	return NewETag(opaque, w.config.strength)
 }
 
 func (w *etagWriter) isCacheableStatus() bool {
@@ -221,13 +193,13 @@ func (w *etagWriter) Flush() {
 		return
 	}
 
-	w.reportAbandoned(w.onFlush)
+	w.reportAbandoned(w.config.onFlush)
 
 	w.streamBuffered()
 }
 
 func (w *etagWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
-	w.reportAbandoned(w.onHijack)
+	w.reportAbandoned(w.config.onHijack)
 
 	w.markFlushed()
 
