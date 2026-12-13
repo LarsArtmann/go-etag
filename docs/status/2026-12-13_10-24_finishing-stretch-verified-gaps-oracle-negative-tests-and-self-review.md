@@ -56,12 +56,16 @@ closed.
   docs-gates errors alone. Its link scan is clean since a9.
 - **a9. A broken link is fixed.** The conformance-doc link in `spec/lean/README.md` pointed one
   directory too high since `170175c`; BuildFlow's link scan had reported it as a warning for a day.
-- **a10. The audit-all trap is written down.** 22 old open items have no row; the gate prints 17
-  because five of them pass its token test through the words of newer lines. The five are named in
-  report `2026-12-13_01-00`; TODO_LIST rows 19 and 21 hold the work.
+- **a10. The audit-all trap is written down, and corrected by one.** 23 old open items have no
+  row. The gate printed 17 at 10:16 and prints 18 since rows 22 to 25 were written: six of the 23
+  pass its token test through the words of newer lines, five since 2026-12-13 (named in report
+  `2026-12-13_01-00`) and one, item 11 of `2026-09-11_03-40`, since before 00:58. I had called the
+  count 22; a replay of the 00:58 tree at 10:55 shows that item was already unprinted then.
+  TODO_LIST rows 19 and 21 hold the work.
 - **a11. Living docs name the new script and the fix.** `AGENTS.md` (218 lines), `CHANGELOG.md`,
   `FEATURES.md`, `spec/lean/README.md`, `docs/rfc7232-conformance.md` and TODO_LIST row 11.
-- **a12. Scratch is clean.** `/home/lars/scratch/etag-work` (42 MB) and `etag-cold` are trashed;
+- **a12. Scratch is clean.** `/home/lars/scratch/etag-work` (42 MB), `etag-cold` and
+  `etag-audit-base` are trashed;
   the recovery recipes stay at `~/scratch/recover-recipes/etag-spec-2026-12-11/`. No temporary
   directory of the harness is left in `/tmp`.
 - **a13. Nothing is uncommitted.** The auto-commit daemon swept the pending documentation at 10:16.
@@ -71,7 +75,7 @@ closed.
 - **b1. Oracle coverage in CI.** Unchanged from the 01-00 report: the job is a draft, blocked on
   the toolchain policy. New: TODO_LIST row 11 says to run the negative tests in that job. Blocker:
   the owner's answer to question 1. Effort: S once decided.
-- **b2. The 22 old open items.** Five of them are explained now (a10); none has a verdict. Blocker:
+- **b2. The 23 old open items.** Six of them are explained now (a10); none has a verdict. Blocker:
   none. Effort: M (TODO_LIST row 19).
 - **b3. The fault list of the negative tests has five homes.** The eight faults are spelled out in
   the script, `AGENTS.md`, `CHANGELOG.md`, `spec/lean/README.md` and
@@ -126,6 +130,11 @@ closed.
 - **d11. I kept run logs under `/tmp`** although the lesson of this fleet is to keep evidence under
   `~/.cache`. Nothing was wiped this time.
 - **d12. One command searched the whole filesystem and hung** until I killed it.
+- **d13. My correction of that number was off by one.** I compared two printed lists (22 at 00:58,
+  17 at 10:16) and took the five missing items for the whole gap, without asking what was already
+  unprinted at 00:58. A replay of that tree shows a sixth coincidence. Severity: Low, a count in
+  three documents. Root cause: two outputs compared, the rule behind them not read. Fixed in the
+  01-00 report (a note under its d4), in TODO_LIST rows 19 and 21 and in a10.
 
 ## e) WHAT WE SHOULD IMPROVE!
 
@@ -154,7 +163,7 @@ closed.
    Release. **→ routed to TODO_LIST, the "Release the parser fix" row**
 4. **Tell the consumers what changed in the parser.** Impact: High. Effort: S. Category:
    Documentation. **→ routed to TODO_LIST, the "Consumer note for the parser change" row**
-5. **Archive the old reports and give the 22 old items a verdict.** Impact: Medium. Effort: M.
+5. **Archive the old reports and give the 23 old items a verdict.** Impact: Medium. Effort: M.
    Category: Documentation. **→ routed to TODO_LIST, the "Docs-gates debt" row**
 6. **Move the toolchain target to go1.27.5 for the stdlib findings.** Impact: Medium. Effort: M.
    Category: Bug. **→ routed to TODO_LIST, the "GO-2026-6859 / CVE-2026-97054" row**
@@ -224,8 +233,9 @@ it. Rows 22 to 25 were added for the ones that had none, and row 9 now names the
 4. **What could you still improve?** The 22 items of section f; the first four are the owner's or a
    release's.
 5. **Did you lie to me?** No. Three statements of the earlier draft were untrue when written (d3)
-   and are corrected; nothing was called verified that had not been run. My last message said
-   three files were uncommitted; that was true at 09:25 and stale by 10:16.
+   and are corrected; nothing was called verified that had not been run. One count in the earlier
+   report was off by one (d13). My last message said three files were uncommitted; that was true at
+   09:25 and stale by 10:16.
 6. **How can we be less stupid?** By e1 to e10, and by giving every fact one home.
 7. **Ghost systems?** Two. `scripts/test-check-lean-oracle.sh` is wired by documentation only:
    nothing calls it. Its value is that it is the only proof the oracle gate can fail; it belongs in
@@ -246,5 +256,5 @@ it. Rows 22 to 25 were added for the ones that had none, and row 9 now names the
 12. **Were inherited claims re-verified at their source?** Yes, seven of them. RED numbers: exact.
     RFC quotes: exact. Negative tests: pass, but the scratch harness had rotted and the gate leaked
     files. Release gate green: twice more. "lake build is silent": now worded as "no `sorry`
-    warning". "audit-all 22": the gate prints 17 (a10). "AGENTS.md 217 lines": 218. "Exited 0
-    three times": four, after two more runs.
+    warning". "audit-all 22": the gate printed 17 at 10:16 and 18 at 10:47, and the true count is 23
+    (a10, d13). "AGENTS.md 217 lines": 218. "Exited 0 three times": four, after two more runs.
