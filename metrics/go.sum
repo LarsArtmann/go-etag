@@ -1,6 +1,6 @@
 github.com/larsartmann/go-error-family v0.12.0 h1:HEtocvwaPe9udDusqDqV0pxN9Wx98KHQBK0MEHZupzg=
 github.com/larsartmann/go-error-family v0.12.0/go.mod h1:gB43rKC69SoPilihuze43OFqKYMGQxDNUi/25PF9MgE=
-github.com/larsartmann/go-etag/entitytag v0.6.2 h1:jZf2948bipd8N7fVehh9o2scq9+kAjuUBc50my5GDI4=
-github.com/larsartmann/go-etag/entitytag v0.6.2/go.mod h1:e09zrSYF6RS8c0IzxZnI1HZQw15gIgwlyp3zerGv+bI=
-github.com/larsartmann/go-etag/server v0.6.2 h1:f0NsDy0Vy1/HRx0aoyj4j8aIdNueqJrhtg02EVyNlNI=
-github.com/larsartmann/go-etag/server v0.6.2/go.mod h1:8C4/ve9SY7Jmcgehy3iIWMYyVJuX0cLl0Aothgx70z0=
+github.com/larsartmann/go-etag/entitytag v0.6.3 h1:7hn2bYyJyoKqpt5sGfMDcXRDIOttYhDqRfw7y13BohM=
+github.com/larsartmann/go-etag/entitytag v0.6.3/go.mod h1:e09zrSYF6RS8c0IzxZnI1HZQw15gIgwlyp3zerGv+bI=
+github.com/larsartmann/go-etag/server v0.6.3 h1:WPlZkOcIL69/z2uX6j2cXfcMOArbiwoHj0fCMXAA14s=
+github.com/larsartmann/go-etag/server v0.6.3/go.mod h1:E7Lq8Z6cIHibMKO4BloPCfmEHGmRcfkqqdeRvmzw07k=
