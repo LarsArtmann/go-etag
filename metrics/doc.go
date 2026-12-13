@@ -1,9 +1,8 @@
 // Package metrics turns the server package's observability hooks into
-// ready-made atomic counters for cache hit-ratio and buffer-overflow
-// monitoring.
+// ready-made atomic counters for cache hit-ratio and streaming monitoring.
 //
 // [etag.ETagConfig] exposes single-valued hooks (OnETagGenerated, On304,
-// OnBufferOverflow). This package attaches counting implementations that
+// OnBufferOverflow, OnFlush, OnHijack). This package attaches counting implementations that
 // preserve any hooks the consumer already installed, so a Prometheus
 // exporter or a slog logger and these counters can coexist on one config:
 //
