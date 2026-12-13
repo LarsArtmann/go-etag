@@ -15,4 +15,5 @@ replace (
 	github.com/larsartmann/go-etag/entitytag v0.6.3 => ./entitytag
 	github.com/larsartmann/go-etag/metrics v0.6.2 => ./metrics
 	github.com/larsartmann/go-etag/server v0.6.2 => ./server
+	github.com/larsartmann/go-etag/server v0.6.3 => ./server
 )
