@@ -27,7 +27,9 @@ env:
   # patch-form directive floor re-poisons consumers, while the pin closes
   # stdlib advisories for CI only (go1.27.4: GO-2026-6859; go1.27.5:
   # GO-2026-7049, GO-2026-7051, GO-2026-7052). scripts/pre-release-check.sh
-  # checks the value and that every setup-go step is followed by the pin step.
+  # checks the value and that every setup-go step is followed by the pin step,
+  # and every job ends with a step that compares the Go version that ran
+  # with this value.
   GO_TOOLCHAIN: go1.27.5
 
 jobs:
@@ -75,6 +77,11 @@ jobs:
           name: coverage
           path: coverage.out
 
+      # The pin is real only if the job ends on that toolchain: compare the Go
+      # version that ran with the value pinned above.
+      - name: Check the pinned toolchain ran
+        run: test "$(go env GOVERSION)" = "${GO_TOOLCHAIN}"
+
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -105,6 +112,9 @@ jobs:
             (cd "$mod" && golangci-lint run --config ../.golangci.yml)
           done
 
+      - name: Check the pinned toolchain ran
+        run: test "$(go env GOVERSION)" = "${GO_TOOLCHAIN}"
+
   doc-snippets:
     name: Doc snippet symbols
     runs-on: ubuntu-latest
@@ -120,6 +130,9 @@ jobs:
 
       - name: Check markdown Go fences reference real exported symbols
         run: go run ./scripts/doc-snippet-refs README.md docs/*.md
+
+      - name: Check the pinned toolchain ran
+        run: test "$(go env GOVERSION)" = "${GO_TOOLCHAIN}"
 
   fuzz:
     name: Fuzz
@@ -149,19 +162,20 @@ jobs:
       - name: Fuzz HasNoStoreDirective
         run: go test -run=^$ -fuzz=^FuzzHasNoStoreDirective$ -fuzztime=30s ./client/...
 
+      - name: Check the pinned toolchain ran
+        run: test "$(go env GOVERSION)" = "${GO_TOOLCHAIN}"
+
   govulncheck:
     name: Vulnerabilities
     runs-on: ubuntu-latest
-    # The scan runs on the pinned toolchain, with `+auto` so that go1.27.5 is
-    # its floor, not its ceiling: govulncheck@latest, or a future release
-    # declaring a newer Go, can still fetch that toolchain instead of failing
-    # the install. Until 2026-12-13 the job set a bare GOTOOLCHAIN=auto at job
-    # level, which setup-go overrides with `local`, so the scan ran on whatever
-    # setup-go lists for the `go 1.27` directive (go1.27.4) and stayed red on
-    # three net/http advisories from 2026-12-11 on. The
-    # golang/govulncheck-action was replaced by an explicit step because it
-    # passes go-package as ONE quoted argument - the multi-module pattern set
-    # became a single bogus pattern ("no packages matched", 2026-09-23).
+    # The scan runs on the pinned toolchain, like every other job. Until
+    # 2026-12-13 the job set a bare GOTOOLCHAIN=auto at job level, which
+    # setup-go overrides with `local`, so the scan ran on whatever setup-go
+    # lists for the `go 1.27` directive (go1.27.4) and stayed red on three
+    # net/http advisories from 2026-12-11 on. The golang/govulncheck-action
+    # was replaced by an explicit step because it passes go-package as ONE
+    # quoted argument - the multi-module pattern set became a single bogus
+    # pattern ("no packages matched", 2026-09-23).
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -170,15 +184,23 @@ jobs:
           go-version-file: go.mod
 
       - name: Use the pinned toolchain
-        run: echo "GOTOOLCHAIN=${{ env.GO_TOOLCHAIN }}+auto" >> "$GITHUB_ENV"
+        run: echo "GOTOOLCHAIN=${{ env.GO_TOOLCHAIN }}" >> "$GITHUB_ENV"
 
+      # Pinned, like every other tool this workflow installs: @latest could
+      # turn the job red, or change what it finds, without a change in this
+      # repository. The vulnerability database is fetched live either way, so
+      # an older binary still reports new advisories. Bump the version here
+      # when golang.org/x/vuln releases; it declares go 1.26.0.
       - name: Install govulncheck
-        run: go install golang.org/x/vuln/cmd/govulncheck@latest
+        run: go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
 
       - name: Vulnerabilities
         run: |
           # shellcheck disable=SC2086
           govulncheck $PACKAGES
+
+      - name: Check the pinned toolchain ran
+        run: test "$(go env GOVERSION)" = "${GO_TOOLCHAIN}"
 
   # Fleet workflow policy (adopted 2026-11-02, cue-policy docs/
   # 2026-11-02_adoption-memo.md): external cue schemas vet the workflow
@@ -215,3 +237,11 @@ jobs:
         run: |
           cue vet -d '#ReleaseWorkflow' ./cue-policy .github/workflows/release.yml
           cue vet -d '#CIWorkflow' ./cue-policy .github/workflows/ci.yml
+
+      # The committed toolchain check must fail on each of its planted faults:
+      # a check that cannot fail proved nothing for three months.
+      - name: Negative tests for the toolchain check
+        run: scripts/test-check-ci-toolchain.sh
+
+      - name: Check the pinned toolchain ran
+        run: test "$(go env GOVERSION)" = "${GO_TOOLCHAIN}"
