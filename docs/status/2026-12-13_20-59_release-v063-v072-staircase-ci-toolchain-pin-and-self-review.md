@@ -6,7 +6,7 @@ reports only what that session did and noticed. The work before it is in the rep
 `2026-12-13_01-00` and `2026-12-13_10-24`.
 
 - **Verified at report time, by command:** everything in sections d4, e1 and a12
-  (`docs-gates run .` twice, at 20:57 and 21:02), the release and CI state in a2
+  (`docs-gates run .` three times, at 20:57, 21:02 and 21:09), the release and CI state in a2
   (`gh api repos/LarsArtmann/go-etag/releases/latest`, `gh run list --workflow CI --branch master`),
   the subtree equality in a5 (`git ls-tree -r <tag> -- <module> | sha1sum`), and the commit-to-file
   map behind every hash below (`git show --stat` for all 18 commits).
@@ -19,9 +19,10 @@ reports only what that session did and noticed. The work before it is in the rep
   direct consumers (152 `go.mod` files were counted, the direct ones were not); whether Dependabot
   opened pull requests anywhere after the tags; anything about the Lean oracle after the release
   (the gate ran it green twice, nothing else).
-- **Pin:** `git rev-parse --short HEAD` = `723981c`, in sync with origin. Uncommitted at report
-  time: this report, the README sentence of a9, one re-pointed arrow in report `2026-12-13_10-24`,
-  TODO_LIST rows 19 and 27 to 44, and ROADMAP theme 6.
+- **Pin:** `git rev-parse --short HEAD` = `723981c` when this report was started (20:55), in sync
+  with origin. The edits made while it was written were swept by the auto-commit daemon (`dc5cb8e`,
+  `47ea25a`): the README sentence of a9, one re-pointed arrow in report `2026-12-13_10-24`,
+  TODO_LIST rows 19 and 27 to 44, and ROADMAP theme 6. None of that is pushed.
 
 **Decisions of the session, taken without asking (veto any of them):**
 
@@ -146,7 +147,8 @@ reports only what that session did and noticed. The work before it is in the rep
   48839095050, 49023424377, 49092112414. I found it in the gate phase, minutes before the first
   tag. Fixed; nothing signals the next red run (rows 27, 43).
 - **d4. `docs-gates run .` is red on two gates, both older than this session.** `audit-all`:
-  19 unharvested lines printed at 21:02 (TODO_LIST row 19 counts 23 real open items).
+  19 unharvested lines printed at 21:02 and 21 at 21:09; the printed count moves whenever a new
+  line shares words with an old item (TODO_LIST row 21), row 19 counts 23 real open items.
   `cadence`: 9 unarchived reports before this one, the oldest 26 days old against a 21-day
   threshold; this report is the tenth. `freshness`, `annotate`, `routing`, `stub`, `citations`,
   `stamps`, `vocabulary` and `agents` pass. TODO_LIST row 19.
