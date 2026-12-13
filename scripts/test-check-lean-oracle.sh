@@ -8,7 +8,8 @@
 # with its own message, and the untouched clone must exit 0 first. It prints
 # one line per case and exits 1 when any case deviates, also when a planted
 # fault changed nothing: a mutation that misses would pass for the wrong
-# reason.
+# reason. At the end the clone must equal HEAD again and the gate must have
+# left no temporary file behind.
 #
 # It tests the COMMITTED scripts/check-lean-oracle.sh and spec/lean, not the
 # working tree: commit first. It needs git, Go and the same Lean toolchain as
@@ -59,9 +60,6 @@ cleanup() {
 	fi
 }
 trap cleanup EXIT
-
-# shellcheck disable=SC2317 # reached through the EXIT trap above, which may keep the directory
-keep_placeholder() { :; }
 
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/etag-test-oracle.XXXXXX")" || fail "mktemp failed"
 work="$tmp/repo"
@@ -201,8 +199,17 @@ else
 	printf 'PASS %-22s tracked files equal HEAD after the last case\n' restored-clone
 fi
 
+# The gate must take its temporary files with it, also when it fails.
+leftovers="$(ls -A "$gate_tmp")"
+if [ -n "$leftovers" ]; then
+	printf 'FAIL %-22s the gate left temporary files behind: %s\n' no-leftovers "$(printf '%s' "$leftovers" | tr '\n' ' ')"
+	failed=1
+else
+	printf 'PASS %-22s the gate leaves no temporary file behind, also when it fails\n' no-leftovers
+fi
+
 if [ "$failed" = 0 ]; then
-	printf 'test-check-lean-oracle: OK (%s): every planted fault fails the gate, the clean clone passes\n' "$(git -C "$work" rev-parse --short HEAD)"
+	printf 'test-check-lean-oracle: OK (%s): every planted fault fails the gate, the clean clone passes, the gate leaves nothing behind\n' "$(git -C "$work" rev-parse --short HEAD)"
 else
 	keep_logs
 	printf 'test-check-lean-oracle: FAIL: see the lines above\n' >&2
