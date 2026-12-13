@@ -1,9 +1,9 @@
 # Status 2026-12-13 01:00 CET: Lean oracle landed, fuzz and clone gates green, both Lean reports annotated
 
 **Scope.** This report covers the third session on the Lean conformance oracle for the entity-tag
-layer (2026-12-12 23:25 to 2026-12-13 01:05 CET, finished from 04:17 to 06:15 CET on
-2026-12-13), the follow-up to the reports `2026-12-11_07-08` and `2026-12-11_18-26`. It reports
-only what that session did and noticed.
+layer (2026-12-12 23:25 to 2026-12-13 01:05 CET, finished from 04:17 to 06:30 CET and again from
+09:05 CET on 2026-12-13), the follow-up to the reports `2026-12-11_07-08` and `2026-12-11_18-26`.
+It reports only what that session did and noticed.
 
 - **Verified in this session, by command:** every gate result in section a; the fuzz runs and their
   negative tests; the benchmark comparison; the annotations and their gates. Items a7 and a13 to
@@ -12,7 +12,8 @@ only what that session did and noticed.
   `lean-oracle` job were checked with actionlint and `cue vet` only. Benchmark differences below
   2 percent are noise: the load average was between 8 and 35 during the runs.
 - **Pin:** `git rev-parse --short HEAD` = `0b4f2f5`, the last commit of the stretch that touches
-  code or scripts; every later one touches docs. Tree clean at report time apart from this file.
+  code or scripts; every later one touches docs. In the working tree at report time: only
+  documentation edits the auto-commit daemon had not swept yet.
 
 **Decisions I made without asking (veto any of them):**
 
@@ -60,10 +61,12 @@ only what that session did and noticed.
 - **a7. The whole local gate is green.** `scripts/pre-release-check.sh` prints
   `ALL LOCAL GATES GREEN` and exits 0: build, vet and race tests, lint with 0 issues in all five
   modules, format, the error audit, the nolint audit, module verification, toolchain parity, the
-  version train, the Lean oracle and the clone gate. It exited 0 three times: after a4, after shfmt
-  rewrote both scripts (`92e6cae`), and again at 04:26 on 2026-12-13 on the same code. The oracle
-  reports 504 constants of 5 modules on no axiom beyond Lean's three, a current corpus of 10,489
-  rows and 11 passing conformance tests; `lake build` completes without a `sorry` warning.
+  version train, the Lean oracle and the clone gate. It exited 0 four times: after a4, after shfmt
+  rewrote both scripts (`92e6cae`), at 04:26 on 2026-12-13 on the same code, and at 06:16 after
+  the gate script got its `EXIT` trap (a16). The last run took 19 minutes under a load average of
+  75 to 99. The oracle reports 504 constants of 5 modules on no axiom beyond Lean's three, a
+  current corpus of 10,489 rows and 11 passing conformance tests; `lake build` completes without
+  a `sorry` warning.
 - **a8. Both Lean reports are annotated, never rewritten.** 18-26: all 50 §f items, the four DEC
   rows, §b, §c, the stale d8, an answer under each of the three questions, notes under A.3 and A.4,
   and Appendix B.1's wrong sentence struck and corrected. 07-08: all 32 §f items, §a 3 to 7, §b, §c,
@@ -71,10 +74,12 @@ only what that session did and noticed.
   three appendices. `docs-gates rows` is clean for both files. At `2fb5803`, `7bb99e4`, `37c6c81`.
 - **a9. The docs-gates annotate gate is clean.** It failed on three rule-F findings; all three are
   fixed. audit-all is still red on 22 open items in reports from August to 2026-11-18, none of them
-  in a Lean report; it counted 24 at 23:06 on 2026-12-12. Why it prints 18 now is in d4.
+  in a Lean report; it counted 24 at 23:06 on 2026-12-12. Why it prints 17 now is in d4.
 - **a10. Living docs match the code.** `CHANGELOG.md`, `AGENTS.md` (218 lines), `FEATURES.md`,
   `docs/rfc7232-conformance.md`, `spec/lean/README.md` (now with the Lean lessons), and a second
-  drift note in `docs/review-and-roadmap.md`.
+  drift note in `docs/review-and-roadmap.md`. One broken relative link is fixed on sight: the
+  conformance doc link in `spec/lean/README.md` pointed one directory too high since `170175c`;
+  BuildFlow's link scan reported it as a warning and is clean in the next run.
 - **a11. Benchmarks are captured.** Local, because `reports/bench/` is git-ignored:
   `reports/bench/2026-12-13_{before,after,benchstat}-element-scanner.txt`. Old parser at `9b81bbe`
   against HEAD, two interleaved rounds of `-count=6`:
@@ -162,14 +167,18 @@ A first run before a4 measured -14.3, -15.0 and -16.9 percent. The middleware nu
 - **d4. `docs-gates` is still red on two gates**: cadence (ARCHIVE-OVERDUE: eight unarchived reports
   with this one, the oldest 26 days old on 2026-12-13) and audit-all (22 open items in reports from
   August to 2026-11-18). Both were red at 23:06 on 2026-12-12, before this session. Severity: Low,
-  docs only, but `buildflow --fix --build-mode full` exits 69 on them with 166 of 166 steps green.
+  docs only, but `buildflow --fix --build-mode full` exits 69 on them alone: 136 of 159 steps
+  green, 20 no-ops, 3 skipped by config, and no step failed.
   Root cause: five reports of 2026-11-17 and 2026-11-18 were never archived, and 22 old items never
-  got a verdict. Mitigation: TODO_LIST row 19. A trap for whoever does it: audit-all prints 18 since
-  TODO_LIST rows 18 and 19 exist. Four old items pass its token test through the words of those two
-  rows, and no row holds them: item 9 of `2026-09-11_02-56` (free `/tmp` and the buildflow cache),
-  item 49 of `2026-09-18_19-49` (a retrospective on verify-after-every-edit), item 6 of
-  `2026-09-24_00-06` (fact-check two HTML snapshots) and item 6 of `2026-11-17_22-16` (report the
-  dprint code-span spacing upstream).
+  got a verdict. Mitigation: TODO_LIST row 19. A trap for whoever does it: audit-all prints 17, not
+  22. Five old items pass its token test through the words of newer lines, and no row holds them:
+  item 9 of `2026-09-11_02-56` (free `/tmp` and the buildflow cache), item 49 of `2026-09-18_19-49`
+  (a retrospective on verify-after-every-edit), item 6 of `2026-09-24_00-06` (fact-check two HTML
+  snapshots), item 6 of `2026-11-17_22-16` (report the dprint code-span spacing upstream) and item
+  50 of `2026-09-18_19-49` (sweep old logs from `/tmp`). The first four stopped counting when
+  TODO_LIST rows 18 and 19 were written, the fifth when the CHANGELOG bullet on temporary files
+  was. The fifth is moot in practice, since its logs are no longer in `/tmp`, but it still needs its
+  inline verdict. The weakness is filed as TODO_LIST row 21.
 - **d5. The reports this repo cites are not in the repo.** Same cause as b3. The CHANGELOG entry of
   0.7.1 cites a benchmark file that no clone has.
 - **d6. The session was cut once more** by the context limit between the 2026-12-12 stretch and
@@ -187,7 +196,7 @@ A first run before a4 measured -14.3, -15.0 and -16.9 percent. The middleware nu
 - e4. A trial `buildflow --fix` in a throwaway checkout must set `BUILDFLOW_NO_RESULT_CACHE=1`.
 - e5. Evidence a doc cites belongs in the repository.
 - e6. When `docs-gates` counts fewer open items after a doc edit, explain the dropped items with
-  `docs-freshness . --audit-all --explain-item` before calling it a harvest. Four old items looked
+  `docs-freshness . --audit-all --explain-item` before calling it a harvest. Five old items looked
   resolved here without any work (d4).
 - e7. The negative tests of a gate belong next to it in the repository, not in a scratch script. A
   scratch harness rots unseen: its stale-corpus mutation matched nothing, and it was not re-run
@@ -223,9 +232,11 @@ A first run before a4 measured -14.3, -15.0 and -16.9 percent. The middleware nu
     Feature. **→ routed to ROADMAP, the "Formal backing beyond the entity-tag grammar" row**
 14. **Model the client cache in Quint or TLA+.** Impact: Low. Effort: L. Category: Feature.
     **→ routed to ROADMAP, the "Formal backing beyond the entity-tag grammar" row**
+15. **File the audit-all token coincidence in the docs-gates repository.** Impact: Low. Effort: S.
+    Category: Bug. **→ routed to TODO_LIST, the "audit-all counts an old item as harvested" row**
 
 HARVEST was done while writing this list: every item names the TODO_LIST or ROADMAP row that holds
-it, and rows 16 to 20 were added for the ones that had none.
+it, rows 16 to 20 were added for the ones that had none, and row 21 at 06:25 for item 15.
 
 ## g) The one question I cannot answer myself
 
