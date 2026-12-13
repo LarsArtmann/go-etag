@@ -114,7 +114,7 @@ closed.
 - **d6. Two defects sat for a day behind nothing.** The gate leaked temporary files on every failed
   run, and a link was broken. The leak had no reporter; the link was a warning nobody reads.
   Severity: Low each. Fixed in a6 and a9.
-- **d7. The stretch ran past its plan.** Six small steps became a new script of about 200 lines, a
+- **d7. The stretch ran past its plan.** Six small steps became a new script of 217 lines, a
   gate fix, a link fix and five TODO rows, over six hours with a three-hour interruption. Severity:
   Low, every step is verified, but I widened the scope alone (DEC-13).
 - **d8. The auto-commit daemon paused for four hours.** My edits of 06:19 to 06:30 were uncommitted
