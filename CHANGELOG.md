@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `ParseETagList` and `MatchesIfNoneMatch` read a backslash as an escape, the way a quoted-string would be parsed. RFC 7232 Appendix A removed quoted-string from the ETag ABNF: a backslash is ordinary data. `If-None-Match: "a\", "b"` collapsed into one bogus tag, so neither of its two real tags matched and the client got a `200` with the full body instead of a `304`; the list path could also return a tag with a double quote inside, violating the contract `NewETag` states. An element scanner now closes each element at its first double quote. The middleware's outcome is pinned end to end by the malformed-list rows of `TestNew_IfNoneMatch` in `server/conditional_test.go`, and `MatchesIfNoneMatch` takes 14 to 18 percent less time per call at unchanged allocations.
+- `scripts/check-lean-oracle.sh` left its temporary files behind on every failure path: the regenerated corpus, its diff and the test output were removed only when all steps passed, so a failed run left up to two files in the temp directory. An `EXIT` trap removes them now, and `scripts/test-check-lean-oracle.sh` fails when the gate leaves anything behind.
 
 ## [0.7.1] - 2026-11-18
 
