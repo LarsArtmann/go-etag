@@ -1,8 +1,8 @@
 package metrics_test
 
 import (
-	"net"
 	"bufio"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -56,7 +56,10 @@ func TestAttach_CountsHijack(t *testing.T) {
 		_, _, _ = w.(http.Hijacker).Hijack()
 	}))
 
-	handler.ServeHTTP(&hijackRecorder{ResponseRecorder: httptest.NewRecorder()}, httptest.NewRequest(http.MethodGet, "/", nil))
+	handler.ServeHTTP(
+		&hijackRecorder{ResponseRecorder: httptest.NewRecorder()},
+		httptest.NewRequest(http.MethodGet, "/", nil),
+	)
 
 	got := counters.Snapshot()
 	if got.Hijacked != 1 || got.Flushed != 0 {
@@ -98,7 +101,10 @@ func TestAttach_ChainsFlushAndHijackHooks(t *testing.T) {
 		w.(http.Flusher).Flush()
 	}))
 
-	handler.ServeHTTP(&hijackRecorder{ResponseRecorder: httptest.NewRecorder()}, httptest.NewRequest(http.MethodGet, "/events", nil))
+	handler.ServeHTTP(
+		&hijackRecorder{ResponseRecorder: httptest.NewRecorder()},
+		httptest.NewRequest(http.MethodGet, "/events", nil),
+	)
 
 	if got := counters.Snapshot(); got.Hijacked != 1 || got.Flushed != 0 {
 		t.Fatalf("expected Hijacked=1 Flushed=0, got %+v", got)
