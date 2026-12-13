@@ -1,30 +1,30 @@
 # Status 2026-12-13 01:00 CET: Lean oracle landed, fuzz and clone gates green, both Lean reports annotated
 
 **Scope.** This report covers the third session on the Lean conformance oracle for the entity-tag
-layer (2026-12-12 23:25 to 2026-12-13 01:05 CET), the follow-up to the reports `2026-12-11_07-08`
-and `2026-12-11_18-26`. It reports only what that session did and noticed.
+layer (2026-12-12 23:25 to 2026-12-13 01:05 CET, finished from 04:17 to 06:15 CET on
+2026-12-13), the follow-up to the reports `2026-12-11_07-08` and `2026-12-11_18-26`. It reports
+only what that session did and noticed.
 
 - **Verified in this session, by command:** every gate result in section a; the fuzz runs and their
-  negative tests; the benchmark comparison; the annotations and their gates.
+  negative tests; the benchmark comparison; the annotations and their gates. Items a7 and a13 to
+  a16 were run in the finishing stretch, with the same or a stronger check than before.
 - **Not verified:** anything on GitHub. No CI job ran: the new fuzz step and the drafted
-  `lean-oracle` job were checked with actionlint and `cue vet` only. The RED numbers of 2026-12-12
-  were not re-run; only the two server rows were replayed against the old parser. The negative
-  tests N2 to N8 of `scripts/check-lean-oracle.sh` come from 2026-12-12; after shfmt rewrote the
-  script this session ran only the passing path. RFC wording was read from mirror copies on
-  2026-12-12, not from rfc-editor.org. Benchmark differences below 2 percent are noise: the load
-  average was between 8 and 35 during the runs.
-- **Pin:** `git rev-parse --short HEAD` = `d7bac0c`, tree clean at report time.
+  `lean-oracle` job were checked with actionlint and `cue vet` only. Benchmark differences below
+  2 percent are noise: the load average was between 8 and 35 during the runs.
+- **Pin:** `git rev-parse --short HEAD` = `0b4f2f5`, the last commit of the stretch that touches
+  code or scripts; every later one touches docs. Tree clean at report time apart from this file.
 
 **Decisions I made without asking (veto any of them):**
 
-| Id     | Decision                                                                                                                                                                           |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DEC-5  | The server regression test is six rows in the existing `TestNew_IfNoneMatch` table in `server/conditional_test.go`, not a new test in `server/etag_test.go`.                       |
-| DEC-6  | The clone gate in `scripts/pre-release-check.sh` accepts four groups and fails only on clones beyond them, at most two arms per accepted file, instead of demanding exactly three. |
-| DEC-7  | Four clone groups in `entitytag/precondition.go` were removed by refactoring. The Lean transcription stayed as it was.                                                             |
-| DEC-8  | The three rule-F findings in status reports were fixed in place.                                                                                                                   |
-| DEC-9  | Both frozen Lean reports carry inline verdicts now, including a struck false clause in the 18-26 report.                                                                           |
-| DEC-10 | The owner is asked to decide the CI toolchain policy before any `lean-oracle` job is applied; the draft stays a draft.                                                             |
+| Id     | Decision                                                                                                                                                                                                 |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DEC-5  | The server regression test is six rows in the existing `TestNew_IfNoneMatch` table in `server/conditional_test.go`, not a new test in `server/etag_test.go`.                                             |
+| DEC-6  | The clone gate in `scripts/pre-release-check.sh` accepts four groups and fails only on clones beyond them, at most two arms per accepted file, instead of demanding exactly three.                       |
+| DEC-7  | Four clone groups in `entitytag/precondition.go` were removed by refactoring. The Lean transcription stayed as it was.                                                                                   |
+| DEC-8  | The three rule-F findings in status reports were fixed in place.                                                                                                                                         |
+| DEC-9  | Both frozen Lean reports carry inline verdicts now, including a struck false clause in the 18-26 report.                                                                                                 |
+| DEC-10 | The owner is asked to decide the CI toolchain policy before any `lean-oracle` job is applied; the draft stays a draft.                                                                                   |
+| DEC-11 | The negative tests of the oracle gate are a committed script, `scripts/test-check-lean-oracle.sh`, not a scratch harness, and `scripts/check-lean-oracle.sh` got an `EXIT` trap for its temporary files. |
 
 ## a) FULLY DONE
 
@@ -72,7 +72,7 @@ and `2026-12-11_18-26`. It reports only what that session did and noticed.
 - **a9. The docs-gates annotate gate is clean.** It failed on three rule-F findings; all three are
   fixed. audit-all is still red on 22 open items in reports from August to 2026-11-18, none of them
   in a Lean report; it counted 24 at 23:06 on 2026-12-12. Why it prints 18 now is in d4.
-- **a10. Living docs match the code.** `CHANGELOG.md`, `AGENTS.md` (217 lines), `FEATURES.md`,
+- **a10. Living docs match the code.** `CHANGELOG.md`, `AGENTS.md` (218 lines), `FEATURES.md`,
   `docs/rfc7232-conformance.md`, `spec/lean/README.md` (now with the Lean lessons), and a second
   drift note in `docs/review-and-roadmap.md`.
 - **a11. Benchmarks are captured.** Local, because `reports/bench/` is git-ignored:
@@ -91,6 +91,33 @@ A first run before a4 measured -14.3, -15.0 and -16.9 percent. The middleware nu
 
 - **a12. Scratch is clean.** `/home/lars/scratch/etag-spec` and `etag-spec-recover` (82 MB) are
   trashed; the three recovery scripts are kept at `~/scratch/recover-recipes/etag-spec-2026-12-11/`.
+  `/home/lars/scratch/etag-work` (the old-parser copy, benchmark outputs, logs, clones) was
+  trashed after a16, in the finishing stretch.
+- **a13. The RED numbers of 2026-12-12 hold for the tests as they are now.** The current
+  conformance tests against the old parser (`9b81bbe`, a scratch package: its `entity_tag.go` under
+  today's tests): 2,199 of 10,489 rows differ from the model, 519 rows have `MatchesIfMatch`
+  contradict the RFC, 374 lists and 186 If-None-Match verdicts deviate beyond D4. `ParseETag` alone
+  deviates only as documented, on the old parser too. These are the numbers in
+  `docs/rfc7232-conformance.md`.
+- **a14. The oracle gate fails where it should, and that check is in the repository.** Eight faults
+  planted one at a time on a clone of the committed HEAD, with `scripts/check-lean-oracle.sh` as
+  shfmt left it: a `sorry`, a stale corpus, a lenient `MatchesIfMatch`, a renamed and a skipping
+  conformance test, an empty corpus, a wrong toolchain pin, and no `lake` and no `nix` on the PATH
+  all exit 1 with their own message, and the untouched clone exits 0 first. On 2026-12-12 these
+  were a scratch script whose stale-corpus mutation no longer matched anything, and its cases were
+  not re-run after the rewrite. They are `scripts/test-check-lean-oracle.sh` now (DEC-11). It
+  passed on `9b24879` with `lake` on the PATH and without it (it provides one through nix, with
+  the nix case on), on `17517c1`, and on `0b4f2f5` after a16; two broken copies fail as they must,
+  one whose mutation misses its file and one with a wrong expectation.
+- **a15. The RFC wording is the canonical one.** On 2026-12-12 the RFCs were read from mirror
+  copies. On 2026-12-13 RFC 7232 and RFC 9110 came from rfc-editor.org: RFC 7232 §2.3 with the
+  `ETag: ""` example, §2.3.2 and the Appendix A sentence the fix rests on, and RFC 9110 §5.5,
+  §5.6.1.2, §5.6.3, §8.8.3, §13.1.1 and §13.1.2 say what `docs/rfc7232-conformance.md` and
+  `spec/lean` quote from them.
+- **a16. The oracle gate no longer leaks temporary files.** On every failure path it left its
+  files in the temp directory: the harness found five per run, and 43 from the runs of this stretch
+  were in `/tmp`. An `EXIT` trap removes them (`0b4f2f5`), and the harness fails when the gate
+  leaves anything behind: red before the fix with exactly those five files, green after.
 
 ## b) PARTIALLY DONE
 
@@ -147,6 +174,9 @@ A first run before a4 measured -14.3, -15.0 and -16.9 percent. The middleware nu
   0.7.1 cites a benchmark file that no clone has.
 - **d6. The session was cut once more** by the context limit between the 2026-12-12 stretch and
   this one; the summary carried the plan, but not that the gate was red.
+- **d7. The oracle gate leaked temporary files on every failed run** since it was written on
+  2026-12-12: up to two per run, 43 were in `/tmp` at 05:40 on 2026-12-13. Severity: Low, litter
+  only. Root cause: the removal sat on the success path only. Fixed in a16.
 
 ## e) WHAT WE SHOULD IMPROVE!
 
@@ -159,6 +189,9 @@ A first run before a4 measured -14.3, -15.0 and -16.9 percent. The middleware nu
 - e6. When `docs-gates` counts fewer open items after a doc edit, explain the dropped items with
   `docs-freshness . --audit-all --explain-item` before calling it a harvest. Four old items looked
   resolved here without any work (d4).
+- e7. The negative tests of a gate belong next to it in the repository, not in a scratch script. A
+  scratch harness rots unseen: its stale-corpus mutation matched nothing, and it was not re-run
+  after shfmt rewrote the gate. `scripts/test-check-lean-oracle.sh` is the fix (a14).
 
 ## f) Top things to get done next (ranked; each already has its row)
 
