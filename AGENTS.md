@@ -48,6 +48,7 @@ GOTOOLCHAIN=auto go run ./scripts/doc-snippet-refs README.md docs/*.md
 # Lean oracle (spec/lean): lake build, axiom audit, corpus regen + diff, Go replay; pre-release-check.sh runs it too:
 scripts/check-lean-oracle.sh
 scripts/test-check-lean-oracle.sh   # negative tests for the gate above: eight planted faults on a throwaway clone of HEAD; run it after editing check-lean-oracle.sh
+scripts/test-check-ci-toolchain.sh    # negative tests for scripts/check-ci-toolchain.sh (the CI toolchain pin check the gate calls): seven planted faults on a throwaway clone of HEAD; run it after editing either script
 ```
 
 **Known tool noise (do not "fix"):** golangci-lint warns `unknown linters in //nolint directives: erraudit` — benign, because the directives serve the standalone erraudit CLI (module-scoped, run separately above), not golangci-lint; do not delete `//nolint:erraudit` directives over this warning (they are re-validated by the nolint audit). The standalone CLI's `--explain` flag is deliberately not used in these examples — the gate runs without it (recorded 2026-09-23, M19/F73).

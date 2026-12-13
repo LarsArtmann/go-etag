@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Nothing yet.
+- `scripts/check-ci-toolchain.sh`, with negative tests in `scripts/test-check-ci-toolchain.sh`. The CI toolchain check that the release gate carried inline since v0.7.2 is its own script now, so its tests run the same file the gate runs. Seven planted faults must each fail it, on a throwaway clone of the committed HEAD: a missing pin step, a pin step placed before `setup-go`, a job-level `GOTOOLCHAIN`, a toolchain below the `go` directive, two workflow values, a pin step with a literal value, and a second workflow that uses `setup-go` without a pin.
 
 ### Changed
 
