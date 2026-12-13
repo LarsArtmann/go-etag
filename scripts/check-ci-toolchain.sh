@@ -47,6 +47,7 @@ check_workflow() {
 	pin_name_count="$(grep -c 'name: Use the pinned toolchain$' "$file" || true)"
 	[ "$pin_name_count" -eq "$setup_go_count" ] ||
 		fail "$file: every setup-go step needs a 'Use the pinned toolchain' step after it: $pin_name_count pin steps for $setup_go_count setup-go uses"
+	# shellcheck disable=SC2016 # the GitHub expression is what the step must contain literally
 	pin_run_count="$(grep -cF 'run: echo "GOTOOLCHAIN=${{ env.GO_TOOLCHAIN }}' "$file" || true)"
 	[ "$pin_run_count" -eq "$setup_go_count" ] ||
 		fail "$file: every pin step must write GOTOOLCHAIN from the workflow's GO_TOOLCHAIN: $pin_run_count such run lines for $setup_go_count setup-go uses"
