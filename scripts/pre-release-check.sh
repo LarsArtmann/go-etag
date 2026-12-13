@@ -242,7 +242,7 @@ dupl_drift="$(
 		if [ -z "$allowed" ] || [ "$arms" -gt "$allowed" ]; then
 			echo "$file $arms (accepted: ${allowed:-0})"
 		fi
-	done <<< "$locations"
+	done <<<"$locations"
 )"
 if [ -n "$dupl_drift" ]; then
 	fail "art-dupl drift, arms per file beyond the accepted baseline:

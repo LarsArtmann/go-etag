@@ -92,7 +92,10 @@ rm "$regenerated" "$regenerated.diff"
 printf '==> Go parser against the corpus\n'
 cd "$root/entitytag"
 test_output="$(mktemp)"
-run_pattern="^($(IFS='|'; printf '%s' "${required_tests[*]}"))$"
+run_pattern="^($(
+	IFS='|'
+	printf '%s' "${required_tests[*]}"
+))$"
 if ! ETAGSPEC_CORPUS="$corpus" go test . -run "$run_pattern" -count=1 -race -v >"$test_output" 2>&1; then
 	cat "$test_output"
 	fail "the conformance tests failed"
