@@ -238,10 +238,12 @@ jobs:
           cue vet -d '#ReleaseWorkflow' ./cue-policy .github/workflows/release.yml
           cue vet -d '#CIWorkflow' ./cue-policy .github/workflows/ci.yml
 
-      # The committed toolchain check must fail on each of its planted faults:
-      # a check that cannot fail proved nothing for three months.
-      - name: Negative tests for the toolchain check
-        run: scripts/test-check-ci-toolchain.sh
+      # The committed CI checks must fail on each of their planted faults: a
+      # check that cannot fail proved nothing for three months.
+      - name: Negative tests for the CI checks
+        run: |
+          scripts/test-check-ci-toolchain.sh
+          scripts/test-check-ci-run.sh
 
       - name: Check the pinned toolchain ran
         run: test "$(go env GOVERSION)" = "${GO_TOOLCHAIN}"
