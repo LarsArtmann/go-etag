@@ -1,6 +1,7 @@
 package metrics
 
 import (
+	"net/http"
 	"sync/atomic"
 
 	etag "github.com/larsartmann/go-etag/server"
@@ -22,6 +23,12 @@ type Counters struct {
 	// BufferOverflows counts OnBufferOverflow events: one per response whose
 	// body exceeded MaxBufferSize and was streamed without an ETag.
 	BufferOverflows atomic.Int64
+	// Flushed counts OnFlush events: one per response whose handler flushed
+	// before an ETag could be set, so the response streamed without one.
+	Flushed atomic.Int64
+	// Hijacked counts OnHijack events: one per response whose handler took the
+	// connection over, which leaves the response without an ETag as well.
+	Hijacked atomic.Int64
 }
 
 // Snapshot is a point-in-time copy of [Counters] values.
@@ -29,6 +36,8 @@ type Snapshot struct {
 	Generated       int64
 	NotModified     int64
 	BufferOverflows int64
+	Flushed         int64
+	Hijacked        int64
 }
 
 // Attach installs counting hooks on a copy of cfg and returns the modified
@@ -65,6 +74,24 @@ func Attach(cfg etag.ETagConfig) (etag.ETagConfig, *Counters) {
 		}
 	}
 
+	flush := cfg.OnFlush
+	cfg.OnFlush = func(req *http.Request) {
+		c.Flushed.Add(1)
+
+		if flush != nil {
+			flush(req)
+		}
+	}
+
+	hijack := cfg.OnHijack
+	cfg.OnHijack = func(req *http.Request) {
+		c.Hijacked.Add(1)
+
+		if hijack != nil {
+			hijack(req)
+		}
+	}
+
 	return cfg, c
 }
 
@@ -74,6 +101,8 @@ func (c *Counters) Snapshot() Snapshot {
 		Generated:       c.Generated.Load(),
 		NotModified:     c.NotModified.Load(),
 		BufferOverflows: c.BufferOverflows.Load(),
+		Flushed:         c.Flushed.Load(),
+		Hijacked:        c.Hijacked.Load(),
 	}
 }
 
