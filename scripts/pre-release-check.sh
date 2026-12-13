@@ -124,7 +124,7 @@ for gomod in "${GOMODS[@]}"; do
 	fi
 done
 
-step "toolchain pin parity (go directives uniform across go.mod + go.work; CI GOTOOLCHAIN pins uniform and never below them)"
+step "toolchain pin parity (go directives uniform across go.mod + go.work; one CI toolchain value, set again right after every setup-go step, never below the directive)"
 # The directive floor is DELIBERATELY minor-form (`go 1.27`): a patch-form
 # floor re-poisons every consumer's go directive through MVS (the v0.6.1
 # de-poisoning; owner directive 2026-11-18 - do NOT re-anchor to X.Y.Z).
@@ -136,18 +136,40 @@ done | sort -u)"
 go_directive="${go_directives//$'\n'/}"
 [[ "$go_directive" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] ||
 	fail "go directive ${go_directive} is not a plain version - toolchain suffixes do not belong in the go line"
-pin_lines="$(grep -hE 'GOTOOLCHAIN: go[0-9]+\.[0-9]+\.[0-9]+$' .github/workflows/ci.yml || true)"
-pin_line_count="$(printf '%s\n' "$pin_lines" | grep -c . || true)"
-[ "$pin_line_count" -ge 3 ] ||
-	fail "fewer than 3 version-shaped GOTOOLCHAIN pins in CI (found: $(echo "$pin_lines" | sort -u | tr '\n' ' '))"
-pin_versions="$(printf '%s\n' "$pin_lines" | awk '{ print $2 }' | sort -u)"
-[ "$(printf '%s\n' "$pin_versions" | grep -c . || true)" -eq 1 ] ||
-	fail "CI GOTOOLCHAIN pins are not uniform: $(echo "$pin_versions" | tr '\n' ' ')"
-pin_version="${pin_versions//go/}"
+# actions/setup-go exports GOTOOLCHAIN=local, which overrides any job-level
+# value: the job-level GOTOOLCHAIN pins this gate used to compare never took
+# effect (2026-11-14 to 2026-12-13; every job ran on whatever setup-go's
+# manifest had). ci.yml carries one workflow-level GO_TOOLCHAIN and a pin step
+# right after every setup-go step; this gate pins all three facts.
+ci_file=.github/workflows/ci.yml
+ci_toolchain="$(grep -hE '^  GO_TOOLCHAIN: go[0-9]+\.[0-9]+\.[0-9]+$' "$ci_file" || true)"
+[ "$(printf '%s\n' "$ci_toolchain" | grep -c . || true)" -eq 1 ] ||
+	fail "ci.yml needs exactly one workflow-level 'GO_TOOLCHAIN: goX.Y.Z' line (found: $(echo "$ci_toolchain" | tr '\n' ' '))"
+if grep -qE '^[[:space:]]*GOTOOLCHAIN: go' "$ci_file"; then
+	fail "ci.yml sets GOTOOLCHAIN at job or step level - actions/setup-go overrides it with 'local'; use the pin step after setup-go"
+fi
+setup_go_count="$(grep -cE '^[[:space:]]*- uses: actions/setup-go@' "$ci_file" || true)"
+[ "$setup_go_count" -ge 1 ] || fail "ci.yml does not use actions/setup-go"
+pin_name_count="$(grep -c 'name: Use the pinned toolchain$' "$ci_file" || true)"
+[ "$pin_name_count" -eq "$setup_go_count" ] ||
+	fail "every setup-go step needs a 'Use the pinned toolchain' step after it: $pin_name_count pin steps for $setup_go_count setup-go uses"
+pin_run_count="$(grep -cF 'run: echo "GOTOOLCHAIN=${{ env.GO_TOOLCHAIN }}' "$ci_file" || true)"
+[ "$pin_run_count" -eq "$setup_go_count" ] ||
+	fail "every pin step must write GOTOOLCHAIN from the workflow's GO_TOOLCHAIN: $pin_run_count such run lines for $setup_go_count setup-go uses"
+pin_order="$(awk '
+	/^[[:space:]]*- uses: actions\/setup-go@/ { in_setup = 1; next }
+	in_setup && /^[[:space:]]*- / {
+		if ($0 !~ /name: Use the pinned toolchain$/) { print NR ": " $0 }
+		in_setup = 0
+	}
+' "$ci_file")"
+[ -z "$pin_order" ] ||
+	fail "the pin step must directly follow every setup-go step (setup-go exports GOTOOLCHAIN=local): $pin_order"
+pin_version="${ci_toolchain##*GO_TOOLCHAIN: go}"
 lowest="$(printf '%s\n%s\n' "$go_directive" "$pin_version" | sort -V | head -1)"
 [ "$lowest" = "$go_directive" ] ||
-	fail "CI GOTOOLCHAIN pin ${pin_version} is below the go directive ${go_directive} - a pinned toolchain older than the modules' floor"
-# Pins MAY run ahead of the directive: stdlib-advisory closures pinned go1.27.4
+	fail "CI toolchain ${pin_version} is below the go directive ${go_directive} - a pinned toolchain older than the modules' floor"
+# The pin MAY run ahead of the directive: stdlib-advisory closures pinned go1.27.4
 # (GO-2026-6859) and go1.27.5 (GO-2026-7049/7051/7052) while the five go.mod
 # floors wait on the TODO_LIST #9 fleet-coordinated bump.
 
