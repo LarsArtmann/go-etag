@@ -60,18 +60,18 @@ git clone --quiet "$root" "$work" || fail "could not clone $root"
 printf 'test-check-ci-toolchain: cloned %s (%s)\n' "$(git -C "$work" rev-parse --short HEAD)" "$work"
 
 failed=0
-case=""
+fault=""
 
 # changed: the planted fault must have changed the file.
 changed() {
 	git -C "$work" diff --quiet -- "$file" &&
-		fail "the fault planted for $case changed nothing in $file: update its pattern in this script"
+		fail "the fault planted for $fault changed nothing in $file: update its pattern in this script"
 }
 
 # run <name> <exit status the check must return> <words its output must hold>
 run() {
 	local name="$1" want="$2" needle="$3" status
-	case="$name"
+	fault="$name"
 	bash "$work/$check" >"$tmp/$name.log" 2>&1
 	status=$?
 	if [ "$status" = "$want" ] && grep -qF -- "$needle" "$tmp/$name.log"; then
@@ -92,7 +92,7 @@ run clean-clone 0 ''
 
 # The second setup-go use (the lint job) has no pin step any more: the
 # GOTOOLCHAIN=local that setup-go exports would stay.
-case=pin-step-removed
+fault=pin_step_removed
 awk '
 	/name: Use the pinned toolchain/ {
 		n++
@@ -115,7 +115,7 @@ restore
 # runs last and overrides the pin again. The six lines after the second
 # setup-go use are: with, go-version-file, a blank line, the pin step's name,
 # its run line and a blank line.
-case=pin-step-before-setup-go
+fault=pin_step_before_setup_go
 awk '
 	/^[[:space:]]*- uses: actions\/setup-go@/ {
 		if (++s == 2) {
@@ -146,7 +146,7 @@ run pin-step-before-setup-go 1 'must directly follow every setup-go step'
 restore
 
 # A job-level pin comes back under the first job: the shape that never worked.
-case=job-level-pin
+fault=job_level_pin
 awk '
 	/^  test:$/ {
 		print
@@ -161,7 +161,7 @@ run job-level-pin 1 'sets GOTOOLCHAIN at job or step level'
 restore
 
 # A toolchain older than the modules' floor.
-case=toolchain-below-directive
+fault=toolchain_below_directive
 sed 's/^  GO_TOOLCHAIN: go[0-9.]*$/  GO_TOOLCHAIN: go1.0.0/' "$work/$file" >"$tmp/mutant" &&
 	cat "$tmp/mutant" >"$work/$file"
 changed
@@ -169,7 +169,7 @@ run toolchain-below-directive 1 'is below the go directive'
 restore
 
 # Two values: which one wins is anybody's guess.
-case=two-toolchain-values
+fault=two_toolchain_values
 sed 's/^  GO_TOOLCHAIN: go\([0-9.]*\)$/  GO_TOOLCHAIN: go\1\n  GO_TOOLCHAIN: go1.0.0/' "$work/$file" >"$tmp/mutant" &&
 	cat "$tmp/mutant" >"$work/$file"
 changed
@@ -177,7 +177,7 @@ run two-toolchain-values 1 "needs exactly one workflow-level 'GO_TOOLCHAIN: goX.
 restore
 
 # A pin step that writes its own value instead of the workflow's.
-case=pin-step-writes-literal
+fault=pin_step_writes_literal
 awk '
 	index($0, "run: echo \"GOTOOLCHAIN=${{ env.GO_TOOLCHAIN }}") {
 		if (++r == 3) {
@@ -191,9 +191,54 @@ changed
 run pin-step-writes-literal 1 "must write GOTOOLCHAIN from the workflow's GO_TOOLCHAIN"
 restore
 
+# The checking step of the lint job is gone: nothing would compare the Go
+# version that ran with the pin.
+fault=check_step_removed
+awk '
+	/name: Check the pinned toolchain ran/ {
+		if (++n == 2) {
+			skip = 1
+			next
+		}
+	}
+	skip && index($0, "run: test \"$(go env GOVERSION)\"") {
+		skip = 0
+		next
+	}
+	{ print }
+' "$work/$file" >"$tmp/mutant" && cat "$tmp/mutant" >"$work/$file"
+changed
+run check-step-removed 1 "every job needs a 'Check the pinned toolchain ran' step that runs test"
+restore
+
+# A step comes after the checking step of the first job, so the job no longer
+# ends on the comparison.
+fault=check_step_not_last
+awk '
+	{ print }
+	index($0, "run: test \"$(go env GOVERSION)\"") && ++n == 1 {
+		print ""
+		print "      - name: Runs after the check"
+		print "        run: echo late"
+	}
+' "$work/$file" >"$tmp/mutant" && cat "$tmp/mutant" >"$work/$file"
+changed
+run check-step-not-last 1 "must end with a 'Check the pinned toolchain ran' step"
+restore
+
+# The checking step of the doc-snippets job compares something else.
+fault=check_step_wrong_comparison
+awk '
+	index($0, "go env GOVERSION") && ++r == 3 { sub(/GOVERSION/, "GOROOT") }
+	{ print }
+' "$work/$file" >"$tmp/mutant" && cat "$tmp/mutant" >"$work/$file"
+changed
+run check-step-wrong-comparison 1 "every job needs a 'Check the pinned toolchain ran' step that runs test"
+restore
+
 # A second workflow uses setup-go and was never told about the pin. The file is
 # new, so restoring the tracked file does not remove it.
-case=workflow-without-pin
+fault=workflow_without_pin
 other=.github/workflows/unpinned.yml
 printf '%s\n' 'name: unpinned' 'on: push' 'jobs:' '  build:' '    runs-on: ubuntu-latest' '    steps:' \
 	'      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' \
