@@ -38,6 +38,20 @@ lake env lean --run Audit.lean
 CORPUS_OUT=corpus/entitytag.tsv lake env lean --run ETagSpec/Corpus.lean
 ```
 
+A passing run proves little unless the check can also fail. After editing
+`check-lean-oracle.sh`, run
+
+```bash
+scripts/test-check-lean-oracle.sh
+```
+
+It clones the committed HEAD into a throwaway directory, plants eight faults
+one at a time (a `sorry`, a stale corpus, a lenient `MatchesIfMatch`, a
+renamed and a skipping conformance test, an empty corpus, a wrong toolchain
+pin, a `PATH` without `lake` and `nix`) and demands the gate's own failure
+for each. The untouched clone has to pass first, and a fault that changes
+nothing fails the run.
+
 ## Rules
 
 - Change the Go parser and `ETagSpec/GoModel.lean` together, then regenerate
