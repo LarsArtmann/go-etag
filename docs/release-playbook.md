@@ -53,15 +53,30 @@ across the staircase, which is all consumers ever see.
    that failure shape and MUST be re-run to full green after the staircase).
    Cut the CHANGELOG as usual (`chore(release): cut CHANGELOG vX.Y.Z`).
 2. **Staircase, dependency-first — entitytag → server → client → metrics →
-   root.** For each module in order, from its directory:
+   root, one module per commit.** For each module in order, from its
+   directory: move its sibling requires to the versions tagged by the steps
+   below it (`GOTOOLCHAIN=auto go mod edit -require=<path>@vX.Y.Z`; entitytag,
+   the first module, has none) and add the matching line to the `replace`
+   block of `go.work` next to the old one, which stays while another module
+   still requires it; then
    `GOTOOLCHAIN=auto go mod tidy && GOTOOLCHAIN=auto go mod verify &&
-   GOWORK=off go build ./... && GOWORK=off go test -race -count=1 ./...`
-   (tidy resolves the already-tagged dependencies below it; the first module,
-   entitytag, has none), commit the tidy result if it changed go.mod/go.sum,
-   wait for CI green on that commit, then create the ANNOTATED tag:
-   `entitytag/vX.Y.Z`, `server/vX.Y.Z`, `client/vX.Y.Z`, `metrics/vX.Y.Z`,
-   and finally the root `vX.Y.Z`. Root goes last — it is the "release commit"
-   whose CHANGELOG cut the release.
+   GOWORK=off go build ./... && GOWORK=off go test -race -count=1 ./...`,
+   commit (the auto-commit daemon does), wait for CI green on that commit,
+   then create the ANNOTATED tag: `entitytag/vX.Y.Z`, `server/vX.Y.Z`,
+   `client/vX.Y.Z`, `metrics/vX.Y.Z`, and finally the root `vX.Y.Z`. Root
+   goes last — it is the "release commit" whose CHANGELOG cut the release;
+   its step also drops the old `go.work` lines, which returns the sync gate
+   to full green.
+
+   **Do not bump every require in one cut commit.** The daemon gates each
+   commit on a standalone root build (`GOWORK=off go build ./...` at the
+   root) and holds a tree that fails it as "commit deferred, held, not
+   discarded": with every require moved at once the root's go.sum names
+   versions it cannot resolve, so nothing is ever committed (v0.6.3,
+   2026-12-13). One require per step keeps every intermediate commit
+   building standalone and in the workspace, and each tidy finds its
+   dependency's tag on the proxy. The train-sync gate is therefore red
+   between the first step and the root step, by design.
 3. **Bump the train for the next cycle:** after tagging, set the sibling
    requires in go.mod files and the replace versions in go.work to the NEXT
    dev version (or leave them at the just-released version and bump at the
@@ -71,7 +86,13 @@ across the staircase, which is all consumers ever see.
    sum.golang.org entry, and a clean-room
    `go get github.com/larsartmann/go-etag/<module>@vX.Y.Z` for each of the
    four nested modules plus the root. Proxy fetches of a fresh tag can lag a
-   minute or two; `GOPROXY` direct fallback covers it.
+   minute or two; `GOPROXY` direct fallback covers it. Force the public path,
+   or the gates prove nothing: `GOPROXY=https://proxy.golang.org
+   GOSUMDB=sum.golang.org GOPRIVATE= GONOSUMDB=` and a fresh `GOMODCACHE`
+   for the clean-room `go get`, then `GOPROXY=direct` once more with no
+   go.sum so that go fetches from git and checks every hash against
+   sum.golang.org. A host whose `GOPRIVATE` covers `github.com/larsartmann/*`
+   skips the proxy and the checksum database entirely.
 5. **Pre-tag bootstrap (v0.6.0 only):** the nested requires point at v0.6.0
    before any such tag exists. That is expected: workspace mode (go.work)
    keeps every gate green; ONLY the staircase's tidy/GOWORK=off steps need the
@@ -103,6 +124,26 @@ replace directives stay banned (proxy-published repo).
   on the post-staircase re-run), all five proxy `.info` hashes matched their
   tag commits, sum.golang.org recorded all five, and the clean-room `go get`
   of the divergent pair (root@v0.7.1 + nested@v0.6.2) resolved and built.
+
+- **v0.6.3 + v0.7.2 (2026-12-13) validated the one-require-per-step staircase
+  and found the CI toolchain pin dead:** entitytag `5b7596d` → server
+  `1f9da6d` → client `e1ea884` → metrics `d901569` → root `a988131`. The gate
+  was fully green before the cut and again on the root step (with `go work
+  sync` real), CI was green on every tagged commit, all five proxy `.info`
+  hashes equalled their tag commits, every version downloaded from git and
+  verified against sum.golang.org, and each clean-room program printed the
+  two fixes (`true false` where v0.6.2 prints `false true`). The root tag
+  fired `release.yml` again (run 49121565122): the notes equal the `[0.7.2]`
+  section, the Release is Latest. Two findings changed the procedure above.
+  First, the daemon's build gate forbids the all-at-once cut commit (step
+  2). Second, `actions/setup-go` exports `GOTOOLCHAIN=local`, which
+  overrides any job-level value (run 43686258708 of 2026-11-15 shows it in
+  every job): the job-level pins in `ci.yml` had never taken effect from
+  2026-09-11 to 2026-12-13, the gate that only compared them stayed green,
+  and the Vulnerabilities job sat red on three stdlib advisories from
+  2026-12-11 until the cut. `ci.yml` carries one workflow-level
+  `GO_TOOLCHAIN` and a pin step after every `setup-go` step now. Read
+  `gh run list` before a release: a cut made on red CI ships the red with it.
 
 ## v1.0.0 root-module deletion mini-staircase (seed, executed at the major)
 
