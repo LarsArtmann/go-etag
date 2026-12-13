@@ -57,19 +57,21 @@ and `2026-12-11_18-26`. It reports only what that session did and noticed.
 - **a6. The server pins the new list reading end to end.** Six rows in `TestNew_IfNoneMatch`
   (`14199e7`, `71c03e3`). Two of them fail on the old parser and pass now:
   `If-None-Match: "a\", "779a65e7023cd2e7"` and `"779a65e7023cd2e7"x, "a\"` both answer 304.
-- **a7. The whole local gate is green.** `scripts/pre-release-check.sh` prints `ALL LOCAL GATES
-  GREEN` and exits 0: build, vet and race tests, lint with 0 issues in all five modules, format,
-  the error audit, the nolint audit, module verification, toolchain parity, the version train, the
-  Lean oracle and the clone gate. It exited 0 three times, the last one after shfmt rewrote both
-  scripts (`92e6cae`). The oracle reports 504 constants of 5 modules on no axiom beyond Lean's
-  three, a current corpus of 10,489 rows and 11 passing conformance tests; `lake build` is silent.
+- **a7. The whole local gate is green.** `scripts/pre-release-check.sh` prints
+  `ALL LOCAL GATES GREEN` and exits 0: build, vet and race tests, lint with 0 issues in all five
+  modules, format, the error audit, the nolint audit, module verification, toolchain parity, the
+  version train, the Lean oracle and the clone gate. It exited 0 three times: after a4, after shfmt
+  rewrote both scripts (`92e6cae`), and again at 04:26 on 2026-12-13 on the same code. The oracle
+  reports 504 constants of 5 modules on no axiom beyond Lean's three, a current corpus of 10,489
+  rows and 11 passing conformance tests; `lake build` completes without a `sorry` warning.
 - **a8. Both Lean reports are annotated, never rewritten.** 18-26: all 50 §f items, the four DEC
   rows, §b, §c, the stale d8, an answer under each of the three questions, notes under A.3 and A.4,
   and Appendix B.1's wrong sentence struck and corrected. 07-08: all 32 §f items, §a 3 to 7, §b, §c,
   §d 2 to 6, the four rows of the process table, an answer under each question, and notes in the
   three appendices. `docs-gates rows` is clean for both files. At `2fb5803`, `7bb99e4`, `37c6c81`.
 - **a9. The docs-gates annotate gate is clean.** It failed on three rule-F findings; all three are
-  fixed. audit-all reports 22 open items, none of them in the two Lean reports (23 before).
+  fixed. audit-all is still red on 22 open items in reports from August to 2026-11-18, none of them
+  in a Lean report; it counted 24 at 23:06 on 2026-12-12. Why it prints 18 now is in d4.
 - **a10. Living docs match the code.** `CHANGELOG.md`, `AGENTS.md` (217 lines), `FEATURES.md`,
   `docs/rfc7232-conformance.md`, `spec/lean/README.md` (now with the Lean lessons), and a second
   drift note in `docs/review-and-roadmap.md`.
@@ -130,10 +132,17 @@ A first run before a4 measured -14.3, -15.0 and -16.9 percent. The middleware nu
   clone, the same step in the repository said clean in 1 ms while `shfmt -d` still showed both
   scripts unformatted; with `BUILDFLOW_NO_RESULT_CACHE=1` it reports 27 findings. Severity:
   Medium, a false clean. Mitigation: fixed here with the cache off; recorded as TODO_LIST row 18.
-- **d4. `docs-gates` is still red on two gates**, both older than this work: cadence
-  (ARCHIVE-OVERDUE, seven unarchived reports, the oldest 25 days) and audit-all (22 open items in
-  reports from August to 2026-11-18). `buildflow --fix --build-mode full` therefore exits 69 with
-  166 of 166 steps green.
+- **d4. `docs-gates` is still red on two gates**: cadence (ARCHIVE-OVERDUE: eight unarchived reports
+  with this one, the oldest 26 days old on 2026-12-13) and audit-all (22 open items in reports from
+  August to 2026-11-18). Both were red at 23:06 on 2026-12-12, before this session. Severity: Low,
+  docs only, but `buildflow --fix --build-mode full` exits 69 on them with 166 of 166 steps green.
+  Root cause: five reports of 2026-11-17 and 2026-11-18 were never archived, and 22 old items never
+  got a verdict. Mitigation: TODO_LIST row 19. A trap for whoever does it: audit-all prints 18 since
+  TODO_LIST rows 18 and 19 exist. Four old items pass its token test through the words of those two
+  rows, and no row holds them: item 9 of `2026-09-11_02-56` (free `/tmp` and the buildflow cache),
+  item 49 of `2026-09-18_19-49` (a retrospective on verify-after-every-edit), item 6 of
+  `2026-09-24_00-06` (fact-check two HTML snapshots) and item 6 of `2026-11-17_22-16` (report the
+  dprint code-span spacing upstream).
 - **d5. The reports this repo cites are not in the repo.** Same cause as b3. The CHANGELOG entry of
   0.7.1 cites a benchmark file that no clone has.
 - **d6. The session was cut once more** by the context limit between the 2026-12-12 stretch and
@@ -147,6 +156,9 @@ A first run before a4 measured -14.3, -15.0 and -16.9 percent. The middleware nu
   repository, so an unrelated change can move an accepted pair over its bar.
 - e4. A trial `buildflow --fix` in a throwaway checkout must set `BUILDFLOW_NO_RESULT_CACHE=1`.
 - e5. Evidence a doc cites belongs in the repository.
+- e6. When `docs-gates` counts fewer open items after a doc edit, explain the dropped items with
+  `docs-freshness . --audit-all --explain-item` before calling it a harvest. Four old items looked
+  resolved here without any work (d4).
 
 ## f) Top things to get done next (ranked; each already has its row)
 
