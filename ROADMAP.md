@@ -83,6 +83,23 @@ policy, where the state space is the risk rather than the grammar:
   `entitytag/entity_tag_fuzz_test.go` as seeds. Today each target starts
   from a handful of hand-written seeds.
 
+### 6. Release engineering
+
+Born in the v0.6.3 + v0.7.2 release of 2026-12-13, which ran the staircase by
+hand under the auto-commit daemon. None of it is started; each line has a
+short-term step in `TODO_LIST.md`.
+
+- An automated staircase: one command runs the five steps of a release (bump
+  the require, local gate, wait for CI, tag, proxy check) and stops at the
+  first red result. Today a release is about two hours of typed commands and
+  waiting.
+- Release provenance: protected tags, published signatures and a verification
+  path a consumer can follow. Today the immutability of a tag is a sentence
+  in the playbook and nothing on GitHub enforces it.
+- A release record per version in the repository: tag commits, CI run ids and
+  proxy hashes, so the evidence outlives the scratch directory it was
+  written in.
+
 ## Parked (demand-gated)
 
 - **`go-etag/otel` sub-module** — automatic OpenTelemetry wiring. The core
