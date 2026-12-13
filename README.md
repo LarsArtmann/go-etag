@@ -2,6 +2,8 @@
 
 > Two-sided RFC 7232 HTTP ETag library for Go — server middleware that generates entity-tags and answers `If-None-Match` with `304 Not Modified`, plus a client transport that caches conditional GETs for any `http.Client`.
 
+[![CI](https://github.com/LarsArtmann/go-etag/actions/workflows/ci.yml/badge.svg)](https://github.com/LarsArtmann/go-etag/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/LarsArtmann/go-etag)](https://github.com/LarsArtmann/go-etag/releases)
 [![Go Version](https://img.shields.io/badge/Go-1.27+-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Go Reference](https://pkg.go.dev/badge/github.com/larsartmann/go-etag/server.svg)](https://pkg.go.dev/github.com/larsartmann/go-etag/server)
@@ -216,8 +218,8 @@ handler := etag.New(cfg)(myHandler)
 | `OnETagGenerated`  | `func(ETag)`               | `nil`            | Fires each time the middleware computes and sets a new tag      |
 | `On304`            | `func(ETag)`               | `nil`            | Fires after a 304 is committed; the cache-hit signal            |
 | `OnBufferOverflow` | `func(int)`                | `nil`            | Fires once when a response exceeds MaxBufferSize (arg = limit)  |
-| `OnFlush`          | `func(*http.Request)`      | `nil`            | Fires once when a Flush leaves the response without an ETag    |
-| `OnHijack`         | `func(*http.Request)`      | `nil`            | Fires once when the handler takes the connection over          |
+| `OnFlush`          | `func(*http.Request)`      | `nil`            | Fires once when a Flush leaves the response without an ETag     |
+| `OnHijack`         | `func(*http.Request)`      | `nil`            | Fires once when the handler takes the connection over           |
 
 ## Observability Hooks
 
