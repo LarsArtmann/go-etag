@@ -129,7 +129,9 @@ the empty tag in 21 rows and drops it from 582 well-formed lists (D3), and salva
 regenerates the corpus and demands it be identical to the committed one, and replays it against the
 real Go parser. It needs Go and the Lean toolchain pinned in `spec/lean/lean-toolchain`; without a
 `lake` on `PATH` it provides one with `nix shell nixpkgs#lean4`. `scripts/pre-release-check.sh`
-calls it.
+calls it. `scripts/test-check-lean-oracle.sh` proves that the gate can fail: on a throwaway
+clone of the committed HEAD it plants eight faults one at a time and demands the gate's own
+failure for each, from a `sorry` in the spec to a conformance test that skips.
 
 ## What a passing run proves
 
