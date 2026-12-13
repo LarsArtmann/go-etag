@@ -71,8 +71,9 @@ across the staircase, which is all consumers ever see.
    **Do not bump every require in one cut commit.** The daemon gates each
    commit on a standalone root build (`GOWORK=off go build ./...` at the
    root) and holds a tree that fails it as "commit deferred, held, not
-   discarded": with every require moved at once the root's go.sum names
-   versions it cannot resolve, so nothing is ever committed (v0.6.3,
+   discarded": with every require moved at once the root's go.mod names the
+   new server version before any go.sum carries it, the standalone build
+   fails with `missing go.sum entry`, and nothing is ever committed (v0.6.3,
    2026-12-13). One require per step keeps every intermediate commit
    building standalone and in the workspace, and each tidy finds its
    dependency's tag on the proxy. The train-sync gate is therefore red
