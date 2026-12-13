@@ -181,7 +181,8 @@ closed.
 12. **Give the planted faults one home and the throwaway clone a directory outside of `/tmp`.**
     Impact: Low. Effort: S. Category: Cleanup. **→ routed to TODO_LIST, the "Harness follow-ups" row**
 13. **Decide what leaves `AGENTS.md` before it hits its line limit.** Impact: Low. Effort: S.
-    Category: Documentation. **→ routed to TODO_LIST, the "AGENTS.md at 218 of 220 lines" row**
+    Category: Documentation. **→ routed to TODO_LIST, the "AGENTS.md at 219 of 220 lines" row** (arrow
+    re-pointed 2026-12-13: the row's title moved from 218 to 219 lines after the v0.7.2 release)
 14. **Measure the corpus at length 5 and 6.** Impact: Low. Effort: S. Category: Quality.
     **→ routed to TODO_LIST, the "Corpus size: measure" row**
 15. **Prove the salvage result for whole list values.** Impact: Low. Effort: M. Category: Feature.
