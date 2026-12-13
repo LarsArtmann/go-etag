@@ -78,6 +78,10 @@ policy, where the state space is the risk rather than the grammar:
 - Once the oracle has guarded one release, extract the "verified spec as
   oracle" pattern into a skill (the SKILLS repo), so the next grammar in the
   fleet can take the same route.
+- Feed the corpus's targeted rows (the RFC's examples, the deviation
+  witnesses, the salvage shapes) to the fuzz targets in
+  `entitytag/entity_tag_fuzz_test.go` as seeds. Today each target starts
+  from a handful of hand-written seeds.
 
 ## Parked (demand-gated)
 
