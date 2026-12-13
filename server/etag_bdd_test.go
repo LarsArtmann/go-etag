@@ -244,6 +244,8 @@ const (
 	hookCallGenerated = "generated"
 	hookCall304       = "304"
 	hookCallOverflow  = "overflow"
+	hookCallFlush     = "flush"
+	hookCallHijack    = "hijack"
 )
 
 // overflowSpecLimit is a deliberately tiny MaxBufferSize so overflow specs can
@@ -264,6 +266,16 @@ func (r *hookRecorder) attach(cfg *ETagConfig) {
 	cfg.OnBufferOverflow = func(limit int) {
 		r.overflows = append(r.overflows, limit)
 		r.order = append(r.order, hookCallOverflow)
+	}
+
+	cfg.OnFlush = func(req *http.Request) {
+		r.flushes = append(r.flushes, req)
+		r.order = append(r.order, hookCallFlush)
+	}
+
+	cfg.OnHijack = func(req *http.Request) {
+		r.hijacks = append(r.hijacks, req)
+		r.order = append(r.order, hookCallHijack)
 	}
 }
 

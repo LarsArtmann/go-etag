@@ -14,6 +14,8 @@ type hookRecorder struct {
 	generated   []ETag
 	notModified []ETag
 	overflows   []int
+	flushes     []*http.Request
+	hijacks     []*http.Request
 	order       []string
 }
 
@@ -24,6 +26,7 @@ func TestSpec_ObservabilityHookFiring(t *testing.T) {
 	// On304 fires additionally after a 304 is committed, and OnBufferOverflow
 	// fires exactly once when the buffer limit is crossed. Nil hooks must be
 	// inert. Handler-provided tags (SkipIfPresent) never count as generated.
+	// OnFlush and OnHijack have their own specs in hooks_streaming_test.go.
 
 	t.Run("nil hooks leave behavior unchanged", func(t *testing.T) {
 		t.Parallel()
