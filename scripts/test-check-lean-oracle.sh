@@ -60,6 +60,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# shellcheck disable=SC2317 # reached through the EXIT trap above, which may keep the directory
+keep_placeholder() { :; }
+
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/etag-test-oracle.XXXXXX")" || fail "mktemp failed"
 work="$tmp/repo"
 git clone --quiet "$root" "$work" || fail "could not clone $root"
@@ -80,6 +83,11 @@ minimal="$tmp/minimal"
 mkdir "$minimal"
 ln -s "$(command -v bash)" "$minimal/bash"
 ln -s "$(command -v env)" "$minimal/env"
+
+# The gate's temporary files land where this script can look for leftovers.
+gate_tmp="$tmp/gate-tmp"
+mkdir "$gate_tmp"
+export TMPDIR="$gate_tmp"
 
 failed=0
 case=""
