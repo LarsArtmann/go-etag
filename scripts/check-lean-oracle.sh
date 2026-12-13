@@ -58,6 +58,16 @@ fi
 # Every go invocation needs the auto toolchain (AGENTS.md, Commands).
 export GOTOOLCHAIN=auto
 
+# Temporary files leave with the script, also when a step fails.
+# shellcheck disable=SC2329 # invoked by the EXIT trap below
+cleanup() {
+	if [ "${#temp_files[@]}" -gt 0 ]; then
+		rm -- "${temp_files[@]}"
+	fi
+}
+temp_files=()
+trap cleanup EXIT
+
 # Run from spec/lean: Lake resolves the package, and an elan `lean` proxy picks
 # the pinned toolchain from lean-toolchain.
 cd "$spec"
@@ -80,18 +90,19 @@ printf '==> corpus is current\n'
 	fail "spec/lean/corpus/entitytag.tsv is missing: create it with
   $regenerate"
 regenerated="$(mktemp)"
+temp_files+=("$regenerated")
 CORPUS_OUT="$regenerated" lake env lean --run ETagSpec/Corpus.lean || fail "the corpus generator failed"
-if ! diff -u "$corpus" "$regenerated" >"$regenerated.diff"; then
-	head -n 40 "$regenerated.diff" >&2
+stale_diff="$(diff -u "$corpus" "$regenerated")" || {
+	head -n 40 <<<"$stale_diff" >&2
 	fail "spec/lean/corpus/entitytag.tsv is stale. Regenerate it with
   $regenerate
 then update the pinned numbers in entitytag/conformance_profile_test.go (TestConformance_DeviationProfile) and docs/rfc7232-conformance.md."
-fi
-rm "$regenerated" "$regenerated.diff"
+}
 
 printf '==> Go parser against the corpus\n'
 cd "$root/entitytag"
 test_output="$(mktemp)"
+temp_files+=("$test_output")
 run_pattern="^($(
 	IFS='|'
 	printf '%s' "${required_tests[*]}"
@@ -108,6 +119,5 @@ for test in "${required_tests[@]}"; do
 	grep -q "^--- PASS: $test " "$test_output" ||
 		fail "$test did not run and pass: it was renamed or removed. Update required_tests in this script if that was intended."
 done
-rm "$test_output"
 
 printf 'check-lean-oracle: OK (spec built, axioms clean, corpus current, %d conformance tests pass)\n' "${#required_tests[@]}"
