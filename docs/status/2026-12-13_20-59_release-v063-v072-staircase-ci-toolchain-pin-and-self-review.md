@@ -1,8 +1,9 @@
 # Status 2026-12-13 20:59 CET: v0.6.3 and v0.7.2 released, the CI toolchain pin was dead for three months, self-review
 
-**Scope.** This report covers the release session of 2026-12-13 (10:40 to 15:55 CET, the request
-"New release?") and a self-review of it. It reports only what that session did and noticed. The work
-before it is in the reports `2026-12-13_01-00` and `2026-12-13_10-24`.
+**Scope.** This report covers the release session of 2026-12-13 (about 10:40 to 15:55 CET, the
+request "New release?"; its first commit is the CHANGELOG cut at 14:34) and a self-review of it. It
+reports only what that session did and noticed. The work before it is in the reports
+`2026-12-13_01-00` and `2026-12-13_10-24`.
 
 - **Verified at report time, by command:** everything in sections d4, e1 and a12
   (`docs-gates run .` twice, at 20:57 and 21:02), the release and CI state in a2
@@ -24,27 +25,27 @@ before it is in the reports `2026-12-13_01-00` and `2026-12-13_10-24`.
 
 **Decisions of the session, taken without asking (veto any of them):**
 
-| Id     | Decision                                                                                                                                                                                                      |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DEC-14 | Patch versions: nested train v0.6.3, root v0.7.2. A nested v0.7.0 was rejected: it collides with the historical root `[0.7.0]` section and over-signals two bug fixes.                                       |
-| DEC-15 | The release went out with one require per staircase step, not with the playbook's one cut commit, because the auto-commit daemon never commits the all-at-once tree. Playbook and `AGENTS.md` say so now.     |
-| DEC-16 | The CI toolchain pin was repaired inside the release: one workflow-level `GO_TOOLCHAIN` and a pin step after every `setup-go` step.                                                                           |
-| DEC-17 | The pin check became its own script with negative tests after the root tag, not before, to keep the gate stable while the staircase ran.                                                                      |
-| DEC-18 | I pushed master and the five tags myself, because that is the release that was asked for. No issue, pull request, workflow dispatch or Release was created or edited.                                        |
-| DEC-19 | TODO_LIST rows 17 and 20 are struck in place with their done notes, not purged: purging them would stale two arrows in report `2026-12-13_01-00`.                                                              |
-| DEC-20 | Eighteen new TODO_LIST rows and one ROADMAP theme hold the findings of this report.                                                                                                                          |
+| Id     | Decision                                                                                                                                                                                                  |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DEC-14 | Patch versions: nested train v0.6.3, root v0.7.2. A nested v0.7.0 was rejected: it collides with the historical root `[0.7.0]` section and over-signals two bug fixes.                                    |
+| DEC-15 | The release went out with one require per staircase step, not with the playbook's one cut commit, because the auto-commit daemon never commits the all-at-once tree. Playbook and `AGENTS.md` say so now. |
+| DEC-16 | The CI toolchain pin was repaired inside the release: one workflow-level `GO_TOOLCHAIN` and a pin step after every `setup-go` step.                                                                       |
+| DEC-17 | The pin check became its own script with negative tests after the root tag, not before, to keep the gate stable while the staircase ran.                                                                  |
+| DEC-18 | I pushed master and the five tags myself, because that is the release that was asked for. No issue, pull request, workflow dispatch or Release was created or edited.                                     |
+| DEC-19 | TODO_LIST rows 17 and 20 are struck in place with their done notes, not purged: purging them would stale two arrows in report `2026-12-13_01-00`.                                                         |
+| DEC-20 | Eighteen new TODO_LIST rows and one ROADMAP theme hold the findings of this report.                                                                                                                       |
 
 ## a) FULLY DONE
 
 - **a1. The release exists.** Five signed annotated tags, each created with `git tag -a` and pushed:
 
-  | Tag                 | Commit   | Tagged file change                                  | CI on that commit         | Tag run                   |
-  | ------------------- | -------- | --------------------------------------------------- | ------------------------- | ------------------------- |
-  | `entitytag/v0.6.3`  | `5b7596d` | none (its `go.mod` was already final)               | 49118322612, green        | green                     |
-  | `server/v0.6.3`     | `1f9da6d` | requires entitytag v0.6.3 (`012aba9`: go.work line) | 49119222062, green        | green                     |
-  | `client/v0.6.3`     | `e1ea884` | requires entitytag v0.6.3                           | 49119704544, green        | green                     |
-  | `metrics/v0.6.3`    | `d901569` | requires server v0.6.3 (`7396f35`: its `go.mod`)    | 49120088546, green        | green                     |
-  | `v0.7.2` (root)     | `a988131` | requires server v0.6.3; go.work back to one version | 49121147988, green        | 49121565180, green        |
+  | Tag                | Commit    | Tagged file change                                  | CI on that commit  | Tag run            |
+  | ------------------ | --------- | --------------------------------------------------- | ------------------ | ------------------ |
+  | `entitytag/v0.6.3` | `5b7596d` | none (its `go.mod` was already final)               | 49118322612, green | green              |
+  | `server/v0.6.3`    | `1f9da6d` | requires entitytag v0.6.3 (`012aba9`: go.work line) | 49119222062, green | green              |
+  | `client/v0.6.3`    | `e1ea884` | requires entitytag v0.6.3                           | 49119704544, green | green              |
+  | `metrics/v0.6.3`   | `d901569` | requires server v0.6.3 (`7396f35`: its `go.mod`)    | 49120088546, green | green              |
+  | `v0.7.2` (root)    | `a988131` | requires server v0.6.3; go.work back to one version | 49121147988, green | 49121565180, green |
 
   The GitHub Release v0.7.2 is Latest, not a draft, not a pre-release (`release.yml` run
   49121565122). Its body is the `[0.7.2]` section of `CHANGELOG.md`, compared line by line: 23 lines,
@@ -260,7 +261,69 @@ before it is in the reports `2026-12-13_01-00` and `2026-12-13_10-24`.
 23. **Triage the BuildFlow warnings that nobody gates on.** About 100 per run.
     Impact: Medium. Effort: S. Category: Quality.
     **→ routed to TODO_LIST, the "Triage the BuildFlow warnings that nobody gates on" row**
-The third ROADMAP line, "A release record per version", is covered by item 45 and by b7.
+24. **Keep the two negative-test harnesses in one shape.** Shared clone and cleanup, a directory of
+    their own under the cache. Impact: Low. Effort: S. Category: Cleanup.
+    **→ routed to TODO_LIST, the "Harness follow-ups" row**
+25. **Fix the BuildFlow result cache that reports a false clean.**
+    Impact: Low. Effort: S. Category: Quality.
+    **→ routed to TODO_LIST, the "Result-cache false-clean" row**
+26. **Fix audit-all's word-overlap harvest in the docs-gates repository.**
+    Impact: Low. Effort: S. Category: Quality.
+    **→ routed to TODO_LIST, the "audit-all counts an old item" row**
+27. **Write the tag message format and the signing key into the playbook.**
+    Impact: Low. Effort: S. Category: Documentation.
+    **→ routed to TODO_LIST, the "Tag message format and signing key in the playbook" row**
+28. **Purge the two struck TODO rows** after their source items are resolved.
+    Impact: Low. Effort: S. Category: Cleanup.
+    **→ routed to TODO_LIST, the "Purge the two struck TODO rows" row**
+29. **Correct the v0.7.1 release notes** if the owner wants the old Release touched.
+    Impact: Low. Effort: S. Category: Documentation.
+    **→ routed to TODO_LIST, the "Correct the v0.7.1 release notes" row**
+30. **Look at the pkg.go.dev pages of the new versions once.**
+    Impact: Low. Effort: S. Category: Documentation.
+    **→ routed to TODO_LIST, the "pkg.go.dev rendering of the new versions" row**
+31. **Finish the test, benchmark and fuzz batch** (benchstat tables, the no-drift proof, the 6466
+    ns/op outlier). Impact: Medium. Effort: M. Category: Quality.
+    **→ routed to TODO_LIST, the "Test/bench/fuzz batch" row**
+32. **Settle the CI and owner-posture batch** (erraudit in CI, the blocking default).
+    Impact: Medium. Effort: M. Category: Quality.
+    **→ routed to TODO_LIST, the "CI + owner-posture batch" row**
+33. **Finish the workflow and repository automation items** of the 2026-11-18 report.
+    Impact: Medium. Effort: M. Category: Quality.
+    **→ routed to TODO_LIST, the "Workflow + repo automation" row**
+34. **Write the documentation tier** (README sections, the CDN note, the conformance doc).
+    Impact: Medium. Effort: M. Category: Documentation.
+    **→ routed to TODO_LIST, the "Docs tier: README" row**
+35. **Measure the corpus at length 5 and 6.** Impact: Low. Effort: S. Category: Quality.
+    **→ routed to TODO_LIST, the "Corpus size: measure" row**
+36. **Prove the salvage result for whole list values in Lean.**
+    Impact: Low. Effort: M. Category: Feature.
+    **→ routed to TODO_LIST, the "Lean: a decomposition theorem for whole list values" row**
+37. **Track the evidence files the repository cites.** `reports/` is ignored.
+    Impact: Low. Effort: S. Category: Documentation.
+    **→ routed to TODO_LIST, the "Track the evidence files the repo cites" row**
+38. **Record the scratch-directory lesson in the crush-config repository.**
+    Impact: Low. Effort: S. Category: Documentation.
+    **→ routed to TODO_LIST, the "Cross-project lesson: an agent's scratch directory" row**
+39. **Find out what cleans `/tmp` on this host.** Impact: Low. Effort: S. Category: Quality.
+    **→ routed to TODO_LIST, the "Find out what cleans" row**
+40. **Review the `policy-vet` job after 30 days.** Impact: Low. Effort: S. Category: Quality.
+    **→ routed to TODO_LIST, the "30-day signal/noise review" row**
+41. **Write the process micro-policies** (archive-gate detector, before and after scoring).
+    Impact: Low. Effort: S. Category: Documentation.
+    **→ routed to TODO_LIST, the "Process micro-policies (M18)" row**
+42. **Shape the epics** (freshness design doc, client hooks spike, the v1.0.0 criteria).
+    Impact: Low. Effort: M. Category: Feature.
+    **→ routed to TODO_LIST, the "Epics: Theme 1 freshness design doc" row**
+43. **Build the automated staircase.** One command, five steps, stops at the first red result.
+    Impact: Medium. Effort: L. Category: Quality.
+    **→ routed to ROADMAP, the "An automated staircase" line**
+44. **Give releases provenance and a record.** Protected tags, published signatures, a verification
+    path, and a per-version record in the repository. Impact: Medium. Effort: L. Category:
+    Quality.
+    **→ routed to ROADMAP, the "Release provenance" line**
+
+The third ROADMAP line of theme 6, "A release record per version", is named in item 44 and in b7.
 
 ## g) Questions I cannot answer myself
 
