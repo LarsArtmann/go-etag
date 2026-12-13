@@ -65,7 +65,8 @@ tmp="$(mktemp -d "$cache/consumer-smoke.XXXXXX")" || fail "mktemp failed"
 # module cache, no workspace file, and whatever toolchain the modules ask for.
 export GOTOOLCHAIN=auto
 export GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org
-export GOPRIVATE= GONOSUMDB= GONOPROXY= GOFLAGS= GOWORK=off
+export GOPRIVATE='' GONOSUMDB='' GONOPROXY='' GOFLAGS=''
+export GOWORK=off
 export GOMODCACHE="$tmp/modcache"
 
 failed=0
@@ -144,7 +145,9 @@ func main() {
 }
 GO
 
-# Two GETs through the transport: the second is answered from the cache.
+# Two GETs through the transport, behind a handler that names a validator and
+# answers a conditional request with 304: the second response is rebuilt from
+# the cache and must still carry the body.
 smoke "$prefix/client" "$nested" '1' <<'GO'
 package main
 
@@ -158,7 +161,13 @@ import (
 )
 
 func main() {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("ETag", `"abc"`)
+		if r.Header.Get("If-None-Match") != "" {
+			w.WriteHeader(http.StatusNotModified)
+
+			return
+		}
 		_, _ = w.Write([]byte("hello"))
 	}))
 	defer server.Close()
@@ -166,13 +175,22 @@ func main() {
 	transport := etagclient.NewTransport(http.DefaultTransport, etagclient.Options{})
 	client := server.Client()
 	client.Transport = transport
+	intact := 0
 	for range 2 {
 		resp, err := client.Get(server.URL)
 		if err != nil {
 			panic(err)
 		}
-		_, _ = io.Copy(io.Discard, resp.Body)
+		body, _ := io.ReadAll(resp.Body)
 		_ = resp.Body.Close()
+		if resp.StatusCode == http.StatusOK && string(body) == "hello" {
+			intact++
+		}
+	}
+	if intact != 2 {
+		fmt.Println("bodies intact:", intact)
+
+		return
 	}
 	fmt.Println(transport.Stats().Hits)
 }
