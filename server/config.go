@@ -163,8 +163,52 @@ func (c ETagConfig) Validate() error {
 	return nil
 }
 
-// New returns middleware that generates ETag headers based on response body
-// content and handles If-None-Match conditional requests with 304 Not Modified.
+type resolvedConfig struct {
+	strength         Strength
+	maxBufferSize    int
+	hashFunc         func([]byte) string
+	skipIfPresent    bool
+	onError          func(*errorfamily.Error)
+	onETagGenerated  func(ETag)
+	on304            func(ETag)
+	onBufferOverflow func(int)
+	onFlush          func(*http.Request)
+	onHijack         func(*http.Request)
+}
+
+// resolveConfig applies the defaults that make a zero-value ETagConfig safe
+// even when the caller skips Validate: a nil HashFunc falls back to FNV-64a,
+// and a non-positive MaxBufferSize, which would disable the overflow guard in
+// Write and cause unbounded buffering, to the default size.
+func resolveConfig(cfg ETagConfig) *resolvedConfig {
+	hashFunc := cfg.HashFunc
+	if hashFunc == nil {
+		hashFunc = defaultHashFunc
+	}
+
+	maxBufferSize := cfg.MaxBufferSize
+	if maxBufferSize <= 0 {
+		maxBufferSize = defaultMaxBufferSize
+	}
+
+	return &resolvedConfig{
+		strength:         cfg.Strength,
+		maxBufferSize:    maxBufferSize,
+		hashFunc:         hashFunc,
+		skipIfPresent:    cfg.SkipIfPresent,
+		onError:          cfg.OnError,
+		onETagGenerated:  cfg.OnETagGenerated,
+		on304:            cfg.On304,
+		onBufferOverflow: cfg.OnBufferOverflow,
+		onFlush:          cfg.OnFlush,
+		onHijack:         cfg.OnHijack,
+	}
+}
+
+// resolvedConfig carries an ETagConfig with its defaults applied. New resolves
+// one per middleware, and every request's writer reads it through a pointer,
+// so no request repeats the clamping and the per-request writer stays small.
+//// content and handles If-None-Match conditional requests with 304 Not Modified.
 //
 // For GET and HEAD requests, the middleware buffers the response body,
 // computes an ETag, and compares it against the If-None-Match header using
