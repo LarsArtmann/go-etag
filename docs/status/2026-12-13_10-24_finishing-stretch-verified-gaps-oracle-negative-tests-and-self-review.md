@@ -114,7 +114,8 @@ closed.
   Medium. Root cause: report first, verify later.
 - **d5. I wrote a number into two documents that changes with every edit of them.** "audit-all
   prints 18" was stale within the hour (17). Severity: Low. Root cause: I copied the tool's output
-  before I understood it. Fix: both documents now carry the mechanism and the stable 22.
+  before I understood it. Fix: both documents now carry the mechanism and a stable count, which I
+  then got wrong by one (d13).
 - **d6. Two defects sat for a day behind nothing.** The gate leaked temporary files on every failed
   run, and a link was broken. The leak had no reporter; the link was a warning nobody reads.
   Severity: Low each. Fixed in a6 and a9.
