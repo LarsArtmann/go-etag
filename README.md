@@ -413,7 +413,7 @@ go get github.com/larsartmann/go-etag/entitytag   # entity-tag domain type (pack
 go get github.com/larsartmann/go-etag/metrics     # hook counters companion (package metrics) — pulls the server module
 ```
 
-All modules release together under one version (e.g. `server@v0.6.0` and `client@v0.6.0` are the same commit); import paths are unchanged from the single-module era.
+All modules release together under one version (for example `server@v0.6.3` and `client@v0.6.3`): each tag points at the commit where that module's `go.mod`/`go.sum` was finalized, and the module sources are identical across the staircase. Import paths are unchanged from the single-module era.
 
 ### Upgrading from v0.1.x
 
