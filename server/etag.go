@@ -19,13 +19,16 @@ type etagWriter struct {
 	maxBufferSize    int
 	hashFunc         func([]byte) string
 	skipIfPresent    bool
+	request          *http.Request
 	onError          func(*errorfamily.Error)
 	onETagGenerated  func(ETag)
 	on304            func(ETag)
 	onBufferOverflow func(int)
+	onFlush          func(*http.Request)
+	onHijack         func(*http.Request)
 }
 
-func newETagWriter(resp http.ResponseWriter, cfg ETagConfig) *etagWriter {
+func newETagWriter(resp http.ResponseWriter, cfg ETagConfig, req *http.Request) *etagWriter {
 	hashFunc := cfg.HashFunc
 	if hashFunc == nil {
 		hashFunc = defaultHashFunc
@@ -47,10 +50,13 @@ func newETagWriter(resp http.ResponseWriter, cfg ETagConfig) *etagWriter {
 		maxBufferSize:    maxBufferSize,
 		hashFunc:         hashFunc,
 		skipIfPresent:    cfg.SkipIfPresent,
+		request:          req,
 		onError:          cfg.OnError,
 		onETagGenerated:  cfg.OnETagGenerated,
 		on304:            cfg.On304,
 		onBufferOverflow: cfg.OnBufferOverflow,
+		onFlush:          cfg.OnFlush,
+		onHijack:         cfg.OnHijack,
 	}
 }
 
@@ -87,7 +93,7 @@ func (w *etagWriter) Write(b []byte) (int, error) {
 			w.onBufferOverflow(w.maxBufferSize)
 		}
 
-		w.Flush()
+		w.streamBuffered()
 
 		n, err := w.ResponseWriter.Write(b)
 		if err != nil {
@@ -215,13 +221,32 @@ func (w *etagWriter) Flush() {
 		return
 	}
 
+	w.reportAbandoned(w.onFlush)
+
+	w.streamBuffered()
+}
+
+func (w *etagWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+	w.reportAbandoned(w.onHijack)
+
 	w.markFlushed()
 
 	w.writeHeaderToUnderlying()
 
-	// Post-header-commit body writes are fundamentally unreportable: the
-	// handler has returned and the HTTP response is already in-flight.
-	// The error is classified and forwarded to OnError for observability.
+	return w.responseWrapper.Hijack()
+}
+
+// streamBuffered switches the writer into streaming mode: it commits the
+// buffered status header, writes the buffered body to the underlying
+// ResponseWriter and flushes. From here on no ETag is computed.
+func (w *etagWriter) streamBuffered() {
+	w.markFlushed()
+
+	w.writeHeaderToUnderlying()
+
+	// Once the status line is committed a failed body write can no longer
+	// reach the caller in a useful form. The error is classified and
+	// forwarded to OnError for observability.
 	if len(w.body) > 0 {
 		_, err := w.ResponseWriter.Write(w.body)
 		if err != nil {
@@ -234,12 +259,16 @@ func (w *etagWriter) Flush() {
 	w.responseWrapper.Flush()
 }
 
-func (w *etagWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
-	w.markFlushed()
+// reportAbandoned fires an OnFlush or OnHijack hook: a flush or hijack
+// called on the response abandons ETag generation, because everything after
+// it streams unbuffered. It fires at most once per response, and never for
+// a buffer overflow, which has its own hook in OnBufferOverflow.
+func (w *etagWriter) reportAbandoned(hook func(*http.Request)) {
+	if w.flushed || hook == nil {
+		return
+	}
 
-	w.writeHeaderToUnderlying()
-
-	return w.responseWrapper.Hijack()
+	hook(w.request)
 }
 
 // markFlushed transitions the writer into streaming mode by setting the

@@ -82,6 +82,23 @@ type ETagConfig struct {
 	// response; a handler-initiated Flush does not trigger it. If nil, no
 	// action is taken.
 	OnBufferOverflow func(int)
+
+	// OnFlush is called when a Flush on the response switches it to
+	// streaming mode before an entity tag could be set: the buffered bytes
+	// are written as they are and the response gets no ETag. The argument is
+	// the request, so the caller can name the route that flushed. It fires
+	// at most once per response. It does not fire for a buffer overflow
+	// (see OnBufferOverflow) nor for the middleware's own write at the end
+	// of a request. If nil, no action is taken.
+	OnFlush func(*http.Request)
+
+	// OnHijack is called when the handler takes the connection over with
+	// Hijack, which also leaves the response without an ETag. It fires
+	// before the hijack is handed to the underlying ResponseWriter, so it
+	// also fires when that writer cannot be hijacked. The argument is the
+	// request. It fires at most once per response. If nil, no action is
+	// taken.
+	OnHijack func(*http.Request)
 }
 
 // DefaultETagConfig returns an ETagConfig with sensible defaults: strong
@@ -97,6 +114,8 @@ func DefaultETagConfig() ETagConfig {
 		OnETagGenerated:  nil,
 		On304:            nil,
 		OnBufferOverflow: nil,
+		OnFlush:          nil,
+		OnHijack:         nil,
 	}
 }
 
@@ -153,7 +172,8 @@ func (c ETagConfig) Validate() error {
 // no body. On mismatch, it writes the buffered body with the ETag header.
 //
 // Responses exceeding MaxBufferSize are streamed without an ETag. Hijack and
-// Flush calls switch to streaming mode immediately.
+// Flush calls switch to streaming mode immediately. Each of the three reports
+// itself through its hook: OnBufferOverflow, OnHijack and OnFlush.
 func New(cfg ETagConfig) Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(resp http.ResponseWriter, req *http.Request) {
@@ -169,7 +189,7 @@ func New(cfg ETagConfig) Middleware {
 				return
 			}
 
-			writer := newETagWriter(resp, cfg)
+			writer := newETagWriter(resp, cfg, req)
 			next.ServeHTTP(writer, req)
 
 			writer.flush(req)
