@@ -147,8 +147,9 @@ pin_version="${pin_versions//go/}"
 lowest="$(printf '%s\n%s\n' "$go_directive" "$pin_version" | sort -V | head -1)"
 [ "$lowest" = "$go_directive" ] ||
 	fail "CI GOTOOLCHAIN pin ${pin_version} is below the go directive ${go_directive} - a pinned toolchain older than the modules' floor"
-# Pins MAY run ahead of the directive: the GO-2026-6859 closure pinned go1.27.4
-# while the five go.mod floors wait on the TODO_LIST #9 fleet-coordinated bump.
+# Pins MAY run ahead of the directive: stdlib-advisory closures pinned go1.27.4
+# (GO-2026-6859) and go1.27.5 (GO-2026-7049/7051/7052) while the five go.mod
+# floors wait on the TODO_LIST #9 fleet-coordinated bump.
 
 step "internal version train in sync (go.mod requires == go.work replaces)"
 train_versions="$(grep -hE '^[[:space:]]*github\.com/larsartmann/go-etag' "${GOMODS[@]}" |
