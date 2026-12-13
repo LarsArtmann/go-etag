@@ -151,7 +151,7 @@ The transport keeps the validator story airtight; the rest of the cache policy s
 - **`Skip` predicate** — exclude specific routes (SSE, large downloads, streaming)
 - **`MatchesIfMatch`** — exported helper for RFC 7232 §3.1 strong comparison (lost-update prevention)
 - **Buffer overflow handling** — responses exceeding `MaxBufferSize` stream without an ETag
-- **Hijack/Flush aware** — switches to streaming mode when the handler hijacks or flushes
+- **Hijack/Flush aware** — switches to streaming mode when the handler hijacks or flushes, and reports it through the `OnHijack` and `OnFlush` hooks
 - **Classified errors** via `go-error-family` for retry decisions
 - **Zero-value safe** — `ETagConfig{}` clamps to defaults (no unbounded buffering)
 - **High test coverage** with table-driven unit tests, fuzz tests, BDD-style RFC specs, and real-server integration tests
@@ -193,6 +193,8 @@ cfg := etag.ETagConfig{
     OnETagGenerated:  nil,                     // func(etag.ETag) — fires per computed tag
     On304:            nil,                     // func(etag.ETag) — fires per 304 Not Modified
     OnBufferOverflow: nil,                     // func(int) — fires when MaxBufferSize is exceeded
+    OnFlush:          nil,                     // func(*http.Request) — fires when a Flush drops the ETag
+    OnHijack:         nil,                     // func(*http.Request) — fires when the handler hijacks
 }
 
 // Validate checks for invalid field values. Call at startup.
@@ -214,10 +216,12 @@ handler := etag.New(cfg)(myHandler)
 | `OnETagGenerated`  | `func(ETag)`               | `nil`            | Fires each time the middleware computes and sets a new tag      |
 | `On304`            | `func(ETag)`               | `nil`            | Fires after a 304 is committed; the cache-hit signal            |
 | `OnBufferOverflow` | `func(int)`                | `nil`            | Fires once when a response exceeds MaxBufferSize (arg = limit)  |
+| `OnFlush`          | `func(*http.Request)`      | `nil`            | Fires once when a Flush leaves the response without an ETag    |
+| `OnHijack`         | `func(*http.Request)`      | `nil`            | Fires once when the handler takes the connection over          |
 
 ## Observability Hooks
 
-The library takes no telemetry dependency. Instead, three lifecycle hooks
+The library takes no telemetry dependency. Instead, five lifecycle hooks
 give any backend (OpenTelemetry, Prometheus, slog) full visibility in a few
 lines:
 
@@ -226,9 +230,16 @@ lines:
   `SkipIfPresent`.
 - `On304` — the cache hit. Fires after the 304 is committed, in addition to
   `OnETagGenerated` (which fires first).
-- `OnBufferOverflow` — a response silently degraded to streaming without an
-  ETag. Fires at most once per response; handler-initiated `Flush()` does not
-  fire it.
+- `OnBufferOverflow` — a response that exceeded `MaxBufferSize` and streamed
+  without an ETag. Fires at most once per response; a handler-initiated
+  `Flush()` does not fire it.
+- `OnFlush` — the case nothing else reports: a handler or framework called
+  `Flush()`, so the response streams without an ETag (templ pages, SSE,
+  chunked writes). Fires at most once per response, with the request, so the
+  hook can name the route that flushed.
+- `OnHijack` — the handler took the connection over, which leaves the response
+  without an ETag as well. Fires with the request, before the hijack reaches
+  the underlying writer.
 
 All hooks fire synchronously in the request goroutine; keep them fast and
 panic-free (net/http isolates panics the same way as handler panics). The
@@ -263,11 +274,13 @@ slog.Info("etag cache", "hit_ratio", counters.HitRatio())
 ```
 
 `Counters` exposes plain `atomic.Int64` fields (`Generated`, `NotModified`,
-`BufferOverflows`), a `Snapshot()` copy, and `HitRatio()` — the fraction of
-tag-computing responses answered 304 (`NotModified / Generated`; both hooks
-fire for a 304 on a computed tag, so `Generated` alone is the exact
-denominator). Exposition format stays yours: the package is metric-agnostic
-on purpose, so Prometheus, OpenTelemetry, or slog read the same counters.
+`BufferOverflows`, `Flushed`, `Hijacked`), a `Snapshot()` copy, and
+`HitRatio()` — the fraction of tag-computing responses answered 304
+(`NotModified / Generated`; both hooks fire for a 304 on a computed tag, so
+`Generated` alone is the exact denominator). A flushed, hijacked or overflowed
+response is outside that ratio: count it in its own counter. Exposition format
+stays yours: the package is metric-agnostic on purpose, so Prometheus,
+OpenTelemetry, or slog read the same counters.
 
 ## Strong vs Weak Validators
 

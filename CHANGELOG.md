@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ETagConfig.OnFlush` and `ETagConfig.OnHijack`, two hooks that end the silent case of streaming mode: a handler or framework that calls `Flush()` (templ pages, SSE, chunked writes) leaves the response without an ETag, and until now nothing reported it. `OnFlush func(*http.Request)` fires at most once per response when a Flush drops the ETag; `OnHijack func(*http.Request)` fires when the handler takes the connection over. Both receive the request, so a hook can name the route. A buffer overflow keeps reporting itself through `OnBufferOverflow` alone, and the middleware's own write at the end of a request fires neither.
+- `metrics.Counters` counts the two new hooks: `Flushed` and `Hijacked`, in `Snapshot()` as well. They stay outside `HitRatio()`, which counts tag-computing responses only.
 - `scripts/check-ci-toolchain.sh`, with negative tests in `scripts/test-check-ci-toolchain.sh`. The CI toolchain check that the release gate carried inline since v0.7.2 is its own script now, so its tests run the same file the gate runs. Seven planted faults must each fail it, on a throwaway clone of the committed HEAD: a missing pin step, a pin step placed before `setup-go`, a job-level `GOTOOLCHAIN`, a toolchain below the `go` directive, two workflow values, a pin step with a literal value, and a second workflow that uses `setup-go` without a pin.
 
 ### Changed
