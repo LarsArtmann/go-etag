@@ -25,9 +25,17 @@ script=scripts/check-lean-oracle.sh
 tmp=""
 keep=0
 
-fail() {
+# keep_logs: a failed run leaves its directory, with one log per case, and says where.
+keep_logs() {
 	keep=1
+	if [ -n "$tmp" ] && [ -d "$tmp" ]; then
+		printf 'test-check-lean-oracle: the logs are in %s\n' "$tmp" >&2
+	fi
+}
+
+fail() {
 	printf 'test-check-lean-oracle: FAIL: %s\n' "$*" >&2
+	keep_logs
 	exit 1
 }
 
@@ -188,7 +196,7 @@ fi
 if [ "$failed" = 0 ]; then
 	printf 'test-check-lean-oracle: OK (%s): every planted fault fails the gate, the clean clone passes\n' "$(git -C "$work" rev-parse --short HEAD)"
 else
-	keep=1
-	printf 'test-check-lean-oracle: FAIL: the logs are in %s\n' "$tmp" >&2
+	keep_logs
+	printf 'test-check-lean-oracle: FAIL: see the lines above\n' >&2
 fi
 exit "$failed"
