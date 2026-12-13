@@ -179,6 +179,10 @@ A first run before a4 measured -14.3, -15.0 and -16.9 percent. The middleware nu
   TODO_LIST rows 18 and 19 were written, the fifth when the CHANGELOG bullet on temporary files
   was. The fifth is moot in practice, since its logs are no longer in `/tmp`, but it still needs its
   inline verdict. The weakness is filed as TODO_LIST row 21.
+  Correction at 10:55 on 2026-12-13, from report `2026-12-13_10-24`, a10: the stable count is
+  23, not 22. A sixth old item passed the same word test before 00:58 and so was in neither
+  printed list: item 11 of `2026-09-11_03-40` (re-score AGENTS.md against the rubric). The gate
+  prints it again since rows 22 to 25 of the TODO_LIST were written.
 - **d5. The reports this repo cites are not in the repo.** Same cause as b3. The CHANGELOG entry of
   0.7.1 cites a benchmark file that no clone has.
 - **d6. The session was cut once more** by the context limit between the 2026-12-12 stretch and
