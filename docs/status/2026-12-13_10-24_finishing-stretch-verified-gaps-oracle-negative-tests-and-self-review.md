@@ -6,8 +6,9 @@ and noticed; the work before 01:05 is in report `2026-12-13_01-00`, whose open g
 closed.
 
 - **Verified in this stretch, by command:** every claim in section a. The negative-test script ran
-  on `b76665a` twice more at 10:30: once without `lake` on the PATH, so that it provided one through
-  nix, and once on a cold clone with no Lean build directory (58 seconds, load average 57 to 90).
+  on `b76665a` twice more while this report was written: once without `lake` on the PATH, so that
+  it provided one through nix, and once on a cold clone with no Lean build directory (58 seconds,
+  load average 57 to 90).
 - **Not verified:** anything on GitHub; no CI job ran. `docs/rfc9111-conformance.md` was not
   compared with rfc-editor.org; only RFC 7232 and RFC 9110 were. The BuildFlow warnings other than
   the broken link were read and counted, not triaged. Benchmark differences below 2 percent are
@@ -36,7 +37,8 @@ closed.
   rfc-editor.org copies on 2026-12-13: every quoted sentence matches.
 - **a4. The oracle gate has negative tests in the repository.** `scripts/test-check-lean-oracle.sh`
   clones the committed HEAD, plants eight faults one at a time and demands the gate's own failure
-  for each; the untouched clone must pass first. It prints twelve PASS lines and exits 0. Green on
+  for each; the untouched clone must pass first. It prints one PASS line per case (twelve with the
+  nix case on, eleven and one SKIP without) and exits 0. Green on
   `9b24879`, `17517c1`, `0b4f2f5` and `b76665a` (three ways: `lake` on the PATH, nix providing it,
   a cold clone).
 - **a5. The negative tests fail when they should.** Two altered copies of the script exit 1 and keep
@@ -164,7 +166,7 @@ closed.
    Category: Bug. **→ routed to TODO_LIST, the "audit-all counts an old item as harvested" row**
 10. **Compare the RFC 9111 conformance doc with the canonical text.** Impact: Medium. Effort: S.
     Category: Documentation. **→ routed to TODO_LIST, the "RFC 9111 conformance doc against the canonical text" row**
-11. **Triage the BuildFlow warnings that nobody gates on.** Impact: Medium. Effort: S to M.
+11. **Triage the BuildFlow warnings that nobody gates on.** Impact: Low. Effort: S to M.
     Category: Quality. **→ routed to TODO_LIST, the "Triage the BuildFlow warnings that nobody gates on" row**
 12. **Give the planted faults one home and the throwaway clone a directory outside of `/tmp`.**
     Impact: Low. Effort: S. Category: Cleanup. **→ routed to TODO_LIST, the "Harness follow-ups" row**
