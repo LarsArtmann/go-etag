@@ -3,7 +3,7 @@
 A Lean 4 package. No Go code imports it, it has no dependencies, and it uses
 no Mathlib. It exists to establish, with proof, what the `entitytag` parser
 does relative to RFC 7232 and RFC 9110 §13.1. The human account, including the
-four documented deviations, is [`docs/rfc7232-conformance.md`](../docs/rfc7232-conformance.md).
+four documented deviations, is [`docs/rfc7232-conformance.md`](../../docs/rfc7232-conformance.md).
 
 ## Layout
 
