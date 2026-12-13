@@ -18,11 +18,11 @@ closed.
 
 **Decisions of this stretch, taken without asking (veto any of them):**
 
-| Id     | Decision                                                                                                                                                                                  |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DEC-11 | The negative tests of the oracle gate are a committed script, `scripts/test-check-lean-oracle.sh`, and `scripts/check-lean-oracle.sh` got an `EXIT` trap for its temporary files.         |
-| DEC-12 | The weakness of audit-all is recorded as a TODO row for the docs-gates repository here, not filed there.                                                                                  |
-| DEC-13 | The stretch grew past its plan: six small steps became a new script, a gate fix, a link fix and five TODO rows. Each followed a finding; I decided each alone.                            |
+| Id     | Decision                                                                                                                                                                          |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DEC-11 | The negative tests of the oracle gate are a committed script, `scripts/test-check-lean-oracle.sh`, and `scripts/check-lean-oracle.sh` got an `EXIT` trap for its temporary files. |
+| DEC-12 | The weakness of audit-all is recorded as a TODO row for the docs-gates repository here, not filed there.                                                                          |
+| DEC-13 | The stretch grew past its plan: six small steps became a new script, a gate fix, a link fix and five TODO rows. Each followed a finding; I decided each alone.                    |
 
 ## a) FULLY DONE
 
