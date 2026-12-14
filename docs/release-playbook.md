@@ -59,7 +59,10 @@ across the staircase, which is all consumers ever see.
    staircase pushes the train tags it cannot read the sibling go.mod files
    from VCS and fails with "unknown revision", so the gate tolerates exactly
    that failure shape and MUST be re-run to full green after the staircase).
-   Cut the CHANGELOG as usual (`chore(release): cut CHANGELOG vX.Y.Z`).
+   Cut the CHANGELOG as usual (`chore(release): cut CHANGELOG vX.Y.Z`). A
+   negative test that reads `HEAD^` of the repository it runs in fails on a
+   CI checkout, which is one commit deep: v0.7.0's harness learned that the
+   hard way, so such a test builds its own repository.
 2. **Staircase, dependency-first — entitytag → server → client → metrics →
    root, one module per commit.** For each module in order, from its
    directory: move its sibling requires to the versions tagged by the steps
@@ -86,7 +89,12 @@ across the staircase, which is all consumers ever see.
    2026-12-13). One require per step keeps every intermediate commit
    building standalone and in the workspace, and each tidy finds its
    dependency's tag on the proxy. The train-sync gate is therefore red
-   between the first step and the root step, by design.
+   between the first step and the root step, by design. Run the manifest
+   edit, the standalone build and tests and the commit in ONE shell command:
+   the daemon commits every changed file within about three minutes and
+   captured the server and client steps of v0.7.0 before the named commit
+   could land (harmless, since a tag points at the commit where its
+   manifests finalize, whoever authored it, but the history reads poorly).
 3. **Bump the train for the next cycle:** after tagging, set the sibling
    requires in go.mod files and the replace versions in go.work to the NEXT
    dev version (or leave them at the just-released version and bump at the
@@ -159,6 +167,21 @@ replace directives stay banned (proxy-published repo).
   job ends by comparing the Go version that ran with the pin. Before a tag,
   `CI_RUN_REQUIRED=1 scripts/check-ci-run.sh` reads the newest CI run of the
   commit: a cut made on red CI ships the red with it.
+
+- **v0.7.0 + v0.8.0 (2026-12-14) ran the staircase with the CI-run check in
+  front of every tag:** entitytag `c989ae6` → server `3ac8aff` → client
+  `628b6ef` → metrics `3b8dbec` → root `005b794`. The gate was fully green
+  on the root release commit before its push (with `go work sync` real);
+  each tagged commit had a green CI run (49220519970, 49221609178,
+  49223214365, 49225022382, 49228520919); all five proxy `.info` hashes
+  equalled their tag commits; sum.golang.org signed all five, and the local
+  module hashes equal the signed records; the clean-room smoke printed
+  `true false`, `true true`, `1`, `1` and `true true`; the root tag fired
+  `release.yml` (run 49228520972) and the Release notes equal the `[0.8.0]`
+  section word for word. pkg.go.dev shows the new fields on both pages that
+  carry them (`ETagConfig.OnFlush`, `Counters.Flushed`). The release also
+  paid two old debts: the v0.7.0 GitHub Release lost its pre-release flag,
+  and issues #2, #5 and #6 are closed with evidence.
 
 ## v1.0.0 root-module deletion mini-staircase (seed, executed at the major)
 

@@ -399,21 +399,21 @@ branch on failing component — see `ExampleCode`, `ExampleDomainOf`, and
 
 ## Benchmarks
 
-Measured on AMD Ryzen AI MAX+ 395:
+Measured on AMD Ryzen AI MAX+ 395 on 2026-12-14 (Go 1.27.4, `-count=6`, on a quiet machine; a second pass agreed within 3 percent):
 
 | Benchmark                         | ns/op | B/op | allocs/op |
 | --------------------------------- | ----- | ---- | --------- |
-| Full middleware (GET + body)      | 566   | 1192 | 13        |
-| Full middleware (GET + 304 match) | 668   | 1232 | 15        |
-| `MatchesIfNoneMatch` (single tag) | 69    | 40   | 2         |
-| `MatchesIfNoneMatch` (3-tag list) | 182   | 232  | 4         |
+| Full middleware (GET + body)      | 734   | 1160 | 13        |
+| Full middleware (GET + 304 match) | 893   | 1200 | 15        |
+| `MatchesIfNoneMatch` (single tag) | 77    | 40   | 2         |
+| `MatchesIfNoneMatch` (3-tag list) | 214   | 232  | 4         |
 
 Client transport (`go test -bench=. ./client/`):
 
 | Benchmark                       | ns/op | B/op | allocs/op |
 | ------------------------------- | ----- | ---- | --------- |
-| `Transport` fresh 200 (store)   | 1885  | 2160 | 18        |
-| `Transport` 304 rebuild (cache) | 1259  | 2160 | 18        |
+| `Transport` fresh 200 (store)   | 1846  | 2576 | 21        |
+| `Transport` 304 rebuild (cache) | 1828  | 2576 | 21        |
 
 The middleware adds sub-microsecond overhead per request. For a typical API returning small JSON payloads, the ETag computation and If-None-Match matching are negligible compared to network I/O; on the client side, one cache rebuild costs less than a single network round trip by three orders of magnitude.
 

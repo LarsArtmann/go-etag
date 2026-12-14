@@ -195,7 +195,7 @@ reports only what that session did and noticed. The work before it is in the rep
 
 1. **Sweep the consumers to v0.6.3 and v0.7.2.** The fix is on the proxy; 152 `go.mod` files still
    require an older version. Impact: High. Effort: L. Category: Bug.
-   **→ routed to TODO_LIST, the "Consumer sweep to v0.6.3 and v0.7.2" row**
+   **→ routed to TODO_LIST, the "Consumer sweep to v0.7.0 and v0.8.0" row** (re-pointed on 2026-12-14, when the row's title changed with the new release)
 2. **Restore the daemon's message endpoint.** Every repository gets heuristic commits until then.
    Impact: High. Effort: S. Category: Quality.
    **→ routed to TODO_LIST, the "LLM endpoint refused: every commit is a heuristic one" row**
@@ -222,7 +222,7 @@ reports only what that session did and noticed. The work before it is in the rep
    Impact: Medium. Effort: S. Category: Quality.
    **→ routed to TODO_LIST, the "CI job for the Lean oracle" row**
 10. **Close GO-2026-6859 beyond the CI pin.** The local toolchain is still go1.27.4.
-    Impact: Medium. Effort: M. Category: Bug.
+    Impact: Medium. Effort: M. Category: Bug. Since the release of 2026-12-14 the sweep targets v0.7.0 and v0.8.0.
     **→ routed to TODO_LIST, the "GO-2026-6859 / CVE-2026-97054" row**
 11. **Decide the commit message policy for releases under the daemon.** Question 1.
     Impact: Medium. Effort: S. Category: Quality.
@@ -278,49 +278,49 @@ reports only what that session did and noticed. The work before it is in the rep
 28. ~~**Purge the two struck TODO rows** after their source items are resolved.
     Impact: Low. Effort: S. Category: Cleanup.~~ done 2026-12-14 (rows 17 and 20 left the list after their source items were resolved)
     ~~**→ routed to TODO_LIST, the "Purge the two struck TODO rows" row**~~ (that row is done and left the list)
-29. **Correct the v0.7.1 release notes** if the owner wants the old Release touched.
+    ~~29. **Correct the v0.7.1 release notes** if the owner wants the old Release touched.~~ done on 2026-12-14: a correction line is appended to the v0.7.1 Release notes.
     Impact: Low. Effort: S. Category: Documentation.
-    **→ routed to TODO_LIST, the "Correct the v0.7.1 release notes" row**
-30. ~~**Look at the pkg.go.dev pages of the new versions once.**
+    ~~**→ routed to TODO_LIST, the "Correct the v0.7.1 release notes" row**~~ (done on 2026-12-14; the row left the list)
+29. ~~**Look at the pkg.go.dev pages of the new versions once.**
     Impact: Low. Effort: S. Category: Documentation.~~ done 2026-12-14 (the pages of root v0.7.2 and of the four nested v0.6.3 modules render, each published Dec 13, 2026; every nested page carries the banner "not in the latest version of its module" while the root shim runs one minor ahead)
     ~~**→ routed to TODO_LIST, the "pkg.go.dev rendering of the new versions" row**~~ (that row is done and left the list)
-31. **Finish the test, benchmark and fuzz batch** (benchstat tables, the no-drift proof, the 6466
+30. **Finish the test, benchmark and fuzz batch** (benchstat tables, the no-drift proof, the 6466
     ns/op outlier). Impact: Medium. Effort: M. Category: Quality.
     **→ routed to TODO_LIST, the "Test/bench/fuzz batch" row**
-32. **Settle the CI and owner-posture batch** (erraudit in CI, the blocking default).
+31. **Settle the CI and owner-posture batch** (erraudit in CI, the blocking default).
     Impact: Medium. Effort: M. Category: Quality.
     **→ routed to TODO_LIST, the "CI + owner-posture batch" row**
-33. **Finish the workflow and repository automation items** of the 2026-11-18 report.
+32. **Finish the workflow and repository automation items** of the 2026-11-18 report.
     Impact: Medium. Effort: M. Category: Quality.
     **→ routed to TODO_LIST, the "Workflow + repo automation" row**
-34. **Write the documentation tier** (README sections, the CDN note, the conformance doc).
+33. **Write the documentation tier** (README sections, the CDN note, the conformance doc).
     Impact: Medium. Effort: M. Category: Documentation.
     **→ routed to TODO_LIST, the "Docs tier: README" row**
-35. **Measure the corpus at length 5 and 6.** Impact: Low. Effort: S. Category: Quality.
+34. **Measure the corpus at length 5 and 6.** Impact: Low. Effort: S. Category: Quality.
     **→ routed to TODO_LIST, the "Corpus size: measure" row**
-36. **Prove the salvage result for whole list values in Lean.**
+35. **Prove the salvage result for whole list values in Lean.**
     Impact: Low. Effort: M. Category: Feature.
     **→ routed to TODO_LIST, the "Lean: a decomposition theorem for whole list values" row**
-37. **Track the evidence files the repository cites.** `reports/` is ignored.
+36. **Track the evidence files the repository cites.** `reports/` is ignored.
     Impact: Low. Effort: S. Category: Documentation.
     **→ routed to TODO_LIST, the "Track the evidence files the repo cites" row**
-38. **Record the scratch-directory lesson in the crush-config repository.**
+37. **Record the scratch-directory lesson in the crush-config repository.**
     Impact: Low. Effort: S. Category: Documentation.
     **→ routed to TODO_LIST, the "Cross-project lesson: an agent's scratch directory" row**
-39. **Find out what cleans `/tmp` on this host.** Impact: Low. Effort: S. Category: Quality.
+38. **Find out what cleans `/tmp` on this host.** Impact: Low. Effort: S. Category: Quality.
     **→ routed to TODO_LIST, the "Find out what cleans" row**
-40. **Review the `policy-vet` job after 30 days.** Impact: Low. Effort: S. Category: Quality.
+39. **Review the `policy-vet` job after 30 days.** Impact: Low. Effort: S. Category: Quality.
     **→ routed to TODO_LIST, the "30-day signal/noise review" row**
-41. **Write the process micro-policies** (archive-gate detector, before and after scoring).
+40. **Write the process micro-policies** (archive-gate detector, before and after scoring).
     Impact: Low. Effort: S. Category: Documentation.
     **→ routed to TODO_LIST, the "Process micro-policies (M18)" row**
-42. **Shape the epics** (freshness design doc, client hooks spike, the v1.0.0 criteria).
+41. **Shape the epics** (freshness design doc, client hooks spike, the v1.0.0 criteria).
     Impact: Low. Effort: M. Category: Feature.
     **→ routed to TODO_LIST, the "Epics: Theme 1 freshness design doc" row**
-43. **Build the automated staircase.** One command, five steps, stops at the first red result.
+42. **Build the automated staircase.** One command, five steps, stops at the first red result.
     Impact: Medium. Effort: L. Category: Quality.
     **→ routed to ROADMAP, the "An automated staircase" line**
-44. **Give releases provenance and a record.** Protected tags, published signatures, a verification
+43. **Give releases provenance and a record.** Protected tags, published signatures, a verification
     path, and a per-version record in the repository. Impact: Medium. Effort: L. Category:
     Quality.
     **→ routed to ROADMAP, the "Release provenance" line**

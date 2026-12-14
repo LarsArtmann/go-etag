@@ -117,7 +117,7 @@ v0.6.3 and v0.7.2 is the previous report's.
    minutes later) and Workflow Policy (`scripts/test-check-ci-toolchain.sh: line 248: trash: command
    not found`). Both causes are fixed in the tree (`1c2910e`, `a4a793e`, `f2de0f7`), and the
    harnesses pass on a PATH without `trash`. The three commits are not pushed, so GitHub has not
-   proven it. Remaining: a push and one read of the run (g2). Effort: S.
+   proven it. ~~Remaining: a push and one read of the run (g2). Effort: S.~~ done — pushed on 2026-12-14 after the second harness got its own fix (`d0674a0`: `HEAD^` does not exist on a one-commit-deep CI checkout); run 49219211099 on `049bb76` concluded success.
 2. **The release gate is green on this tree.** `GOTOOLCHAIN=auto bash scripts/pre-release-check.sh`
    from 03:22:51 to 03:25:20 on `f2de0f7` plus the working tree: `ALL LOCAL GATES GREEN.`, exit 0.
    Build, vet and race tests in all five modules; lint 0 issues five times; format clean; the error
@@ -145,16 +145,15 @@ v0.6.3 and v0.7.2 is the previous report's.
 
 4. **The working tree is uncommitted.** About twenty files, among them the five renames into
    `docs/status/archived/`, `TODO_LIST.md` and the five files of a8. The daemon sweeps on its own;
-   I do not commit.
+   I do not commit. done — the daemon committed them as `1c1d141`.
 
 ## c) NOT STARTED
 
-1. **The release of the two hooks** (row 61): waits for the owner's go, then for a green CI run on
-   the pushed tree.
+1. ~~**The release of the two hooks** (row 61): waits for the owner's go, then for a green CI run on the pushed tree.~~ done — released on 2026-12-14 after the owner's go: `entitytag/v0.7.0` at `c989ae6`, `server/v0.7.0` at `3ac8aff`, `client/v0.7.0` at `628b6ef`, `metrics/v0.7.0` at `3b8dbec`, root `v0.8.0` at `005b794`; every tagged commit had a green CI run, and the consumer gates passed (`docs/release-playbook.md`).
 2. **The consumer sweep to v0.6.3 and v0.7.2** (row 26): 21 direct consumers; not touched.
-3. **Writes on GitHub** (g3): closing #6, commenting on #2 and #5.
+3. ~~**Writes on GitHub** (g3): closing #6, commenting on #2 and #5.~~ done — #6, #2 and #5 are closed with their evidence; the v0.7.0 Release lost its pre-release flag; the v0.7.1 notes carry a correction line.
 4. **The other 48 TODO rows**, the top twenty-one ranked in section f. None was started; the list says why each is open.
-5. **The README benchmark table** (row 60): its middleware rows predate v0.7.2.
+5. ~~**The README benchmark table** (row 60): its middleware rows predate v0.7.2.~~ done — measured again on 2026-12-14 on the quiet machine, with the date in the table.
 
 ## d) TOTALLY FUCKED UP!
 
@@ -191,7 +190,7 @@ v0.6.3 and v0.7.2 is the previous report's.
    the file; the gate linted it half-rewritten and exited 1 after 33 minutes (b2). The second run
    is the one that counts.
 7. **The README benchmark table is stale and was stale before today** (row 60): 1192 and 1232
-   bytes for the two middleware rows, where the tree allocates 1160 and 1200.
+   bytes for the two middleware rows, where the tree allocates 1160 and 1200. Fixed on 2026-12-14 (c5).
 8. **The release of 2026-12-13 is 18 commits named `chore: auto-commit N changed file(s)`** (row
    38), and the daemon's message endpoint still refuses (row 39).
 9. **The hooks made `metrics` unbuildable without the workspace, and a day passed before anything
@@ -199,7 +198,15 @@ v0.6.3 and v0.7.2 is the previous report's.
    release gate and CI build in workspace mode, so the only step that loads packages hermetically,
    BuildFlow's `cqrs-lint`, was the one to find it, and only because the full mode ran at the end.
    Root cause: an API that a dependent uses lands in the tree before the staircase tags its module.
-   Mitigation: the fact is in `AGENTS.md` now; row 63 would make the release gate announce it.
+   Mitigation: the fact is in `AGENTS.md` now; row 63 would make the release gate announce it. Cleared by the v0.7.0 staircase on 2026-12-14.
+
+10. **A scripted edit put one report's text into another report's file (2026-12-14, the release
+    session).** done — while this report's arrows were re-pointed to a renamed backlog row, this
+    file briefly held the text of the report `2026-12-13_20-59` (commit `3fdfcf2`, local only at
+    the time). Restored from `7c2f4d7` before the push. The docs gates caught it: the wrong file
+    failed on items it never held, and its first line named the other report. Root cause not
+    found; the same script form, run on scratch copies, behaved. Lesson: one file per script, and
+    read the first line back after every write.
 
 ## e) WHAT WE SHOULD IMPROVE! (what I forgot, what I could have done better)
 
@@ -231,74 +238,73 @@ v0.6.3 and v0.7.2 is the previous report's.
 
 ## f) Top things to get done next (ranked; each has its row)
 
-1. **Release the two hooks** as nested v0.7.0 and root v0.8.0, after a green CI run on the pushed
-   tree. Impact: High. Effort: S. Category: Release.
-   **→ routed to TODO_LIST, the "Release the two new hooks" row**
-2. **Sweep the consumers to v0.6.3 and v0.7.2.** The parser fix is in every consumer's interest.
-   Impact: High. Effort: L. Category: Bug.
-   **→ routed to TODO_LIST, the "Consumer sweep to v0.6.3 and v0.7.2" row**
+~~1. **Release the two hooks** as nested v0.7.0 and root v0.8.0, after a green CI run on the pushed tree.~~ Impact: High. Effort: S. Category: Release. Done on 2026-12-14.
+**→ routed to TODO_LIST, the "Release the two new hooks" row**
+2. **Sweep the consumers to v0.6.3 and v0.7.2.** The parser fix is in every consumer's interest. Since the release of 2026-12-14 the sweep targets v0.7.0 and v0.8.0.
+Impact: High. Effort: L. Category: Bug.
+**→ routed to TODO_LIST, the "Consumer sweep to v0.7.0 and v0.8.0" row** (re-pointed on 2026-12-14, when the row's title changed with the new release)
 3. **Fix the daemon's message endpoint.** Every commit is a heuristic one until then.
-   Impact: High. Effort: S. Category: Quality.
-   **→ routed to TODO_LIST, the "(repo: pma) LLM endpoint refused: every commit is a heuristic one" row**
+Impact: High. Effort: S. Category: Quality.
+**→ routed to TODO_LIST, the "(repo: pma) LLM endpoint refused: every commit is a heuristic one" row**
 4. **Record the fleet lesson about train bumps under a build-gated daemon.**
-   Impact: High. Effort: S. Category: Documentation.
-   **→ routed to TODO_LIST, the "(repo: crush-config) Fleet lesson: train bumps under a build-gated daemon" row**
+Impact: High. Effort: S. Category: Documentation.
+**→ routed to TODO_LIST, the "(repo: crush-config) Fleet lesson: train bumps under a build-gated daemon" row**
 5. **Decide whether the parser leniencies D2 and D3 are contract or debt.** Owner decision.
-   Impact: High. Effort: S. Category: Feature.
-   **→ routed to TODO_LIST, the "are the parser leniencies D2 and D3 contract or debt" row**
+Impact: High. Effort: S. Category: Feature.
+**→ routed to TODO_LIST, the "are the parser leniencies D2 and D3 contract or debt" row**
 6. **Protect the tags with a ruleset.** Impact: Medium. Effort: S. Category: Quality.
-   **→ routed to TODO_LIST, the "Tag protection ruleset" row**
+**→ routed to TODO_LIST, the "Tag protection ruleset" row**
 7. **Close GO-2026-6859 beyond the CI pin.** Impact: Medium. Effort: M. Category: Bug.
-   **→ routed to TODO_LIST, the "GO-2026-6859 / CVE-2026-97054" row**
+**→ routed to TODO_LIST, the "GO-2026-6859 / CVE-2026-97054" row**
 8. **Add a CI job for the art-dupl clone gate.** The gate was red for a day and only a full run
-   found it. Impact: Medium. Effort: S. Category: Quality.
-   **→ routed to TODO_LIST, the "CI job for the art-dupl clone gate" row**
+found it. Impact: Medium. Effort: S. Category: Quality.
+**→ routed to TODO_LIST, the "CI job for the art-dupl clone gate" row**
 9. **Add a CI job for the Lean oracle.** Impact: Medium. Effort: S. Category: Quality.
-   **→ routed to TODO_LIST, the "CI job for the Lean oracle" row**
+**→ routed to TODO_LIST, the "CI job for the Lean oracle" row**
 10. **Settle the commit message policy for releases under the daemon.** Impact: Medium. Effort: S.
-    Category: Quality.
-    **→ routed to TODO_LIST, the "Commit message policy for releases under the daemon" row**
+Category: Quality.
+**→ routed to TODO_LIST, the "Commit message policy for releases under the daemon" row**
 11. **Update the go-release skill for a build-gated commit daemon.** Impact: Medium. Effort: S.
-    Category: Documentation.
-    **→ routed to TODO_LIST, the "(repo: SKILLS) Update the go-release skill for a build-gated commit daemon" row**
+Category: Documentation.
+**→ routed to TODO_LIST, the "(repo: SKILLS) Update the go-release skill for a build-gated commit daemon" row**
 12. **Commit a script for one staircase step.** Impact: Medium. Effort: M. Category: Quality.
-    **→ routed to TODO_LIST, the "A script for one staircase step" row**
+**→ routed to TODO_LIST, the "A script for one staircase step" row**
 13. **Commit a list of the direct consumers.** Impact: Medium. Effort: M. Category: Documentation.
-    **→ routed to TODO_LIST, the "A committed list of the direct consumers" row**
+**→ routed to TODO_LIST, the "A committed list of the direct consumers" row**
 14. **Finish the consumer follow-ups of the v0.6.0 sweep.** Impact: High. Effort: M. Category: Bug.
-    **→ routed to TODO_LIST, the "Consumer follow-ups from the v0.6.0 sweep" row**
+**→ routed to TODO_LIST, the "Consumer follow-ups from the v0.6.0 sweep" row**
 15. **Root-cause the GOMODCACHE read-only-dir corruption.** Impact: Medium. Effort: M. Category: Bug.
-    **→ routed to TODO_LIST, the "Root-cause the GOMODCACHE read-only-dir corruption" row**
+**→ routed to TODO_LIST, the "Root-cause the GOMODCACHE read-only-dir corruption" row**
 16. **File the two tool findings upstream:** the flagless nolint-audit verdict and dprint's code-span
-    spacing. Impact: Low. Effort: S. Category: Quality.
-    **→ routed to TODO_LIST, the "File the flagless nolint-audit false-stale verdict upstream" row and the "File the code-span spacing behaviour upstream" row**
+spacing. Impact: Low. Effort: S. Category: Quality.
+**→ routed to TODO_LIST, the "File the flagless nolint-audit false-stale verdict upstream" row and the "File the code-span spacing behaviour upstream" row**
 17. **Fix audit-all's word-overlap harvest and purge's partly struck rows** in the docs-gates
-    repository. Impact: Low. Effort: S. Category: Quality.
-    **→ routed to TODO_LIST, the "audit-all counts an old item" row and the "`purge` collects rows that are only partly struck" row**
+repository. Impact: Low. Effort: S. Category: Quality.
+**→ routed to TODO_LIST, the "audit-all counts an old item" row and the "`purge` collects rows that are only partly struck" row**
 18. **Track the evidence files the repository cites.** The gate and the CHANGELOG name files that
-    git ignores. Impact: Low. Effort: S. Category: Cleanup.
-    **→ routed to TODO_LIST, the "Track the evidence files the repo cites" row**
+git ignores. Impact: Low. Effort: S. Category: Cleanup.
+**→ routed to TODO_LIST, the "Track the evidence files the repo cites" row**
 19. **Decide what leaves `AGENTS.md` before the next line breaks the gate.** Impact: Low. Effort: S.
-    Category: Documentation.
-    **→ routed to TODO_LIST, the "AGENTS.md at 219 of 220 lines" row**
-20. **Re-measure the README benchmark table on a quiet machine.** Impact: Low. Effort: S.
-    Category: Documentation.
-    **→ routed to TODO_LIST, the "Re-measure the README benchmark table on a quiet machine at the next release" row**
+Category: Documentation.
+**→ routed to TODO_LIST, the "AGENTS.md at 219 of 220 lines" row**
+~~20. **Re-measure the README benchmark table on a quiet machine.**~~ Impact: Low. Effort: S. Done on 2026-12-14.
+Category: Documentation.
+~~**→ routed to TODO_LIST, the "Re-measure the README benchmark table on a quiet machine at the next release" row**~~ (done on 2026-12-14; the row left the list)
 21. **Make the release gate announce a dependent that needs an unreleased sibling.** Impact: Low.
-    Effort: S. Category: Quality.
-    **→ routed to TODO_LIST, the "Make the release gate announce a dependent that needs an unreleased sibling" row**
+Effort: S. Category: Quality.
+**→ routed to TODO_LIST, the "Make the release gate announce a dependent that needs an unreleased sibling" row**
 
 ## g) Questions I cannot answer myself
 
 1. **Release the hooks now?** `OnFlush` and `OnHijack` grow the server API, so the next release is
    nested v0.7.0 and root v0.8.0 (a new minor, like v0.6.0 and v0.7.0). The tree is ready apart from
-   b2 and b3. I did not start a release, because a release is the owner's call.
+   b2 and b3. I did not start a release, because a release is the owner's call. Answered on 2026-12-14 ("do all you think is right"): released.
 2. **May I push?** Three commits that fix the red CI are local (`1c2910e`, `a4a793e`, `f2de0f7`), and
    the daemon's sweep of this report will add more. I do not push unless asked. Say "push" and I
-   push and read the run; otherwise the daemon's next push is the proof.
+   push and read the run; otherwise the daemon's next push is the proof. Answered on 2026-12-14: pushed.
 3. **May I write on GitHub?** Closing #6 (resolved by two staircases), a comment on #2 (fixed in
    the tree, ships with the next release) and one on #5 (repaired on 2026-11-18), and: should the
-   v0.7.0 Release lose its pre-release flag, or stay as it was created?
+   v0.7.0 Release lose its pre-release flag, or stay as it was created? Answered on 2026-12-14: all three issues are closed, the v0.7.0 Release lost its pre-release flag, and the v0.7.1 notes carry a correction line.
 4. **Four ratifications are carried in the banners of the archived reports:** (a) the parity gate
    lets CI pins run ahead of the `go` directive (generalized on 2026-11-17, every release since ran
    through it, nobody ratified it in words); (b) three decisions of 2026-11-17 (govulncheck routed,

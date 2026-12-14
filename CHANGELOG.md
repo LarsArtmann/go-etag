@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Nothing yet.
+- The README benchmark table was measured again on 2026-12-14 on a quiet machine (Go 1.27.4, `-count=6`, two passes within 3 percent of each other). The client rows had shown 2160 bytes and 18 allocations; the transport has allocated 2576 bytes in 21 allocations since at least 2026-09-11. The middleware rows now carry the 1160 and 1200 bytes of the shared-configuration writer instead of 1192 and 1232, and every row carries the date it was measured.
 
 ### Fixed
 
