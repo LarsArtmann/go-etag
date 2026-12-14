@@ -50,6 +50,23 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# discard: trash a file this script created, or remove it outright where no
+# trash exists. A CI runner has none, and the path is inside the throwaway
+# clone of this run, never outside it.
+discard() {
+	case "$1" in
+	"$work"/*) ;;
+	*)
+		fail "refusing to discard $1: not inside $work"
+		;;
+	esac
+	if command -v trash >/dev/null 2>&1; then
+		trash "$1"
+	else
+		rm -f -- "$1"
+	fi
+}
+
 # A directory of this script's own under the cache: a temp directory that
 # something cleans mid-run would fail the run for no reason.
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/etag"
@@ -245,7 +262,7 @@ printf '%s\n' 'name: unpinned' 'on: push' 'jobs:' '  build:' '    runs-on: ubunt
 	'      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5' \
 	'        with:' '          go-version-file: go.mod' >"$work/$other"
 run workflow-without-pin 1 "$other needs exactly one workflow-level 'GO_TOOLCHAIN: goX.Y.Z' line"
-trash "$work/$other"
+discard "$work/$other"
 
 # The untouched clone passes again: every case restored what it changed.
 run restored-clone 0 ''
