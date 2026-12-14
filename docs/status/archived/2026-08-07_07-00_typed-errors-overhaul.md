@@ -124,7 +124,7 @@ Nothing. Everything compiles, all tests pass, audit is clean. No regressions int
 3. ~~Update CHANGELOG.md `[Unreleased]` with all changes~~ done (shipped in the v0.1.0 entry)
 4. Add test verifying hijack errors include `writer_type` context — open (see C.1)
 5. ~~Add test verifying all 5 template registrations produce expected fields~~ done at `c759373`
-6. Add context (`body_size`, `status`) to `reportWriteErr` for better observability — open (see C.4)
+6. Add context (`body_size`, `status`) to `reportWriteErr` for better observability — open (see C.4) **→ routed to TODO_LIST, the "Richer context on the post-commit write error" row**
 7. ~~Consider renaming `OnError` to `OnWriteError` for precision~~ **Won't implement — name shipped in v0.1.0/v0.2.0; the flush-only scope is documented in AGENTS.md instead**
 
 ### Medium Priority
@@ -132,7 +132,7 @@ Nothing. Everything compiles, all tests pass, audit is clean. No regressions int
 8. Add a doc comment example showing `OnError` usage with logging — open (README documents the hook; no dedicated example)
 9. Add a doc comment example showing `ErrInvalidConfig` + `errors.Is` usage — open
 10. Benchmark `OnError` callback overhead (nil vs. set) — open (see C.5)
-11. Consider `Validate()` returning a multi-error if multiple fields are invalid (future-proofing for more config fields) — open (low)
+11. Consider `Validate()` returning a multi-error if multiple fields are invalid (future-proofing for more config fields) — open (low) **→ routed to TODO_LIST, the "Decide whether `Validate` reports every invalid field or only the first" row**
 12. Add `Validate` test for `HashFunc == nil` (currently valid — defaults to fnv — but should be documented) — open (the nil default is documented in README's config table)
 13. Document the sentinel clone pattern in AGENTS.md (sentinels are templates, `WithContext*` clones) — open (low)
 14. ~~Consider adding `WithHTTPStatus` to `ErrInvalidConfig` (Rejection defaults to 400, which is correct, but explicit is better)~~ **Won't implement — default is correct; no consumer demand**
@@ -146,7 +146,7 @@ Nothing. Everything compiles, all tests pass, audit is clean. No regressions int
 19. Consider a `ValidateAll()` or `ValidateFields()` method that returns all validation errors at once — open (low)
 20. Add GoDoc examples for the error types (`ExampleErrInvalidConfig`, etc.) — open
 21. Consider an `ErrHashWriteFailed` sentinel for the panic case (currently only a code constant) — open (low)
-22. Evaluate whether `OnError` should be called for `WriteHeader` failures (currently not handled at all) — open (low)
+22. ~~Evaluate whether `OnError` should be called for `WriteHeader` failures (currently not handled at all) — open (low)~~ **Won't implement — `http.ResponseWriter.WriteHeader` returns no error; a failed header write surfaces on the next `Write`, which reports it through `OnError`**
 23. ~~Consider adding metrics integration hooks beyond `OnError` (e.g., `OnETagGenerated`, `On304`)~~ done at `5f7a97b` (shipped in v0.2.0)
 24. ~~Review the `testutil_test.go` unused `assertBodyContains` function — remove it~~ done at `15114b3`
 25. ~~Review the `testutil_test.go` `unparam` warning on `newTestRequest` — `path` always receives `"/"`~~ done at `15114b3`

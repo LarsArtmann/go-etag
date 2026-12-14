@@ -108,7 +108,7 @@ Ranked roughly by impact. Bounded + short-term → TODO_LIST candidates; the res
 32. go-error-family feature request candidate: template placeholder validation helpers — 09-28 f#38.
 33. Run `erraudit --no-suppress` + `erraudit nolint-audit .` on the next error-surface change — 09-28 f#9; 19-11 f#47.
 34. gosec sanity: `Code`/`Domain` accept arbitrary strings; confirm no template-injection surface in errorfamily rendering — 09-28 f#21.
-35. Identify which session/tool initiated the 1.27.1 bump and why it bypassed a build gate — 19-11 f#5.
+~~35. Identify which session/tool initiated the 1.27.1 bump and why it bypassed a build gate — 19-11 f#5.~~ **moot — the owner's ruling of 2026-11-18 settled every directive at minor-form `go 1.27` and undid the 1.27.1 floor, so there is no bump left to explain (AGENTS.md, Commands)**
 36. Design a build-gate so go.mod commits cannot land red (hook or sweep rule) — 19-11 f#48.
 
 **ROADMAP themes (large, demand-gated)**

@@ -1,6 +1,7 @@
 package etag
 
 import (
+	"errors"
 	"net/http"
 	"testing"
 
@@ -90,6 +91,40 @@ func TestRegisterErrorClassifications_RegistersAllTemplates(t *testing.T) {
 	for _, code := range codes {
 		if _, ok := errorTemplates[code]; !ok {
 			t.Errorf("errorTemplates is missing an entry for code %q", code)
+		}
+	}
+}
+
+// TestNewInvalidConfig_ReturnsFreshInstances pins the property the Validate
+// path relies on: every call hands out its own instance, so context added to
+// one invalid-config error never shows up on another, and each still matches
+// the sentinel by code and family.
+func TestNewInvalidConfig_ReturnsFreshInstances(t *testing.T) {
+	t.Parallel()
+
+	first := newInvalidConfig()
+	second := newInvalidConfig()
+
+	if first == second {
+		t.Fatal("newInvalidConfig() returned the same instance twice")
+	}
+
+	contextual := first.WithContextf("max_buffer_size", "%d", 0)
+	if !contextual.HasContext("max_buffer_size") {
+		t.Error("the contextual copy lost its context")
+	}
+
+	if second.HasContext("max_buffer_size") || first.HasContext("max_buffer_size") {
+		t.Error("context added to one instance reached another")
+	}
+
+	for name, err := range map[string]error{
+		"contextual": contextual,
+		"first":      first,
+		"second":     second,
+	} {
+		if !errors.Is(err, ErrInvalidConfig) {
+			t.Errorf("errors.Is(%s, ErrInvalidConfig) = false, want true", name)
 		}
 	}
 }

@@ -160,12 +160,14 @@ closed.
    Category: Decision. **→ routed to TODO_LIST, the "are the parser leniencies D2 and D3 contract or debt" row**
 2. **Apply the `lean-oracle` CI job and run the negative tests in it.** Impact: High. Effort: S.
    Category: Quality. **→ routed to TODO_LIST, the "CI job for the Lean oracle" row**
-3. **Cut the next version train so the parser fix ships.** Impact: High. Effort: S. Category:
-   Release. **→ routed to TODO_LIST, the "Release the parser fix" row**
-4. **Tell the consumers what changed in the parser.** Impact: High. Effort: S. Category:
-   Documentation. **→ routed to TODO_LIST, the "Consumer note for the parser change" row**
-5. **Archive the old reports and give the 23 old items a verdict.** Impact: Medium. Effort: M.
-   Category: Documentation. **→ routed to TODO_LIST, the "Docs-gates debt" row**
+3. ~~**Cut the next version train so the parser fix ships.** Impact: High. Effort: S. Category:
+   Release.~~ done at `5b7596d`, `a988131` (nested train v0.6.3 and root v0.7.2, 2026-12-13)
+   ~~**→ routed to TODO_LIST, the "Release the parser fix" row**~~ (that row is done and left the list)
+4. ~~**Tell the consumers what changed in the parser.** Impact: High. Effort: S. Category:
+   Documentation.~~ done 2026-12-13: the release notes of v0.6.3 and v0.7.2 carry the note, and a search of the sibling repositories found 16 call sites in 8 repositories, all passing a request's `If-None-Match` to `MatchesIfNoneMatch` and none calling `MatchesIfMatch` or `ParseETagList` (`b0204e3`)
+   ~~**→ routed to TODO_LIST, the "Consumer note for the parser change" row**~~ (that row is done and left the list)
+5. ~~**Archive the old reports and give the 23 old items a verdict.** Impact: Medium. Effort: M.~~ done 2026-12-14 (the five reports are archived with a live-remainder banner each, and every open item carries its verdict or its route; `docs-gates run .` passes all ten gates with 0 unharvested items over 50 reports)
+   ~~Category: Documentation. **→ routed to TODO_LIST, the "Docs-gates debt" row**~~ (that row is done and left the list)
 6. **Move the toolchain target to go1.27.5 for the stdlib findings.** Impact: Medium. Effort: M.
    Category: Bug. **→ routed to TODO_LIST, the "GO-2026-6859 / CVE-2026-97054" row**
 7. **Track the evidence files the docs cite.** Impact: Medium. Effort: S. Category: Cleanup.

@@ -70,51 +70,53 @@
 
 ## f) Up to 50 things next (ranked-ish, top-weighted first)
 
-1. **OWNER: fix GitHub Actions billing/spending limit** — blocks all fleet CI re-verification.
-2. Re-run the billing-blocked ~3s red ci.yml runs across pushed repos (`gh run rerun`).
-3. mr-sync: check + rotate vendorHash (CI runs nix; go.sum changed this session).
-4. webphone: check + rotate vendorHash (CI has nix).
-5. pbx-lens: check + rotate vendorHash (CI has nix).
-6. company-master-data: audit all 5 vendorHash attrs vs the new go.sum; rotate stale (default attr green ≠ full coverage).
-7. media-atlas: rotate its 2 vendorHash (local debt, no CI).
-8. quotaboard: same (no CI).
-9. go-github-kit nix lane fix (TODO #1: go_1_26 under GOTOOLCHAIN=local).
-10. DiscordSync standing-red CI (failing since July, 3–5s workflow-level) — diagnose.
-11. DiscordSync templ-components flake-pin drift (report upstream / fix).
-12. nsfw-classifier: fix `TestContainerHealthCheckJoinsAllFailures` (pre-existing oops-join bug).
-13. PapDashboard: FTS5 test matrix (tests red without `-tags fts5`) — pre-existing.
-14. PapDashboard: `TestContractEchoAbsorptionTwoNodes` federation flake — pre-existing.
-15. CV: golden/claims/health test failures (content-session standing red).
-16. DiscordSync: `TestSnapshotOf_NeverExposesSecrets` Duration-marshal bug — pre-existing.
+1. ~~**OWNER: fix GitHub Actions billing/spending limit** — blocks all fleet CI re-verification.~~ done (the failure ended the same day: the releases of 2026-11-18 ran their CI green, for example run 44318110134)
+2. ~~Re-run the billing-blocked ~3s red ci.yml runs across pushed repos (`gh run rerun`).~~ **NOT-DO — moot 26 days later: a re-run of those runs would prove nothing; the current run of each repository is the evidence**
+3. mr-sync: check + rotate vendorHash (CI runs nix; go.sum changed this session). **→ routed to TODO_LIST, the "Consumer follow-ups from the v0.6.0 sweep" row**
+4. webphone: check + rotate vendorHash (CI has nix). **→ routed to TODO_LIST, the "Consumer follow-ups from the v0.6.0 sweep" row**
+5. pbx-lens: check + rotate vendorHash (CI has nix). **→ routed to TODO_LIST, the "Consumer follow-ups from the v0.6.0 sweep" row**
+6. company-master-data: audit all 5 vendorHash attrs vs the new go.sum; rotate stale (default attr green ≠ full coverage). **→ routed to TODO_LIST, the "Consumer follow-ups from the v0.6.0 sweep" row**
+7. media-atlas: rotate its 2 vendorHash (local debt, no CI). **→ routed to TODO_LIST, the "Consumer follow-ups from the v0.6.0 sweep" row**
+8. quotaboard: same (no CI). **→ routed to TODO_LIST, the "Consumer follow-ups from the v0.6.0 sweep" row**
+9. go-github-kit nix lane fix (TODO #1: go_1_26 under GOTOOLCHAIN=local). **→ routed to TODO_LIST, the "Consumer follow-ups from the v0.6.0 sweep" row**
+10. DiscordSync standing-red CI (failing since July, 3–5s workflow-level) — diagnose. **→ routed to TODO_LIST, the "Red tests and a red CI in three consumer repositories" row**
+11. DiscordSync templ-components flake-pin drift (report upstream / fix). **→ routed to TODO_LIST, the "Red tests and a red CI in three consumer repositories" row**
+12. ~~nsfw-classifier: fix `TestContainerHealthCheckJoinsAllFailures` (pre-existing oops-join bug).~~ done — the test passes on nsfw-classifier `944485b0` (`go test ./internal/app -run TestContainerHealthCheckJoinsAllFailures`, 2026-12-14)
+13. PapDashboard: FTS5 test matrix (tests red without `-tags fts5`) — pre-existing. **→ routed to TODO_LIST, the "Red tests and a red CI in three consumer repositories" row**
+14. PapDashboard: `TestContractEchoAbsorptionTwoNodes` federation flake — pre-existing. **→ routed to TODO_LIST, the "Red tests and a red CI in three consumer repositories" row**
+15. CV: golden/claims/health test failures (content-session standing red). **→ routed to TODO_LIST, the "Red tests and a red CI in three consumer repositories" row**
+16. DiscordSync: `TestSnapshotOf_NeverExposesSecrets` Duration-marshal bug — pre-existing. **→ routed to TODO_LIST, the "Red tests and a red CI in three consumer repositories" row**
 17. Fleet-normalize consumers' patch-form go directives (1.27.2/1.27.3 → `go 1.27`) — policy call first (see questions).
-18. Root-cause the GOMODCACHE read-only-dir corruption (what writes into Go's cache?).
-19. Root-cause + document the `go get` → `go 1.27.3` directive write under GOTOOLCHAIN=auto (unverified hypothesis from this session).
-20. Trigger pkg.go.dev fetches ×5 modules (docs freshness, non-gate).
-21. Review dependabot alerts surfaced on push (pbx-lens, browser-history, go-cqrs-lite, go-github-kit).
-22. Watch dependabot's four nested go-etag manifests stay green (TODO #1).
-23. cqrs-htmx: dated note re dashboardui lint debt + run `check-go-toolchain.sh` on the sweep tree (TODO #1).
-24. Archive/remove stale clones `~/projects/cv` + `~/projects/discordsync` (owner call).
-25. browser-history `api/etag.go:26` stale version comment (claims v0.7.0; dep is v0.6.2) — their AGENTS knows.
-26. browser-history hermetic api build templ-matrix (documented repo debt; the workspace gate is canonical).
-27. index AGENTS.md stale "go.mod needs 1.27.1" claim (observed during the dance).
-28. ChastityAPI: confirm the daemon swept the buildflow ci.yml pin rewrite cleanly.
-29. Encode this session's manual runbook as the sweep-script skeleton (TODO #4 explicitly asks).
-30. TODO_LIST #9: local/daemon toolchain story (GOTOOLCHAIN=auto resolving pre-1.27.4) — now entangled with (19).
-31. go-etag TODO #4 remainder: `workflow_dispatch` on ci.yml, release.yml dry-run/ref-input mode, fresh-clone pre-push script.
-32. go-etag TODO #2 test/bench/fuzz batch; #3 CI posture batch; #5 docs tier; #6 process micro-policies; #7 epics; #8 policy-vet review (standing backlog, untouched).
-33. Re-run go-etag pre-release-check on current HEAD (docs-only deltas since the last full-green run — cheap re-affirmation).
-34. Spot-check 2–3 transitive consumers picked up v0.6.2 via MVS (their CI, post-billing).
-35. Update the meta project inventory: go-etag canon is now nested v0.6.2 / root v0.7.1.
-36. httputil mirror-test upstream item (TODO #3) — templates unchanged this release, mirror verified only by tests.
-37. Fleet lesson to crush-config `references/lessons.md` (by commit, project-first satisfied — go-etag AGENTS carries it): read-only-cache trash no-op + both GOMODCACHE heal locations.
-38. Consider a "consumer sweep CI status" appendix to this report once billing is fixed (repo → run URL → verdict).
+18. Root-cause the GOMODCACHE read-only-dir corruption (what writes into Go's cache?). **→ routed to TODO_LIST, the "Root-cause the GOMODCACHE read-only-dir corruption" row**
+19. Root-cause + document the `go get` → `go 1.27.3` directive write under GOTOOLCHAIN=auto (unverified hypothesis from this session). **→ routed to TODO_LIST, the "GO-2026-6859 / CVE-2026-97054" row**
+20. ~~Trigger pkg.go.dev fetches ×5 modules (docs freshness, non-gate).~~ done 2026-12-14 (the pages of root v0.7.2 and of the four nested v0.6.3 modules render; the v0.6.2 and v0.7.1 pages were superseded by then)
+21. Review dependabot alerts surfaced on push (pbx-lens, browser-history, go-cqrs-lite, go-github-kit). **→ routed to TODO_LIST, the "(repo: fleet) Dependabot alerts" row**
+22. Watch dependabot's four nested go-etag manifests stay green (TODO #1). **→ routed to TODO_LIST, the "(repo: fleet) Dependabot alerts" row**
+23. cqrs-htmx: dated note re dashboardui lint debt + run `check-go-toolchain.sh` on the sweep tree (TODO #1). **→ routed to TODO_LIST, the "Consumer follow-ups from the v0.6.0 sweep" row**
+24. ~~Archive/remove stale clones `~/projects/cv` + `~/projects/discordsync` (owner call).~~ done (neither directory exists on 2026-12-14)
+25. browser-history `api/etag.go:26` stale version comment (claims v0.7.0; dep is v0.6.2) — their AGENTS knows. **→ routed to TODO_LIST, the "Stale claims in two consumer repositories" row**
+26. ~~browser-history hermetic api build templ-matrix (documented repo debt; the workspace gate is canonical).~~ **NOT-DO — that repository's own documented debt; its workspace gate is canonical**
+27. index AGENTS.md stale "go.mod needs 1.27.1" claim (observed during the dance). **→ routed to TODO_LIST, the "Stale claims in two consumer repositories" row**
+28. ~~ChastityAPI: confirm the daemon swept the buildflow ci.yml pin rewrite cleanly.~~ done (committed as `cec213f` in that repository on 2026-11-18; its workflow tree is clean on 2026-12-14)
+29. Encode this session's manual runbook as the sweep-script skeleton (TODO #4 explicitly asks). **→ routed to TODO_LIST, the "Workflow + repo automation" row**
+30. TODO_LIST #9: local/daemon toolchain story (GOTOOLCHAIN=auto resolving pre-1.27.4) — now entangled with (19). **→ routed to TODO_LIST, the "GO-2026-6859 / CVE-2026-97054" row**
+31. go-etag TODO #4 remainder: `workflow_dispatch` on ci.yml, release.yml dry-run/ref-input mode, fresh-clone pre-push script. **→ routed to TODO_LIST, the "Workflow + repo automation" row**
+32. go-etag TODO #2 test/bench/fuzz batch; #3 CI posture batch; #5 docs tier; #6 process micro-policies; #7 epics; #8 policy-vet review (standing backlog, untouched). **→ routed to `TODO_LIST.md` rows 2, 3, 5, 6, 7 and 8**
+33. ~~Re-run go-etag pre-release-check on current HEAD (docs-only deltas since the last full-green run — cheap re-affirmation).~~ done (the releases of 2026-11-18 and 2026-12-13 each ran it green on their release commits)
+34. Spot-check 2–3 transitive consumers picked up v0.6.2 via MVS (their CI, post-billing). **→ routed to TODO_LIST, the "Consumer sweep to v0.6.3 and v0.7.2" row**
+35. Update the meta project inventory: go-etag canon is now nested v0.6.2 / root v0.7.1. **→ routed to TODO_LIST, the "(repo: meta) Update the project inventory" row**
+36. httputil mirror-test upstream item (TODO #3) — templates unchanged this release, mirror verified only by tests. **→ routed to TODO_LIST, the "CI + owner-posture batch" row**
+37. Fleet lesson to crush-config `references/lessons.md` (by commit, project-first satisfied — go-etag AGENTS carries it): read-only-cache trash no-op + both GOMODCACHE heal locations. **→ routed to TODO_LIST, the "(repo: crush-config) Cross-project lesson: Go's module cache" row**
+38. ~~Consider a "consumer sweep CI status" appendix to this report once billing is fixed (repo → run URL → verdict).~~ **NOT-DO — the billing failure ended the same day and the sweep record in §a is the account; an appendix of run statuses would be stale the day after**
 
 ## g) Questions I cannot answer myself
 
-1. **GitHub Actions billing:** the account's Actions started failing at ~18:20 with "recent account payments have failed or your spending limit needs to be increased." Is this known / being fixed, and what spending limit should the fleet plan around? (Account-level — invisible and unfixable from here; it gates all CI re-verification.)
+1. ~~**GitHub Actions billing:** the account's Actions started failing at ~18:20 with "recent account payments have failed or your spending limit needs to be increased." Is this known / being fixed, and what spending limit should the fleet plan around? (Account-level — invisible and unfixable from here; it gates all CI re-verification.)~~ done (the failure ended on 2026-11-18; the runs named in this report's scope line are green)
 2. **Patch-form directive normalization:** several consumers carry pre-existing patch-form `go` directives (1.27.2 / 1.27.3) that their own tooling flags. Should a follow-up normalize them fleet-wide to `go 1.27` (matching your ruling), or is that each repo's own session to make?
-3. **Stale case-duplicate clones:** `~/projects/cv` and `~/projects/discordsync` duplicate `CV`/`DiscordSync` (same GitHub remotes, older local state). Trash them, or do you still use them?
+3. ~~**Stale case-duplicate clones:** `~/projects/cv` and `~/projects/discordsync` duplicate `CV`/`DiscordSync` (same GitHub remotes, older local state). Trash them, or do you still use them?~~ done (neither directory exists on 2026-12-14)
 
 ---
 
 _Point-in-time snapshot. The living backlog is TODO_LIST.md (updated this session with the sweep record and the billing blocker). Session paused — waiting for instructions._
+
+> **Live remainder (archived 2026-12-14):** §f items 3 to 9 and 23 live in `TODO_LIST.md`, the "Consumer follow-ups from the v0.6.0 sweep" row; items 10, 11 and 13 to 16 in the "Red tests and a red CI in three consumer repositories" row; items 19 and 30 in the "GO-2026-6859 / CVE-2026-97054" row; items 21 and 22 in the "(repo: fleet) Dependabot alerts" row; items 25 and 27 in the "Stale claims in two consumer repositories" row; items 29 and 31 in the "Workflow + repo automation" row; item 34 in the "Consumer sweep to v0.6.3 and v0.7.2" row; item 35 in the "(repo: meta) Update the project inventory" row; item 36 in the "CI + owner-posture batch" row; item 37 in the "(repo: crush-config) Cross-project lesson: Go's module cache" row. One owner question is still open and unstruck: item 17 with §g item 2 (normalize patch-form `go` directives fleet-wide). This snapshot is point-in-time.

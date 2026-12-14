@@ -184,10 +184,10 @@ items verified by this session are marked ✅-verified where the verification WA
 
 35. ~~Sweep TODO_LIST again after the extraction lands (rows 1/2 will need refresh) (Medium, S)~~ done — rebuilt 2026-09-18 (20-44 §a.9) and again at the 2026-09-23 docs-health pass (7 rows)
 36. ~~ANNOTATE the 19:11 report + this report once their claims are superseded (docs-health inline markers) (Low, S)~~ done — 19-11 annotated 2026-09-18 (20-44 §a.8); this file annotated at the 2026-09-23 docs-health pass
-37. Add `.buildflow.yml` (or decide against) for go-etag fleet consistency (Low, S)
-38. Build gate for go.mod-touching daemon commits: hook or sweep rule so a red master can't land silently (Medium, M)
-39. AGENTS.md: add the verify-after-every-edit + concurrent-session-check lessons to the cross-cutting section (Medium, S)
-40. AGENTS.md: document the `GOTOOLCHAIN=local` dev-shell trap (master requires 1.27.1 now) (Medium, S)
+    ~~37. Add `.buildflow.yml` (or decide against) for go-etag fleet consistency (Low, S)~~ **decided against, on three months of evidence: the repository runs on the fleet defaults, no `.buildflow.yml` exists, and the full gate is green without one (AGENTS.md, BuildFlow Gate; report `2026-11-17_21-46`, §a 1; a session decision of 2026-12-14, the owner may overrule it)**
+37. Build gate for go.mod-touching daemon commits: hook or sweep rule so a red master can't land silently (Medium, M)
+38. AGENTS.md: add the verify-after-every-edit + concurrent-session-check lessons to the cross-cutting section (Medium, S)
+39. AGENTS.md: document the `GOTOOLCHAIN=local` dev-shell trap (master requires 1.27.1 now) (Medium, S)
 
 **cqrs-htmx (flagged, other repo's list)**
 
@@ -197,12 +197,12 @@ items verified by this session are marked ✅-verified where the verification WA
 **Smaller polish**
 
 43. `Domain()` table-driven test for multi-dot codes `a.b.c` → `a` (Low, S)
-44. Assert `newInvalidConfig()` freshness (two calls → distinct instances) in errors_test (Low, S)
+44. ~~Assert `newInvalidConfig()` freshness (two calls → distinct instances) in errors_test (Low, S)~~ done 2026-12-14 (`server/errors_test.go`, `TestNewInvalidConfig_ReturnsFreshInstances`; the same test closes item 47 of report `2026-09-11_09-28`)
 45. ~~Godoclint/pkg.go.dev rendering check of new doc comments post-publish (Low, S)~~ done — verified at v0.5.0 (commit `af2b6d1`, pkg.go.dev rendering checked within the hour); the recurring post-publish check now lives in `docs/release-playbook.md`
 46. Cross-link AGENTS.md error sections of go-etag ↔ httputil (parity is bidirectional) (Low, S)
 47. ROADMAP: per-component domain-constants idea — already seeded this session; revisit on demand signal (Low, S)
 48. Comparison table vs other Go ETag/caching libraries; website launch; OTEL recipe (Theme 4, demand-gated) (Low, M)
-49. Retrospective input: "verify-after-every-edit in daemon repos" → global engineering memory if it recurs (Low, S)
+49. ~~Retrospective input: "verify-after-every-edit in daemon repos" → global engineering memory if it recurs (Low, S)~~ done — the class is recorded in the lessons file of the crush-config repository (a green check vouches for HEAD plus whatever the daemon batched, line 370; the daemon races `git add` and `git commit`, line 422), checked 2026-12-14
 50. Archive-sweep the temp files this session left in `/tmp` (standalone_*.log) — hygiene only (Low, S)
 
 ## g) QUESTIONS I CANNOT FIGURE OUT MYSELF

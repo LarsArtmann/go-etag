@@ -151,8 +151,8 @@ Nothing. No regressions, no broken tests, no lint failures, no reverted work. Al
 10. Add test for Write after Flush (streaming write with nil error from underlying writer) — open
 11. Add test for very large number of If-None-Match tags (100+ tags in header) — open
 12. Add test for If-None-Match with escaped quotes in list position (`"a\"b", "c"`) — open
-13. Add concurrent stress test: 100 goroutines hitting same middleware with different INM values — open
-14. Add benchmark for `ParseETag`, `ParseETagList`, `hexEncodeUint64` — open
+13. ~~Add concurrent stress test: 100 goroutines hitting same middleware with different INM values — open~~ done 2026-12-14: `server/concurrency_test.go` (`TestSpec_MiddlewareUnderConcurrentRequests`, 100 requests through one middleware, run under the race detector)
+14. ~~Add benchmark for `ParseETag`, `ParseETagList`, `hexEncodeUint64` — open~~ done 2026-12-14: `entitytag/bench_test.go` (`BenchmarkParseETag`, `BenchmarkParseETagList`) and `server/bench_test.go` (`BenchmarkHexEncodeUint64`)
 15. Add benchmark for SkipIfPresent path (resolveETag with existing header) — open
 ~~16. Add benchmark comparing middleware overhead vs bare handler (benchstat baseline)~~ done at `e0fe51f`
 17. Add `testing/quick` test for `splitRawETags` → `ParseETagList` composition never panics — open

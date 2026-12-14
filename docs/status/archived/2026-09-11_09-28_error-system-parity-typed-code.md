@@ -73,7 +73,7 @@ No production code, tests, or docs carry any of these forward. The persistent st
 7. Decide: keep all-6 families or trim to the 4 go-etag uses (parity vs YAGNI)
 8. Verify httputil's test suite pins go-etag template VALUES verbatim; if not, upstream a mirror test (verify-before-filing first)
 9. Run erraudit `--no-suppress` audit mode (surfaces the documented `drainAndClose` suppressions) and `erraudit nolint-audit .`
-10. Go 1.26 `errors.AsType` adoption sweep across the repo (go-error-modernization)
+10. ~~Go 1.26 `errors.AsType` adoption sweep across the repo (go-error-modernization)~~ done at `2f315a8` (`server/code.go` uses `errors.AsType`; no `errors.As(` call is left in the repository, checked 2026-12-14)
 
 **Client package**
 
@@ -89,10 +89,10 @@ No production code, tests, or docs carry any of these forward. The persistent st
 17. ~~Smoke benchmark `-bench=.` to back the no-perf-impact claim~~ done 2026-09-18 (smoke run green; typed-validator pair `reports/bench/2026-09-18_{before,after}-typed-validator.txt`)
 18. ~~Capture `-benchmem -count=6` baselines under `reports/bench/` per discipline~~ done 2026-09-18 (`reports/bench/2026-09-18_baseline-typed-code-stored-validator.txt`)
 19. ~~godoclint/pkg.go.dev rendering check of new doc comments post-publish~~ done — verified at v0.5.0 (commit `af2b6d1`, pkg.go.dev rendering checked within the hour); the recurring post-publish check now lives in `docs/release-playbook.md`
-20. Record in `deprecated_test.go` docs that the typed surface is deliberately NOT shimmed
+20. ~~Record in `deprecated_test.go` docs that the typed surface is deliberately NOT shimmed~~ done 2026-12-14 (the comment above the identity pins in `deprecated_test.go`)
 21. gosec sanity note: `Code`/`Domain` accept arbitrary strings; confirm no template-injection surface in errorfamily rendering
 22. Check CI pins the same golangci-lint version used locally (version drift)
-23. Run dprint on the edited Markdown files
+23. ~~Run dprint on the edited Markdown files~~ done (`dprint check` over the repository is clean; re-verified 2026-12-14)
 24. ~~docs-health VERIFY pass on the updated FEATURES.md claims~~ done 2026-09-18 (typed-error row verified against `server/errors.go`+`server/code.go`; domain-type row evidence corrected for the `entitytag` extraction)
 25. ~~ANNOTATE older `docs/status/` reports that describe the error system as untyped-only~~ done 2026-09-18 (typed-errors-overhaul #46's "Won't implement" reversed inline; this report's resolved items annotated)
 
@@ -104,7 +104,7 @@ No production code, tests, or docs carry any of these forward. The persistent st
 29. Cross-link AGENTS.md error sections of go-etag ↔ httputil (parity is now bidirectional)
 30. Check `TODO_LIST.md` for pre-existing error items this work silently resolved (reverse harvest)
 31. CHANGELOG: state "additive API, no migration required" explicitly for consumers
-32. Post-release: verify pkg.go.dev renders the new API (eventual, not a gate)
+    ~~32. Post-release: verify pkg.go.dev renders the new API (eventual, not a gate)~~ done 2026-12-14 (the server page at v0.6.3 renders, and `server/code.go` there declares `Code` and `Domain`)
 
 **Cross-repo / ecosystem**
 
@@ -128,8 +128,8 @@ No production code, tests, or docs carry any of these forward. The persistent st
 
 45. Add `GoString`/`String` consideration for `Code`/`Domain` (currently bare string aliases behave fine; decide if anything is needed)
 46. Table-driven test for `Domain()` on multi-dot codes (`a.b.c` → `a`) — trivial addition
-47. Assert `newInvalidConfig()` freshness (two calls return non-identical instances) in errors_test
-48. Consider `exhaustruct_v5`-proofing note: `MessageTemplate` literals must set all 4 fields (currently lint-enforced; nothing to do, just awareness)
+47. ~~Assert `newInvalidConfig()` freshness (two calls return non-identical instances) in errors_test~~ done 2026-12-14 (`server/errors_test.go`, `TestNewInvalidConfig_ReturnsFreshInstances`)
+48. ~~Consider `exhaustruct_v5`-proofing note: `MessageTemplate` literals must set all 4 fields (currently lint-enforced; nothing to do, just awareness)~~ **NOT-DO — the linter enforces the four fields on every `MessageTemplate` literal (`.golangci.yml`); a note would repeat it**
 49. Sweep for other "5 call sites"-style miscounts in recent docs (self-audit of this report's claims)
 50. Retrospective input: add "perf claims need a benchmark run" to global engineering memory if validated as a recurring miss
 

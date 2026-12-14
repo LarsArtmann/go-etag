@@ -17,6 +17,9 @@ const headerETag = "ETag"
 // server package's types, so a v0.1.x import path keeps exchanging values with
 // code already migrated to the new path. A change from alias to definition
 // breaks these assignments instead of silently splitting the domain.
+// The typed error-code surface of the server package (`Code`, `Domain` and
+// their constructors) is deliberately not shimmed: it arrived after the
+// v0.1.x imports this package exists for, and new code imports the server.
 
 var (
 	_ etagserver.ETag       = ETag{}

@@ -199,12 +199,12 @@ reports only what that session did and noticed. The work before it is in the rep
 2. **Restore the daemon's message endpoint.** Every repository gets heuristic commits until then.
    Impact: High. Effort: S. Category: Quality.
    **→ routed to TODO_LIST, the "LLM endpoint refused: every commit is a heuristic one" row**
-3. **Put CI and release badges in the README.** A red run must be visible without `gh`.
-   Impact: High. Effort: S. Category: Documentation.
-   **→ routed to TODO_LIST, the "CI and release badges in the README" row**
-4. **Assert the running Go version in every CI job.** Shape is not effect.
-   Impact: High. Effort: S. Category: Quality.
-   **→ routed to TODO_LIST, the "Assert the running toolchain in CI" row**
+3. ~~**Put CI and release badges in the README.** A red run must be visible without `gh`.
+   Impact: High. Effort: S. Category: Documentation.~~ done at `862ef4c`
+   ~~**→ routed to TODO_LIST, the "CI and release badges in the README" row**~~ (that row is done and left the list)
+4. ~~**Assert the running Go version in every CI job.** Shape is not effect.
+   Impact: High. Effort: S. Category: Quality.~~ done at `0ca384e`, `45ceafb` (a step at the end of every `setup-go` job compares `go env GOVERSION` with the pin)
+   ~~**→ routed to TODO_LIST, the "Assert the running toolchain in CI" row**~~ (that row is done and left the list)
 5. **Decide whether the parser leniencies D2 and D3 are contract or debt.** Open since 2026-12-12;
    the release notes call the behavior a fix.
    Impact: High. Effort: S. Category: Feature.
@@ -215,9 +215,9 @@ reports only what that session did and noticed. The work before it is in the rep
 7. **Record the fleet lesson about train bumps under a build-gated daemon.** Every multi-module
    repository will hit the same held commit. Impact: High. Effort: S. Category: Documentation.
    **→ routed to TODO_LIST, the "Fleet lesson: train bumps under a build-gated daemon" row**
-8. **Clear the docs-gates debt.** Archive the reports of 2026-11-17 and 2026-11-18 and give each of
-   the 23 old items a verdict. Impact: Medium. Effort: M. Category: Documentation.
-   **→ routed to TODO_LIST, the "Docs-gates debt" row**
+8. ~~**Clear the docs-gates debt.** Archive the reports of 2026-11-17 and 2026-11-18 and give each of
+   the 23 old items a verdict. Impact: Medium. Effort: M. Category: Documentation.~~ done 2026-12-14 (the five reports are archived with a live-remainder banner each, and every open item carries its verdict or its route; `docs-gates run .` passes all ten gates with 0 unharvested items over 50 reports)
+   ~~**→ routed to TODO_LIST, the "Docs-gates debt" row**~~ (that row is done and left the list)
 9. **Add a CI job for the Lean oracle.** The negative tests of that gate run by hand only.
    Impact: Medium. Effort: S. Category: Quality.
    **→ routed to TODO_LIST, the "CI job for the Lean oracle" row**
@@ -230,24 +230,24 @@ reports only what that session did and noticed. The work before it is in the rep
 12. **Update the go-release skill for the build-gated daemon.** It still teaches the all-at-once
     bump. Impact: Medium. Effort: S. Category: Documentation.
     **→ routed to TODO_LIST, the "Update the go-release skill for a build-gated commit daemon" row**
-13. **Run BuildFlow in full mode after the release.** Not run since the morning.
-    Impact: Medium. Effort: M. Category: Quality.
-    **→ routed to TODO_LIST, the "BuildFlow full run after the release" row**
-14. **Pin govulncheck.** `@latest` can turn CI red without a change here.
-    Impact: Medium. Effort: S. Category: Security.
-    **→ routed to TODO_LIST, the "Pin govulncheck in CI" row**
-15. **Run the toolchain negative tests in CI.** Seconds of runtime, a fault less to miss.
-    Impact: Medium. Effort: S. Category: Quality.
-    **→ routed to TODO_LIST, the "Run the toolchain negative tests in CI" row**
-16. **Let the release gate read CI.** Green locally was not green on GitHub.
-    Impact: Medium. Effort: S. Category: Quality.
-    **→ routed to TODO_LIST, the "CI green as an input to the release gate" row**
+13. ~~**Run BuildFlow in full mode after the release.** Not run since the morning.
+    Impact: Medium. Effort: M. Category: Quality.~~ done (the full runs of 2026-12-13 were green apart from the two docs-gates findings, exit 69; those cleared on 2026-12-14; the run on the final tree is recorded in the report of 2026-12-14)
+    ~~**→ routed to TODO_LIST, the "BuildFlow full run after the release" row**~~ (that row is done and left the list)
+14. ~~**Pin govulncheck.** `@latest` can turn CI red without a change here.
+    Impact: Medium. Effort: S. Category: Security.~~ done at `0ca384e`, `45ceafb` (govulncheck pinned to v1.11.0; the job runs on the exact pin)
+    ~~**→ routed to TODO_LIST, the "Pin govulncheck in CI" row**~~ (that row is done and left the list)
+15. ~~**Run the toolchain negative tests in CI.** Seconds of runtime, a fault less to miss.
+    Impact: Medium. Effort: S. Category: Quality.~~ done at `0ca384e`, `a4a793e` (both negative-test harnesses run in the policy job; the second commit lets the toolchain harness run on a runner without `trash`)
+    ~~**→ routed to TODO_LIST, the "Run the toolchain negative tests in CI" row**~~ (that row is done and left the list)
+16. ~~**Let the release gate read CI.** Green locally was not green on GitHub.
+    Impact: Medium. Effort: S. Category: Quality.~~ done at `a731c48`, `d128e77` (`scripts/check-ci-run.sh`; the release gate calls it)
+    ~~**→ routed to TODO_LIST, the "CI green as an input to the release gate" row**~~ (that row is done and left the list)
 17. **Commit one script for a staircase step.** Seven typed commands, one sweep of the daemon in
     between. Impact: Medium. Effort: M. Category: Quality.
     **→ routed to TODO_LIST, the "A script for one staircase step" row**
-18. **Commit the clean-room programs of the consumer gates.** Rewritten and wrong at every release.
-    Impact: Medium. Effort: M. Category: Quality.
-    **→ routed to TODO_LIST, the "Committed clean-room programs for the consumer gates" row**
+18. ~~**Commit the clean-room programs of the consumer gates.** Rewritten and wrong at every release.
+    Impact: Medium. Effort: M. Category: Quality.~~ done at `47cd5a7` (`scripts/consumer-smoke.sh`)
+    ~~**→ routed to TODO_LIST, the "Committed clean-room programs for the consumer gates" row**~~ (that row is done and left the list)
 19. **Commit a list of the direct consumers.** Row 1 says 21; nobody counted.
     Impact: Medium. Effort: M. Category: Documentation.
     **→ routed to TODO_LIST, the "A committed list of the direct consumers" row**
@@ -272,18 +272,18 @@ reports only what that session did and noticed. The work before it is in the rep
 26. **Fix audit-all's word-overlap harvest in the docs-gates repository.**
     Impact: Low. Effort: S. Category: Quality.
     **→ routed to TODO_LIST, the "audit-all counts an old item" row**
-27. **Write the tag message format and the signing key into the playbook.**
-    Impact: Low. Effort: S. Category: Documentation.
-    **→ routed to TODO_LIST, the "Tag message format and signing key in the playbook" row**
-28. **Purge the two struck TODO rows** after their source items are resolved.
-    Impact: Low. Effort: S. Category: Cleanup.
-    **→ routed to TODO_LIST, the "Purge the two struck TODO rows" row**
+27. ~~**Write the tag message format and the signing key into the playbook.**
+    Impact: Low. Effort: S. Category: Documentation.~~ done at `4c5cd02` (`docs/release-playbook.md`)
+    ~~**→ routed to TODO_LIST, the "Tag message format and signing key in the playbook" row**~~ (that row is done and left the list)
+28. ~~**Purge the two struck TODO rows** after their source items are resolved.
+    Impact: Low. Effort: S. Category: Cleanup.~~ done 2026-12-14 (rows 17 and 20 left the list after their source items were resolved)
+    ~~**→ routed to TODO_LIST, the "Purge the two struck TODO rows" row**~~ (that row is done and left the list)
 29. **Correct the v0.7.1 release notes** if the owner wants the old Release touched.
     Impact: Low. Effort: S. Category: Documentation.
     **→ routed to TODO_LIST, the "Correct the v0.7.1 release notes" row**
-30. **Look at the pkg.go.dev pages of the new versions once.**
-    Impact: Low. Effort: S. Category: Documentation.
-    **→ routed to TODO_LIST, the "pkg.go.dev rendering of the new versions" row**
+30. ~~**Look at the pkg.go.dev pages of the new versions once.**
+    Impact: Low. Effort: S. Category: Documentation.~~ done 2026-12-14 (the pages of root v0.7.2 and of the four nested v0.6.3 modules render, each published Dec 13, 2026; every nested page carries the banner "not in the latest version of its module" while the root shim runs one minor ahead)
+    ~~**→ routed to TODO_LIST, the "pkg.go.dev rendering of the new versions" row**~~ (that row is done and left the list)
 31. **Finish the test, benchmark and fuzz batch** (benchstat tables, the no-drift proof, the 6466
     ns/op outlier). Impact: Medium. Effort: M. Category: Quality.
     **→ routed to TODO_LIST, the "Test/bench/fuzz batch" row**

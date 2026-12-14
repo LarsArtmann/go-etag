@@ -52,3 +52,11 @@ func BenchmarkMatchesIfNoneMatch(b *testing.B) {
 		}
 	})
 }
+
+var benchmarkHexSink string
+
+func BenchmarkHexEncodeUint64(b *testing.B) {
+	for b.Loop() {
+		benchmarkHexSink = hexEncodeUint64(0x779a65e7023cd2e7)
+	}
+}

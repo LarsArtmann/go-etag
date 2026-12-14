@@ -99,25 +99,25 @@ gate runs exposed).
 
 1. **GO-2026-6859 closure**: CI pins at go1.27.4 (done earlier, before this
    session), go.mod floors still 1.27.1 → the LOCAL govulncheck warning
-   persists until TODO_LIST #9's floor bump. Deliberate, routed, documented.
+   persists until TODO_LIST #9's floor bump. Deliberate, routed, documented. **→ routed to TODO_LIST, the "GO-2026-6859 / CVE-2026-97054" row (the owner's ruling of 2026-11-18 keeps every `go` directive at minor form and lets the CI pins run ahead)**
 2. **Warnings tier of the original exit-69 run**: SC2086 ✅, lychee ✅,
    govulncheck → routed (row #9), doc-files-age ✅ (archive ritual + TODO_LIST
    edits today), art-dupl ×30 and lo.Map suggestions → accepted deliberate
    non-fixes (4-group canon; no-third-party-deps policy). Nothing error-grade
-   remains; two warning classes persist by policy.
-3. **The 2026-11-17_21-46 report**: §g answered, §f #20 completed — its other
-   §f items (19) remain the standing backlog (mostly TODO_LIST #1–#8 rows).
+   remains; two warning classes persist by policy. **→ routed to TODO_LIST, the "Triage the BuildFlow warnings that nobody gates on" row**
+3. ~~**The 2026-11-17_21-46 report**: §g answered, §f #20 completed — its other
+   §f items (19) remain the standing backlog (mostly TODO_LIST #1–#8 rows).~~ done (2026-12-14: every open item of that report carries its verdict or its route, and the report is archived)
 
 ## c) NOT STARTED
 
-1. Remote-CI verification of the current tree (requires push — not asked for).
+1. ~~Remote-CI verification of the current tree (requires push — not asked for).~~ done (pushed on 2026-11-18; CI green on `24ae842`, run 44313187834)
 2. TODO_LIST #9 floor bump + consumer sweep (deliberately deferred — decision
-   recorded in the 21-46 report §g).
-3. TODO_LIST #1–#8 backlog (untouched except the #2/#3/#4 amendments).
-4. A durable daemon-relaxation tripwire in CI (the parity check runs only at
-   release/pre-commit time today — see f.1).
+   recorded in the 21-46 report §g). **→ routed to TODO_LIST, the "GO-2026-6859 / CVE-2026-97054" row (the sweep itself ran on 2026-11-18, report `2026-11-18_20-02`)**
+3. TODO_LIST #1–#8 backlog (untouched except the #2/#3/#4 amendments). **→ routed to `TODO_LIST.md` rows 1 to 8**
+4. ~~A durable daemon-relaxation tripwire in CI (the parity check runs only at
+   release/pre-commit time today — see f.1).~~ done at `0ca384e` (the policy job runs the toolchain check on every push through its negative tests, and every job asserts the toolchain that ran; since the owner's ruling of 2026-11-18 the directives carry the minor form the daemon writes, so that relaxation has nothing left to change)
 5. Upstream filing of the two tool bugs found (erraudit flagless nolint-audit
-   false-stale; dprint↔code-span spacing) — diagnosed locally, not filed.
+   false-stale; dprint↔code-span spacing) — diagnosed locally, not filed. **→ routed to TODO_LIST, the "File the flagless nolint-audit false-stale verdict upstream" row and the "File the code-span spacing behaviour upstream" row**
 
 ## d) TOTALLY FUCKED UP!
 
@@ -167,33 +167,33 @@ gate runs exposed).
 
 ## f) Up to 50 things we should get done next
 
-1. CI tripwire: port the toolchain-parity step (patch-anchored directive,
+1. ~~CI tripwire: port the toolchain-parity step (patch-anchored directive,
    uniform pins, never-below-floor) into ci.yml so daemon relaxations fail a
-   pushed run, not just a release-eve gate.
+   pushed run, not just a release-eve gate.~~ done at `0ca384e` (`scripts/check-ci-toolchain.sh` runs in the policy job: one workflow-level pin, uniform, never below the directive; every job asserts the toolchain that ran)
 2. TODO_LIST #9: raise the five go.mod floors to 1.27.4 + README badge, then
-   the six-consumer sweep per the migration recipe.
-3. Push (when asked) and watch CI green on this exact tree; confirm the cue
-   policy-vet job tolerates the block-form runs.
+   the six-consumer sweep per the migration recipe. **→ routed to TODO_LIST, the "GO-2026-6859 / CVE-2026-97054" row**
+3. ~~Push (when asked) and watch CI green on this exact tree; confirm the cue
+   policy-vet job tolerates the block-form runs.~~ done (pushed on 2026-11-18; the policy job is green on the runs since, for example 49157976900)
 4. Ratify or revert the parity-gate generalization (g.1). <!-- fresh:skip owner question, not backlog -->
 5. File the erraudit flagless-nolint-audit false-stale issue upstream (after
-   source-level verification + duplicate search).
-6. File/investigate the dprint code-span spacing behavior upstream.
+   source-level verification + duplicate search). **→ routed to TODO_LIST, the "File the flagless nolint-audit false-stale verdict upstream" row**
+6. File/investigate the dprint code-span spacing behavior upstream. **→ routed to TODO_LIST, the "File the code-span spacing behaviour upstream" row**
 7. erraudit-in-CI (TODO_LIST #3 / M12) — would have caught latent red #1
-   automatically.
-8. Daemon go-directive root-cause upstream (M26 / TODO_LIST #7) — today's two
+   automatically. **→ routed to TODO_LIST, the "CI + owner-posture batch" row**
+8. ~~Daemon go-directive root-cause upstream (M26 / TODO_LIST #7) — today's two
    new incidents are more evidence for the one-investigation-three-incidents
-   case file.
-9. The 19 remaining §f items of the 21-46 report → already mirrored in
-   TODO_LIST #1–#8 (see there; not re-listed).
-10. pkg.go.dev ×5 page fetches (TODO_LIST #5) at the next release.
-11. Consider a `docs/status/archived/README.md` one-liner (21-46 §f carried it;
-    still open).
-12. Owner-optional reviews named in the 2026-09-24 Live-remainder banner
+   case file.~~ **Won't implement — the owner's ruling of 2026-11-18 made the daemon's rewrite the wanted form (minor-form `go 1.27`, AGENTS.md); nothing is left to root-cause for this repository**
+9. ~~The 19 remaining §f items of the 21-46 report → already mirrored in
+   TODO_LIST #1–#8 (see there; not re-listed).~~ done 2026-12-14 (each carries its verdict or its route in that report)
+10. ~~pkg.go.dev ×5 page fetches (TODO_LIST #5) at the next release.~~ done 2026-12-14 (the pages of root v0.7.2 and of the four nested v0.6.3 modules render)
+11. ~~Consider a `docs/status/archived/README.md` one-liner (21-46 §f carried it;
+    still open).~~ **NOT-DO — this repository records a bulk archive in the sweep's own report (2026-09-24 and 2026-12-14); the archive directory has no README**
+12. ~~Owner-optional reviews named in the 2026-09-24 Live-remainder banner
     (render-check, HTML-snapshot fact-check, second-opinion archive review,
-    borderline-verdict skim) — ask or let them die at the next audit.
-13. Re-run `buildflow --fix --build-mode full` once after the daemon's next
+    borderline-verdict skim) — ask or let them die at the next audit.~~ **NOT-DO — dropped at this audit, 51 days later: the reviews were optional, nobody asked for them, and the files they name are archived with their verdicts**
+13. ~~Re-run `buildflow --fix --build-mode full` once after the daemon's next
     sweep to confirm the tree stayed green (regression watch on the F/spacing
-    class).
+    class).~~ done (the full runs of 2026-12-13 and 2026-12-14)
 
 ## g) Questions I can NOT figure out myself
 
@@ -201,15 +201,14 @@ gate runs exposed).
    go.mod floor (generalized from exact-match to unblock the deliberate
    go1.27.4-ahead state). Confirm this policy, or revert to exact-match and do
    the 1.27.4 floor bump now (TODO_LIST #9 promoted to immediate)?
-2. **The daemon fight**: is an owner-side fix for the repeated `go 1.27.1 →
+2. ~~**The daemon fight**: is an owner-side fix for the repeated `go 1.27.1 →
    go 1.27` relaxations already in flight (daemon config/exclusion), or should
    this repo stand up the CI tripwire (f.1) as the durable defense? I cannot
-   fix the daemon from this repo.
+   fix the daemon from this repo.~~ done (the owner's ruling of 2026-11-18 made the rewrite the wanted form, and the CI check exists since `0ca384e`)
 3. **Ratification of the three §g decisions** from the 21-46 report (govulncheck
    routed / lesson verdict `done` / SC2086 directives) — all three were
    answered autonomously under the finishing mandate; override any of them?
 
 ---
 
-**Live remainder:** sections b/c/f own the open work; this snapshot is
-point-in-time. The living backlog is `TODO_LIST.md`.
+> **Live remainder (archived 2026-12-14):** §f items 5, 6 and 7 live in `TODO_LIST.md`, the rows "File the flagless nolint-audit false-stale verdict upstream", "File the code-span spacing behaviour upstream" and "CI + owner-posture batch". Two owner questions are still open and unstruck: §f item 4 with §g item 1 (ratify or revert the parity-gate generalization) and §g item 3 (ratify three decisions of the 2026-11-17_21-46 report). This snapshot is point-in-time.

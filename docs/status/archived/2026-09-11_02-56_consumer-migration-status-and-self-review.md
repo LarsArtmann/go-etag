@@ -183,7 +183,7 @@ commitments).
 3. `nix build` / `nix flake check` in nsfw-classifier, httputil, go-github-kit,
    cqrs-htmx — any repo whose module inputs I changed.
 4. `golangci-lint run` on go-github-kit (the only repo with a real code edit).
-5. `go vet ./...` on all six repos (cheap, was skipped).
+5. `go vet ./...` on all six repos (cheap, was skipped). **→ routed to TODO_LIST, the "Consumer follow-ups from the v0.6.0 sweep" row; the sweep of 2026-11-18 gated every consumer locally (row 1)**
 6. Whole-file-type residual sweep for `PreserveOn304` (md/yaml/ci) in the six
    repos to make the "zero references" claim fully true.
 7. cqrs-htmx: one workspace-mode `go build ./...` to confirm MVS unification
@@ -191,9 +191,9 @@ commitments).
 8. Add a short note-commit in DiscordSync documenting that daemon commit
    `acfe0598` carried the v0.3.0 bump (never amend daemon commits; annotate
    forward).
-9. Free `/tmp` and the buildflow cache (`sqlite3 ~/.cache/buildflow/buildflow.db
-   VACUUM`, `nix-collect-garbage -d`) before the next pre-commit hook run.
-10. Decide + execute: push the 8 local commits (needs owner GO — see g1).
+   ~~9. Free `/tmp` and the buildflow cache (`sqlite3 ~/.cache/buildflow/buildflow.db
+   VACUUM`, `nix-collect-garbage -d`) before the next pre-commit hook run.~~ **NOT-DO — host housekeeping, not repository work, and the file it names no longer exists (`~/.cache/buildflow/buildflow.db`, checked 2026-12-14); BuildFlow's own preflight reports the state database it uses today**
+   ~~10. Decide + execute: push the 8 local commits (needs owner GO — see g1).~~ done — the commits of that session are in the published history: tag `v0.3.0` (`fe5dede`, cut that day) is an ancestor of `origin/master`
 
 **go-etag backlog (renumbered TODO_LIST):**
 11. Cut the httputil release carrying go-etag v0.3.0 (go-release flow).
@@ -204,8 +204,8 @@ Node 20 bumps.
 15. Append the same diff to the v0.3.0 GitHub Release notes (`gh release edit`).
 16. Re-run benchmarks at the v0.3.0 tree; archive `reports/bench/<date>` with
 `-benchmem -count=6`.
-17. Scope the CI `GOTOOLCHAIN` pin or pin govulncheck so `@latest` can't break
-CI.
+17. ~~Scope the CI `GOTOOLCHAIN` pin or pin govulncheck so `@latest` can't break
+CI.~~ done at `0ca384e`, `45ceafb` (a workflow-level pin, a version check at the end of every job, and govulncheck pinned to v1.11.0)
 18. ~~Fix the stale FEATURES.md shim row (export-parity suite exists since
 `a5de386`).~~ done 2026-09-11 docs-health pass
 19. ~~Annotate report `2026-09-11_02-08` item 2 as done (docs-health inline
@@ -225,7 +225,7 @@ its own session).
 26. Capture DiscordSync baselines with `-count` repetitions in future runs —
 the 41s guard test suggests timing sensitivity worth quantifying.
 27. go-github-kit: consider exposing a `FreshenPolicy` pass-through in
-`ETagOptions` instead of the hardcoded whitelist (API honesty; low).
+`ETagOptions` instead of the hardcoded whitelist (API honesty; low). **→ routed to TODO_LIST, the "Pass a `FreshenPolicy` through its `ETagOptions`" row**
 28. Check whether any of the six repos reference `go-etag` version strings in
 READMEs/badges (surfaced-version drift class).
 

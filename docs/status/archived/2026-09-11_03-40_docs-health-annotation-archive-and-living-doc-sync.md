@@ -158,7 +158,7 @@ Grouped, impact-ordered. 1–7 mirror TODO_LIST (kept in sync, not duplicated in
 8. Run the `UNMATCHED`/doubled-pipe artifact grep over all 21 annotated files (§b.3).
 9. ~~Open and verify `CONTRIBUTING.md` reflects its `721cfbd` claim; fix if stale (§b.4).~~ done 2026-09-23 docs-health pass — CONTRIBUTING re-read; min-Go corrected to 1.27+, `entitytag`/`metrics` layout rows and the GOTOOLCHAIN note added
 10. ~~Open and verify `docs/DOMAIN_LANGUAGE.md` against current code (`FreshenPolicy` term should exist; `PreserveOn304` should not).~~ done — verified current 2026-09-23; stale `server/entity_tag.go`/`cacheEntry.etag` pointers corrected and `Code`/`Domain`/`storedResponse` terms added
-11. Read `agents-quality-guide.md` and re-score AGENTS.md against the 5-dimension rubric (§b.1).
+11. Read `agents-quality-guide.md` and re-score AGENTS.md against the 5-dimension rubric (§b.1). **→ routed to TODO_LIST, the "Re-score AGENTS.md against the docs-health rubric" row**
 12. Trial `annotate-prose.py --dry-run` against one already-annotated file to validate the tooling for future passes (§b.2).
 13. Adopt a standing rule (AGENTS.md Repo Workflow Notes): docs-health fixes commit deliberately, per wave, before the daemon wakes.
 14. Add the before→after scoring convention to the health-report practice (or note it in the 00-38 successor's header).

@@ -138,41 +138,41 @@ GO-2026-6859 not yet dispositioned.
 
 ## f) Top things to get done next (impact-ordered)
 
-1. Resolve freshness item: verdict on 09-24 §f #9 (GOTOOLCHAIN lesson) —
+1. ~~Resolve freshness item: verdict on 09-24 §f #9 (GOTOOLCHAIN lesson) —~~ done (report `2026-11-17_22-16`, §a 1 and §a 4: treated as landed)
    landed-vs-add-exact-wording (g.2 below).
-2. Write the 11 audit-all inline verdicts (facts already gathered).
-3. Amend TODO_LIST #2/#3/#4 with the honest routing targets (Content-Type +
+2. ~~Write the 11 audit-all inline verdicts (facts already gathered).~~ done (report `2026-11-17_22-16`, §a 1: 14 verdicts written)
+3. ~~Amend TODO_LIST #2/#3/#4 with the honest routing targets (Content-Type +~~ done (report `2026-11-17_22-16`, §a 3)
    NewResponseController tests, freshenedHeader fuzz → #2; funcorder fit → #3;
    issue/PR templates → #4).
-4. Run the cadence archive ritual for the 2026-09-24 report (gates BEFORE
+4. ~~Run the cadence archive ritual for the 2026-09-24 report (gates BEFORE~~ done (report `2026-11-17_22-16`, §a 2)
    `git mv`; Live-remainder banner).
-5. Re-run `docs-gates` battery → all four gates green.
-6. Fix ci.yml SC2086 ×5 (shellcheck directive or array; keep PACKAGES parity
+5. ~~Re-run `docs-gates` battery → all four gates green.~~ done (report `2026-11-17_22-16`, §a 1: the corpus was green that day)
+6. ~~Fix ci.yml SC2086 ×5 (shellcheck directive or array; keep PACKAGES parity~~ done (report `2026-11-17_22-16`, §a 5)
    check green).
-7. Fix ROADMAP.md:25 broken file link.
-8. Route govulncheck GO-2026-6859 to TODO_LIST per AGENTS policy (fleet Go
+7. ~~Fix ROADMAP.md:25 broken file link.~~ done (report `2026-11-17_22-16`, §a 6)
+8. ~~Route govulncheck GO-2026-6859 to TODO_LIST per AGENTS policy (fleet Go~~ done (report `2026-11-17_22-16`, §a 3: the row is "GO-2026-6859 / CVE-2026-97054" in `TODO_LIST.md`)
    bump decision).
-9. Run the formatter-order canon over the 10 annotate-repaired files
+9. ~~Run the formatter-order canon over the 10 annotate-repaired files~~ done (report `2026-11-17_22-16`, §a 7)
    (check-rows → buildflow format → check-rows).
-10. Re-run the FULL `buildflow --fix --build-mode full` gate → exit 0.
-11. Commit-verify: confirm the daemon captured every working-tree change
-    (report + docs repairs) with `git status` at session end.
-12. erraudit + nolint-audit per module (full verification-gate hygiene after
-    the splits — cheap, not yet run this session).
-13. `buildflow format` full pass (formatter fingerprint re-verify after the
-    toolchain drift warning).
-14. Rebuild the stale buildflow binary (advisory; c996df0 vs 541898c in the
-    BuildFlow repo — potentially a concurrent lane; check first).
-15. VACUUM the 1.02 GB buildflow state DB (or let post-purge GC handle it).
+10. ~~Re-run the FULL `buildflow --fix --build-mode full` gate → exit 0.~~ done (report `2026-11-17_22-16`, scope line: the full gate exited 0)
+11. ~~Commit-verify: confirm the daemon captured every working-tree change
+    (report + docs repairs) with `git status` at session end.~~ **NOT-DO — a check that ends with its session; the session's tree is in the history, and the next report was written on it**
+12. ~~erraudit + nolint-audit per module (full verification-gate hygiene after
+    the splits — cheap, not yet run this session).~~ done (report `2026-11-17_22-16`, §a 9 and §a 10; the release gate of 2026-11-18 ran both in all five modules, report `2026-11-18_14-26`, §b)
+13. ~~`buildflow format` full pass (formatter fingerprint re-verify after the
+    toolchain drift warning).~~ done (report `2026-11-17_22-16`, §a 7)
+14. ~~Rebuild the stale buildflow binary (advisory; c996df0 vs 541898c in the
+    BuildFlow repo — potentially a concurrent lane; check first).~~ done (the installed binary reports `b4156bb` on 2026-12-14, neither of the two hashes named here)
+15. ~~VACUUM the 1.02 GB buildflow state DB (or let post-purge GC handle it).~~ done — no VACUUM was run from this repository; the database shrank to 491 MB by 2026-12-14 (`~/.cache/buildflow/cache.db`), and what remains is BuildFlow's own housekeeping
 16. Alignment pass: art-dupl BuildFlow config vs the release gate's 4-group
-    baseline (kill the 26-finding delta noise).
-17. TODO_LIST #8: 30-day policy-vet review (due 2026-12-06 — calendar item).
-18. Freshness follow-up: `docs/status/` will contain this report next — plan
-    its own harvest/archive cadence.
-19. (Carried) TODO_LIST #1–#7 backlog remains the standing ranked list —
-    untouched by this session except the planned #2/#3/#4 amendments.
-20. CHANGELOG entry for the layout refactor once the gate is green (structural, **→ CHANGELOG.md `[Unreleased]` (layout-refactor + docs-corpus entries, written in the finishing session once the gate went green)**
-    non-breaking; consumers unaffected — package paths unchanged).
+    baseline (kill the 26-finding delta noise). **→ routed to TODO_LIST, the "Triage the BuildFlow warnings that nobody gates on" row**
+17. TODO_LIST #8: 30-day policy-vet review (due 2026-12-06 — calendar item). **→ routed to TODO_LIST, the "30-day signal/noise review of the `policy-vet` CI job" row**
+18. ~~Freshness follow-up: `docs/status/` will contain this report next — plan
+    its own harvest/archive cadence.~~ done (archived 2026-12-14 with this banner; the cadence is the `cadence` gate of `docs-gates run .`)
+19. ~~(Carried) TODO_LIST #1–#7 backlog remains the standing ranked list —
+    untouched by this session except the planned #2/#3/#4 amendments.~~ **NOT-DO — a carried status note, not a task: the ranked list is `TODO_LIST.md` itself**
+20. ~~CHANGELOG entry for the layout refactor once the gate is green (structural, **→ CHANGELOG.md `[Unreleased]` (layout-refactor + docs-corpus entries, written in the finishing session once the gate went green)**
+    non-breaking; consumers unaffected — package paths unchanged).~~ done at `2dd4ffb` (written in the finishing session, released in `[0.7.1]`)
 
 ## g) Top questions I can NOT figure out myself
 
@@ -208,5 +208,4 @@ GO-2026-6859 not yet dispositioned.
 
 ---
 
-**Live remainder:** sections b/c/f own the open work; this snapshot is
-point-in-time. The living backlog is `TODO_LIST.md`.
+> **Live remainder (archived 2026-12-14):** §f item 16 lives in `TODO_LIST.md`, the "Triage the BuildFlow warnings that nobody gates on" row; item 17 in the "30-day signal/noise review of the `policy-vet` CI job" row. Every other item carries its verdict inline. This snapshot is point-in-time.

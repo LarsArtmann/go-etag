@@ -68,10 +68,10 @@ added; nothing committed by hand (daemon swept mid-session as usual).
    bypass ignore. Same class: `CHANGELOG.md` cites
    `reports/bench/2026-10-15_metrics-hook-overhead-count6.txt`, also untracked.
    Canonical repair (3-step re-inclusion, outside the buildflow markers):
-   `!reports/` + `reports/*` + `!reports/dupl/` + `!reports/dupl/**`.
+   `!reports/` + `reports/*` + `!reports/dupl/` + `!reports/dupl/**`. **→ routed to TODO_LIST, the "Track the evidence files the repo cites" row**
 2. **AGENTS.md memory note for the gitignore gotcha** (append to the existing
    daemon/.gitignore bullet, next to the go.work negation precedent) — not
-   written, pending the owner's §g-1 decision on which way the fix goes.
+   written, pending the owner's §g-1 decision on which way the fix goes. **→ routed to TODO_LIST, the "Track the evidence files the repo cites" row**
 
 ## §c Not started (out of scope this session)
 
@@ -117,22 +117,22 @@ added; nothing committed by hand (daemon swept mid-session as usual).
 ## §f Next candidates (owner-routed; no rows written)
 
 1. Decide §g-1, then apply or drop the `.gitignore` re-inclusion shape (**→
-   owner decision, this report §g**).
+   owner decision, this report §g**). **→ routed to TODO_LIST, the "Track the evidence files the repo cites" row**
 2. Port the location-pinned dupl step into `.github/workflows/ci.yml` as a
    small job (**→ TODO_LIST.md candidate row**, mirrors the §f.1 CI-tripwire
-   candidate of the 22-16 report).
+   candidate of the 22-16 report). **→ routed to TODO_LIST, the "CI job for the art-dupl clone gate" row**
 3. Track-or-relocate decision for `reports/bench/` baselines given CHANGELOG
-   cites one (**→ owner decision**).
-4. Investigate/restart golangci_lint_ls for the scripts file (**→ TODO_LIST.md
-   candidate row**).
+   cites one (**→ owner decision**). **→ routed to TODO_LIST, the "Track the evidence files the repo cites" row**
+4. ~~Investigate/restart golangci_lint_ls for the scripts file (**→ TODO_LIST.md
+   candidate row**).~~ **NOT-DO — a local language-server cache, not repository work; the gate is `golangci-lint run`, which the release gate runs clean**
 5. Upstream verify-before-filing pair from 22-16: erraudit flagless
-   nolint-audit false-stale; dprint code-span spacing (**→ ROADMAP/owner**).
+   nolint-audit false-stale; dprint code-span spacing (**→ routed to TODO_LIST, the "File the flagless nolint-audit false-stale verdict upstream" row; the dprint half is the "File the code-span spacing behaviour upstream" row**).
 6. Carried, still waiting: owner answers to the 22-16 report §g (parity-gate
    generalization ratify, daemon go-directive fix vs CI tripwire, ratify the
-   three autonomous decisions); TODO_LIST #9 floor-bump process.
-7. After the daemon's next sweep: one cache-warm `buildflow --fix
+   three autonomous decisions); TODO_LIST #9 floor-bump process. **→ routed to TODO_LIST, the "GO-2026-6859 / CVE-2026-97054" row for the floor-bump half; the three owner answers are still open (report `2026-11-17_22-16`, §g)**
+7. ~~After the daemon's next sweep: one cache-warm `buildflow --fix
    --build-mode full` re-run + `docs-gates run .` to confirm the tree holds
-   green with the new pinned gate (the 22-16 session's standing hygiene step).
+   green with the new pinned gate (the 22-16 session's standing hygiene step).~~ done (the full runs of 2026-12-13 and 2026-12-14 were green apart from the docs-gates findings of those days, which the 2026-12-14 session cleared)
 
 ## §g Questions for the owner (cannot decide alone)
 
@@ -141,9 +141,11 @@ added; nothing committed by hand (daemon swept mid-session as usual).
    commit them) — or keep gate evidence local-only and strip the dead
    negation lines plus the gate/AGENTS/CHANGELOG file citations? I did not add
    `reports/dupl/2026-11-17_art-dupl-baseline.txt` per your instruction; the
-   gate currently cites an on-disk-only file.
+   gate currently cites an on-disk-only file. **→ routed to TODO_LIST, the "Track the evidence files the repo cites" row**
 2. **Baseline citation while untracked:** if evidence stays local-only, should
    the gate's fail message and AGENTS.md still name the baseline file path
-   (local artifact) or describe the accepted set inline only?
+   (local artifact) or describe the accepted set inline only? **→ routed to TODO_LIST, the "Track the evidence files the repo cites" row**
 3. **CI coverage:** want the location-pinned dupl check in ci.yml (a job), or
-   is release-local enforcement the intended boundary?
+   is release-local enforcement the intended boundary? **→ routed to TODO_LIST, the "CI job for the art-dupl clone gate" row**
+
+> **Live remainder (archived 2026-12-14):** §b items 1 and 2, §f items 1 and 3 and §g items 1 and 2 live in `TODO_LIST.md`, the "Track the evidence files the repo cites" row; §f item 2 and §g item 3 in the "CI job for the art-dupl clone gate" row; §f item 5 in the "File the flagless nolint-audit false-stale verdict upstream" row and the "File the code-span spacing behaviour upstream" row; §f item 6 in the "GO-2026-6859 / CVE-2026-97054" row for its floor-bump half. The owner answers that item 6 waits for are the open questions of report `2026-11-17_22-16`, §g. This snapshot is point-in-time.
