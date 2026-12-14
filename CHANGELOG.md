@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - CI checks that the pinned toolchain really ran: every job that uses `setup-go` ends with a step that compares `go env GOVERSION` with the workflow's `GO_TOOLCHAIN`, and `scripts/check-ci-toolchain.sh` requires that step. The Vulnerabilities job runs on the exact pin like every other job (it had allowed a newer toolchain), and govulncheck is pinned to v1.11.0 instead of `@latest`, so a tool release can no longer turn CI red without a change in this repository. The policy job runs the negative tests of both CI checks.
+- The server's per-request writer holds per-request state only and reads one configuration that `New` resolves per middleware: 80 bytes per request instead of 128 at v0.7.2, and instead of the 152 bytes the two new hooks cost while they were copied into every writer. Allocations per request are unchanged, and `BenchmarkETag` reports 6 percent fewer bytes; `reports/bench/2026-12-13_benchstat-shared-config.txt` holds the comparison.
 
 ### Fixed
 
