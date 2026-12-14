@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Nothing yet.
+
+### Changed
+
+- Nothing yet.
+
+### Fixed
+
+- Nothing yet.
+
+## [0.8.0] - 2026-12-14
+
+Released in one bottom-up staircase with the nested-module train **v0.7.0** (`entitytag/`, `server/`, `client/`, `metrics/` — see the 0.7.0 section below); the root tag is the release commit and fires `release.yml`.
+
+### Added
+
 - `ETagConfig.OnFlush` and `ETagConfig.OnHijack`, two hooks that end the silent case of streaming mode: a handler or framework that calls `Flush()` (templ pages, SSE, chunked writes) leaves the response without an ETag, and until now nothing reported it. `OnFlush func(*http.Request)` fires at most once per response when a Flush drops the ETag; `OnHijack func(*http.Request)` fires when the handler takes the connection over. Both receive the request, so a hook can name the route. A buffer overflow keeps reporting itself through `OnBufferOverflow` alone, and the middleware's own write at the end of a request fires neither.
 - `metrics.Counters` counts the two new hooks: `Flushed` and `Hijacked`, in `Snapshot()` as well. They stay outside `HitRatio()`, which counts tag-computing responses only.
 - `scripts/check-ci-toolchain.sh`, with negative tests in `scripts/test-check-ci-toolchain.sh`. The CI toolchain check that the release gate carried inline since v0.7.2 is its own script now, so its tests run the same file the gate runs. Ten planted faults must each fail it, on a throwaway clone of the committed HEAD: a missing pin step, a pin step placed before `setup-go`, a job-level `GOTOOLCHAIN`, a toolchain below the `go` directive, two workflow values, a pin step with a literal value, a removed, misplaced or wrong end-of-job checking step, and a second workflow that uses `setup-go` without a pin.
@@ -23,7 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Nothing yet.
+- Tests and benchmarks that came out of old status reports: `server` sends 100 concurrent requests through one middleware with three kinds of `If-None-Match` (`TestSpec_MiddlewareUnderConcurrentRequests`), pins that `Validate` never mutates the package-level sentinel (`TestNewInvalidConfig_ReturnsFreshInstances`), and tests the hooks and their counters case by case; `entitytag` and `server` gain `BenchmarkParseETag`, `BenchmarkParseETagList` and `BenchmarkHexEncodeUint64`, and the README carries a benchmark table.
+- `scripts/test-check-ci-run.sh` failed in CI on a one-commit-deep checkout, where `HEAD^` does not exist, and turned the Workflow Policy job red on the first commit that carried it (run 49201390934). The harness builds its own two-commit repository under the cache directory now, so its cases run anywhere and depend on neither the clone's history nor its remote.
+
+## [0.7.0][nested-0.7.0] - 2026-12-14
+
+The nested-module train, released in the same staircase as root [0.8.0] — full notes above. Module-level deltas: `server` gains `ETagConfig.OnFlush` and `ETagConfig.OnHijack`, two new exported fields, which is why the train takes a minor bump, and the smaller per-request writer; `metrics` counts both hooks in `Counters.Flushed` and `Counters.Hijacked`; `entitytag` and `client` have no change to their packages and take the train version through the staircase.
 
 ## [0.7.2] - 2026-12-13
 
@@ -258,7 +279,9 @@ The nested-module train, released in the same staircase as root [0.7.1] — full
 - BDD-style spec suite (`etag_bdd_test.go`) mapping RFC 7232 sections to behavioral expectations.
 - Fuzz tests for `ParseETag` and `ParseETagList` verifying no panics and round-trip integrity on arbitrary input.
 
-[Unreleased]: https://github.com/LarsArtmann/go-etag/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/LarsArtmann/go-etag/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/LarsArtmann/go-etag/compare/v0.7.2...v0.8.0
+[nested-0.7.0]: https://github.com/LarsArtmann/go-etag/compare/entitytag/v0.6.3...entitytag/v0.7.0
 [0.7.2]: https://github.com/LarsArtmann/go-etag/compare/v0.7.1...v0.7.2
 [0.6.3]: https://github.com/LarsArtmann/go-etag/compare/entitytag/v0.6.2...entitytag/v0.6.3
 [0.7.1]: https://github.com/LarsArtmann/go-etag/compare/v0.7.0...v0.7.1
