@@ -9,9 +9,11 @@
 # a machine without gh. It also checks that the check asks for the commit it
 # was given and for the ci.yml workflow.
 #
-# It needs git, jq and a clone whose origin is on GitHub (the GitHub cases are
-# skipped otherwise), takes a second, writes nothing into the repository, and
-# runs against the working tree, not the committed HEAD.
+# It needs git and jq, takes a second, and writes nothing into the repository: it
+# copies the check into a throwaway repository with two commits and a GitHub
+# remote, so the cases depend on neither this clone's history (a CI checkout is
+# one commit deep and has no HEAD^) nor on its remote. It runs against the
+# working tree, not the committed HEAD.
 
 set -uo pipefail
 
@@ -56,6 +58,20 @@ cache="${XDG_CACHE_HOME:-$HOME/.cache}/etag"
 mkdir -p "$cache" || fail "could not create $cache"
 tmp="$(mktemp -d "$cache/test-check-ci-run.XXXXXX")" || fail "mktemp failed"
 mkdir "$tmp/bin" "$tmp/silent" "$tmp/nogh" || fail "could not create the stand-in directories"
+
+# The check reads the repository its script lives in. A copy of it in a
+# throwaway repository with two commits and a GitHub remote makes every case run
+# anywhere, whatever this clone's history and remote look like.
+repo="$tmp/repo"
+thrown_git=(git -C "$repo" -c user.name=test -c user.email=test@example.com -c commit.gpgsign=false -c core.hooksPath=/dev/null)
+mkdir -p "$repo/scripts" || fail "could not create the throwaway repository"
+cp "$check" "$repo/scripts/check-ci-run.sh" || fail "could not copy the check"
+git -C "$repo" init -q || fail "could not init the throwaway repository"
+git -C "$repo" remote add origin https://github.com/example/example.git ||
+	fail "could not give the throwaway repository its remote"
+"${thrown_git[@]}" commit -q --allow-empty --no-verify -m one || fail "could not create the first commit"
+"${thrown_git[@]}" commit -q --allow-empty --no-verify -m two || fail "could not create the second commit"
+check="$repo/scripts/check-ci-run.sh"
 
 for tool in bash dirname git sed; do
 	ln -s "$(command -v "$tool")" "$tmp/nogh/$tool" || fail "could not link $tool"
@@ -119,36 +135,35 @@ asked_for() {
 	fi
 }
 
-if git remote get-url origin 2>/dev/null | grep -q 'github.com'; then
-	plant '[{"databaseId":11,"status":"completed","conclusion":"success","createdAt":"2026-12-13T10:00:00Z"}]'
-	run_case green-run 0 'OK: CI run 11'
-	asked_for "$(git rev-parse HEAD)"
+head_commit="$(git -C "$repo" rev-parse HEAD)"
 
-	plant '[{"databaseId":12,"status":"completed","conclusion":"failure","createdAt":"2026-12-13T10:00:00Z"}]'
-	run_case failed-run 1 'concluded failure'
+plant '[{"databaseId":11,"status":"completed","conclusion":"success","createdAt":"2026-12-13T10:00:00Z"}]'
+run_case green-run 0 'OK: CI run 11'
+asked_for "$head_commit"
 
-	plant '[{"databaseId":13,"status":"completed","conclusion":"cancelled","createdAt":"2026-12-13T10:00:00Z"}]'
-	run_case cancelled-run 1 'concluded cancelled'
+plant '[{"databaseId":12,"status":"completed","conclusion":"failure","createdAt":"2026-12-13T10:00:00Z"}]'
+run_case failed-run 1 'concluded failure'
 
-	plant '[{"databaseId":14,"status":"in_progress","conclusion":null,"createdAt":"2026-12-13T10:00:00Z"}]'
-	run_case running-run 1 'is in_progress'
+plant '[{"databaseId":13,"status":"completed","conclusion":"cancelled","createdAt":"2026-12-13T10:00:00Z"}]'
+run_case cancelled-run 1 'concluded cancelled'
 
-	plant '[{"databaseId":15,"status":"completed","conclusion":"failure","createdAt":"2026-12-13T09:00:00Z"},
-		{"databaseId":16,"status":"completed","conclusion":"success","createdAt":"2026-12-13T10:00:00Z"}]'
-	run_case newest-run-decides 0 'OK: CI run 16'
+plant '[{"databaseId":14,"status":"in_progress","conclusion":null,"createdAt":"2026-12-13T10:00:00Z"}]'
+run_case running-run 1 'is in_progress'
 
-	plant '[]'
-	run_case no-run 0 'no CI run'
-	EXTRA='CI_RUN_REQUIRED=1' run_case no-run-required 1 'no CI run'
-	unset EXTRA
+plant '[{"databaseId":15,"status":"completed","conclusion":"failure","createdAt":"2026-12-13T09:00:00Z"},
+	{"databaseId":16,"status":"completed","conclusion":"success","createdAt":"2026-12-13T10:00:00Z"}]'
+run_case newest-run-decides 0 'OK: CI run 16'
 
-	plant '[{"databaseId":11,"status":"completed","conclusion":"success","createdAt":"2026-12-13T10:00:00Z"}]'
-	REF=HEAD^ run_case names-the-ref 0 'OK: CI run 11'
-	asked_for "$(git rev-parse HEAD^)"
-	unset REF
-else
-	printf 'SKIP the GitHub cases: origin (%s) is not on GitHub\n' "$(git remote get-url origin 2>/dev/null || printf none)"
-fi
+plant '[]'
+run_case no-run 0 'no CI run'
+EXTRA='CI_RUN_REQUIRED=1' run_case no-run-required 1 'no CI run'
+unset EXTRA
+
+# A ref other than the default: the second commit of the throwaway repository.
+plant '[{"databaseId":11,"status":"completed","conclusion":"success","createdAt":"2026-12-13T10:00:00Z"}]'
+REF=HEAD^ run_case names-the-ref 0 'OK: CI run 11'
+asked_for "$(git -C "$repo" rev-parse HEAD^)"
+unset REF
 
 # GitHub itself is unreachable: a notice, never a false green.
 CASE_PATH="$tmp/silent:$PATH" run_case silent-github 0 'did not answer'
