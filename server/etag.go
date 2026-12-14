@@ -12,7 +12,7 @@ type etagWriter struct {
 	responseWrapper
 
 	// config is shared by every request of one middleware and never written.
-	config *resolvedConfig
+	config  *resolvedConfig
 	request *http.Request
 
 	body    []byte
@@ -57,10 +57,9 @@ func (w *etagWriter) Write(b []byte) (int, error) {
 		return n, nil
 	}
 
-	maxBufferSize := w.config.maxBufferSize
-	if maxBufferSize > 0 && len(w.body)+len(b) > maxBufferSize {
+	if w.config.maxBufferSize > 0 && len(w.body)+len(b) > w.config.maxBufferSize {
 		if w.config.onBufferOverflow != nil {
-			w.config.onBufferOverflow(maxBufferSize)
+			w.config.onBufferOverflow(w.config.maxBufferSize)
 		}
 
 		w.streamBuffered()
