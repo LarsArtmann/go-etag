@@ -155,7 +155,7 @@ Grouped, impact-ordered. 1–7 mirror TODO_LIST (kept in sync, not duplicated in
 
 **This session's doc loose ends:**
 
-8. Run the `UNMATCHED`/doubled-pipe artifact grep over all 21 annotated files (§b.3).
+8. ~~Run the `UNMATCHED`/doubled-pipe artifact grep over all 21 annotated files (§b.3).~~ done — 2026-12-15, the grep over `docs/status/` (live and archived) finds `UNMATCHED` only inside the two archived reports that describe the check and a doubled pipe only in two prose lines; no artifact is left (report 2026-12-15_04-19, d4)
 9. ~~Open and verify `CONTRIBUTING.md` reflects its `721cfbd` claim; fix if stale (§b.4).~~ done 2026-09-23 docs-health pass — CONTRIBUTING re-read; min-Go corrected to 1.27+, `entitytag`/`metrics` layout rows and the GOTOOLCHAIN note added
 10. ~~Open and verify `docs/DOMAIN_LANGUAGE.md` against current code (`FreshenPolicy` term should exist; `PreserveOn304` should not).~~ done — verified current 2026-09-23; stale `server/entity_tag.go`/`cacheEntry.etag` pointers corrected and `Code`/`Domain`/`storedResponse` terms added
 11. Read `agents-quality-guide.md` and re-score AGENTS.md against the 5-dimension rubric (§b.1). **→ routed to TODO_LIST, the "Re-score AGENTS.md against the docs-health rubric" row**
