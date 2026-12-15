@@ -140,8 +140,7 @@ v0.6.3 and v0.7.2 is the previous report's.
    `branching-flow` on the hex encoder's index arithmetic, three `lo.*` suggestions (rejected by
    the dependency policy), the two `go-structure-linter` non-fixes, and the three stdlib advisories
    of go1.27.4 (row 9). BuildFlow also logs `unknown flag: --format` from its golangci-lint
-   version probe on every run; no step fails on it (row 62). Remaining: one green full run after
-   the release. Effort: S.
+   version probe on every run; no step fails on it (row 62). ~~Remaining: one green full run after the release. Effort: S.~~ done — `buildflow --build-mode full` exits 0 on `081c84b` (2026-12-14): 115 of 135 steps, warnings only.
 
 4. **The working tree is uncommitted.** About twenty files, among them the five renames into
    `docs/status/archived/`, `TODO_LIST.md` and the five files of a8. The daemon sweeps on its own;
@@ -150,7 +149,7 @@ v0.6.3 and v0.7.2 is the previous report's.
 ## c) NOT STARTED
 
 1. ~~**The release of the two hooks** (row 61): waits for the owner's go, then for a green CI run on the pushed tree.~~ done — released on 2026-12-14 after the owner's go: `entitytag/v0.7.0` at `c989ae6`, `server/v0.7.0` at `3ac8aff`, `client/v0.7.0` at `628b6ef`, `metrics/v0.7.0` at `3b8dbec`, root `v0.8.0` at `005b794`; every tagged commit had a green CI run, and the consumer gates passed (`docs/release-playbook.md`).
-2. **The consumer sweep to v0.6.3 and v0.7.2** (row 26): 21 direct consumers; not touched.
+2. **The consumer sweep to v0.6.3 and v0.7.2** (row 26): 21 direct consumers; not touched. Since the release of 2026-12-14 the sweep targets v0.7.0 and v0.8.0: 14 of the 21 direct consumers are bumped and gated locally (TODO row 26 names the seven that are not), and GitHub Actions billing blocked most of their CI runs, so the local gates are the proof.
 3. ~~**Writes on GitHub** (g3): closing #6, commenting on #2 and #5.~~ done — #6, #2 and #5 are closed with their evidence; the v0.7.0 Release lost its pre-release flag; the v0.7.1 notes carry a correction line.
 4. **The other 48 TODO rows**, the top twenty-one ranked in section f. None was started; the list says why each is open.
 5. ~~**The README benchmark table** (row 60): its middleware rows predate v0.7.2.~~ done — measured again on 2026-12-14 on the quiet machine, with the date in the table.
