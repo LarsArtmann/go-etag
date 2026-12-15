@@ -132,7 +132,7 @@ v0.6.3 and v0.7.2 is the previous report's.
    step is `cqrs-lint`: it loads `metrics` without the workspace, the module resolves `server` at
    v0.6.3, and v0.6.3 has no `OnFlush` or `OnHijack` (`GOWORK=off go build ./...` in `metrics/`:
    `cfg.OnFlush undefined`; `server` and the root module build that way). The hooks put `metrics`
-   into this state on 2026-12-13; the staircase clears it when it tags `server` v0.7.0 (row 61),
+   into this state on 2026-12-13; the staircase clears it when it tags `server/v0.7.0` (row 61),
    and `AGENTS.md` says so now (d9). A first run (03:02 to 03:14) failed two lint steps as well:
    the root module's lint ran into its own timeout on the loaded host, and the new concurrency test
    carried a `makezero` and a `waitgroupgo` warning (fixed; lint is 0 issues in all five modules
